@@ -1,0 +1,157 @@
+# 02 — Call Module v1 Spec
+
+**Definition:** A Call Module is a pre-configured, visual, in-call workspace the advisor drives during a live client conversation. It is not a question set — it is the frameworks themselves (BMC first), pre-loaded with a best-in-class (BIC) peer profile, that the advisor walks section-by-section to capture the client's actual state and the delta.
+
+**Outputs of one 60-minute call:**
+1. A populated BMC (client actuals, with provenance = "stated on call")
+2. A per-section BIC delta score
+3. A constraint hypothesis (the section with the largest throughput-relevant delta)
+4. A seeded Company Brain (every captured fact becomes a record)
+5. The scored report + follow-up email via the existing Tier4flywheel pipeline
+
+---
+
+## Stage 1 — Pre-Call Research Agent
+
+Runs when the advisor enters `company name + URL + contact + audit type`. Target runtime: minutes, not hours. Everything it finds carries a source URL and a confidence level — nothing enters the brain as fact until confirmed on the call.
+
+### Research checklist (what "every useful thing" means, operationalized)
+
+| Domain | What to pull |
+|---|---|
+| **Identity** | Site, about page, LinkedIn company page, headcount, locations, founding year, ownership signals |
+| **Offer surface** | Services/products listed, pricing if public, guarantees, case studies |
+| **Customers** | Testimonials, review sites (Google, Yelp, G2, industry-specific), named clients, logos |
+| **Voice of customer** | Subreddits/forums/Facebook groups where this business type's customers complain and ask for recs; the top recurring complaints in the category |
+| **Competition** | 3–5 direct local/segment competitors; 1–2 category leaders (BIC candidates); their review volume, offers, positioning |
+| **Macro forces** | Regulation, labor market, input costs, demand drivers for the vertical; anything with a 12-month horizon |
+| **People** | Leadership on LinkedIn, apparent org shape, open job postings (roles being hired = where they're straining) |
+| **Tech signals** | Booking/CRM/chat widgets on site, job-posting tool mentions, integrations visible |
+| **Digital presence** | SEO position for money keywords, ad presence, social activity, review response behavior |
+
+### Output schema — `precall_brief.json`
+
+```json
+{
+  "meta": {
+    "company": "", "url": "", "contact": "", "audit_type": "ai_discovery | solution_scoping | agent_governance",
+    "business_type": "", "bic_template_id": "", "generated_at": "", "researcher": "agent_id"
+  },
+  "facts": [
+    {
+      "id": "f-001",
+      "domain": "company | customer | offers | sales | operations | finance | tech | macro",
+      "bmc_section": "customer_segments | value_prop | channels | relationships | revenue | key_resources | key_activities | key_partners | cost_structure | null",
+      "claim": "",
+      "source_url": "",
+      "confidence": "high | medium | low",
+      "lifecycle": "unverified",
+      "sensitivity": "public"
+    }
+  ],
+  "voice_of_customer": {
+    "communities": [{ "name": "", "url": "", "why_relevant": "" }],
+    "top_complaints_in_category": ["", ""],
+    "buying_triggers": ["", ""]
+  },
+  "competitors": [
+    { "name": "", "url": "", "tier": "direct | bic", "notable": "" }
+  ],
+  "macro": [{ "force": "", "direction": "tailwind | headwind", "horizon_months": 0, "source_url": "" }],
+  "strain_signals": ["open roles, review-response gaps, stale content — anything suggesting where the constraint lives"],
+  "suggested_questions": [
+    { "bmc_section": "", "question": "", "why": "targets a low-confidence fact or a BIC delta" }
+  ]
+}
+```
+
+**Key rule:** every `fact` is born with `lifecycle: unverified`. The call is the verification event. This is what makes the module the intake process of the Company Brain standard, not a separate research doc.
+
+---
+
+## Stage 2 — BIC Template
+
+A BIC template is a per-business-type profile of what a top-decile operator looks like in each BMC section, plus the questions engineered to expose the client's delta. **The library of these templates is the compounding asset.**
+
+### Template structure
+
+```yaml
+bic_template:
+  id: "commercial-hvac-v1"
+  business_type: "Commercial HVAC / mechanical contractor ($2–15M revenue)"
+  sections:
+    - bmc_section: revenue_streams
+      bic_profile: >
+        40%+ of revenue from maintenance agreements (recurring), not
+        break-fix. Agreements priced per-tonnage with annual escalators.
+        Service-to-install pull-through tracked as a ratio.
+      why_it_matters: "Recurring base smooths seasonality and makes the company sellable."
+      delta_questions:
+        - "What % of last year's revenue was under a maintenance agreement?"
+        - "When an agreement customer needs a replacement, who else do they call?"
+      throughput_link: "Low recurring % usually means sales constraint, not capacity constraint."
+      evidence_to_capture: ["recurring_revenue_pct", "agreement_count", "pull_through_ratio"]
+    - bmc_section: key_activities
+      bic_profile: >
+        Dispatch runs on tech-utilization %, not first-come-first-served.
+        Same-day quote turnaround on service-generated opportunities.
+      delta_questions:
+        - "How long between a tech flagging a replacement and the customer seeing a quote?"
+      throughput_link: "Quote lag is the most common hidden constraint in this vertical."
+      evidence_to_capture: ["quote_turnaround_hours", "tech_utilization_pct"]
+    # ... one block per BMC section (9 total)
+  common_constraints_ranked:
+    - "Quote/proposal turnaround (sales throughput)"
+    - "Tech hiring & utilization (delivery capacity)"
+    - "Owner as single point of estimation (key-person bottleneck)"
+```
+
+### Authoring rule
+
+Each section block must have all five fields. `throughput_link` is what turns a nice conversation into a diagnosis: it pre-encodes *what a gap in this section implies about the constraint*, so the constraint hypothesis at the end is computed, not vibes.
+
+**v1 scope: author ONE template completely** (pick the vertical of the next real audit booked). The template format is the product; templates are content.
+
+---
+
+## Stage 3 — In-Call Flow (the delta capture)
+
+**Screen layout:** BMC as the marquee canvas, one section "lit" at a time. Each lit section shows three lanes:
+
+| Lane | Content |
+|---|---|
+| **BIC** (top) | The best-in-class profile for this section — what great looks like |
+| **THEM** (middle) | Pre-call facts (marked unverified) + live capture as the client talks |
+| **DELTA** (bottom) | Advisor scores 0–3 as the conversation resolves |
+
+**Delta scale (same 0–3 maturity scale as the memory-readiness audit):**
+- **0 — Absent:** the BIC behavior doesn't exist here
+- **1 — Ad hoc:** happens sometimes, depends on a person
+- **2 — Documented:** a process exists but nothing enforces it
+- **3 — Enforced/at-BIC:** systematized; matches or beats the profile
+
+**Per-section loop (≈5 min × 9 sections = 45 min + 15 min open/close):**
+1. Advisor shows the BIC profile — *"here's what the best operators in your space do in this box"* (this alone delivers value; the client is getting the peer benchmark)
+2. Ask the 1–2 `delta_questions`; suggested questions from pre-call research surface here too
+3. Capture answers as facts — each keystroke creates a record `{claim, bmc_section, lifecycle: current, provenance: call/timestamp, stated_by: contact}`
+4. Confirm or kill unverified pre-call facts (one tap: ✓ promotes to `current`, ✗ marks `rejected` — both are kept; a rejected public claim is itself intelligence)
+5. Score the delta 0–3; flag if this section smells like the constraint
+
+**Close (last 10 min):** the module renders the delta bar chart across all 9 sections and the pre-encoded `throughput_link`s of the worst sections. Advisor and client agree on the constraint hypothesis live, on screen. That agreement — captured — is the first *decision record* in their brain.
+
+**Post-call (automatic):**
+- Transcript (Fireflies) parsed against sections to enrich captured facts
+- Facts written to the Company Brain with full provenance
+- Tier4flywheel generates the scored report + follow-up email
+- Proposal seed: constraint + relevant agent/workflow matches from the library
+
+---
+
+## What v1 explicitly excludes
+
+Collapsible multi-framework page, live business-data feeds, Pedigree org tab in-module, Signet integration, agent prescriptions beyond a matched list. Those are the mapping-suite and harness tiers ([business model](04-business-model.md)). v1 = one module, one framework (BMC), one BIC template, run on three real audits.
+
+## Build notes
+
+- Frontend: the Meridian/Cascade Mechanical architecture already adopted for Advisor OS; the module is a new screen type, seed-data driven so it doubles as the demo.
+- Backend (Jesse): `precall_brief.json` ingestion, fact records table (append-only, per Company Brain standard), delta scores, decision records. Tier4flywheel already owns intake/research/report — the module slots between research and transcript.

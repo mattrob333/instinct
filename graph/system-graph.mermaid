@@ -1,0 +1,58 @@
+graph TB
+    subgraph DISCOVER["🔍 DISCOVER — the wedge"]
+        RA[Pre-Call Research Agent<br/><i>public AI search: macro, competitors,<br/>communities, reviews</i>]
+        CM[Call Module<br/><i>BMC + BIC overlay,<br/>guided delta conversation</i>]
+        AT[Audit Tool / Tier4flywheel<br/><i>intake → research → transcript → report</i>]
+        RA --> CM
+        CM --> AT
+    end
+
+    subgraph STRUCTURE["🗺 STRUCTURE — legibility"]
+        BRAIN[(Company Brain<br/><i>canonical facts, domains, source links,<br/>lifecycle states, sensitivity labels</i>)]
+        BMC[Super BMC / Atlas<br/><i>canvas ontology +<br/>framework workflow engine</i>]
+        PED[Pedigree<br/><i>org chart → responsibilities<br/>→ tasks → scopes</i>]
+        SC[System Catalog<br/><i>tech stack, MCP servers,<br/>API scopes → human owners</i>]
+        VC[Value Chain Analysis]
+    end
+
+    subgraph GOVERN["⚖️ GOVERN — the moat"]
+        AB[Authority Baseline<br/><i>who approves what,<br/>per-assertion provenance</i>]
+        SIG[Signet<br/><i>attested human-in-the-loop:<br/>rule packs, signed approvals,<br/>evidence packets</i>]
+        AB --> SIG
+    end
+
+    subgraph OPERATE["🤖 OPERATE — the harness"]
+        GAP[Gap Analysis<br/><i>BIC delta + constraint<br/>→ agent prescriptions</i>]
+        PS[Personasmith / Soulwright<br/><i>conviction-first personas<br/>tuned to business + person</i>]
+        BUZZ[Buzz Roundtable<br/><i>channel orchestrator,<br/>humans + agents collaborate</i>]
+        AGENTS[Agent Manifests<br/><i>instructions + tools + scopes,<br/>issued per person</i>]
+    end
+
+    subgraph MAINTAIN["♻️ MAINTAIN — the retainer"]
+        FF[Fireflies Intake<br/><i>weekly meets → reviewed knowledge</i>]
+        VAL[Validation & Cadence<br/><i>staleness queue, conflict checks,<br/>broken links, secrets</i>]
+        WOR[Weekly Operating Review]
+    end
+
+    CM -->|seeds| BRAIN
+    AT -->|scored report| GAP
+    BMC <-->|reads/writes variables| BRAIN
+    PED -->|Authority Baseline| AB
+    PED -->|org + tasks| BRAIN
+    SC -->|capabilities + scopes| BRAIN
+    SC -->|scope inventory| AB
+    VC --> BRAIN
+    BRAIN --> GAP
+    GAP -->|which agents to build| PS
+    PS --> AGENTS
+    AB -->|task × holdings × capabilities| AGENTS
+    SIG -->|attests issuance & actions| AGENTS
+    AGENTS --> BUZZ
+    BUZZ -->|decisions & artifacts| FF
+    FF -->|reviewed knowledge| BRAIN
+    VAL --> BRAIN
+    WOR -->|throughput check| GAP
+
+    style BRAIN fill:#1a365d,stroke:#63b3ed,color:#fff
+    style CM fill:#22543d,stroke:#68d391,color:#fff
+    style SIG fill:#553c0e,stroke:#f6e05e,color:#fff
