@@ -1,0 +1,47 @@
+# Wayfinder map — Phase 1: Clickable Visual Prototype
+
+Snapshot of the map charted on 2026-08-04. **The canonical artifact is the issue tracker:**
+[Map: Phase 1 — Clickable Visual Prototype (#12)](https://github.com/mattrob333/instinct/issues/12).
+This copy exists so the map is reviewable in a diff; it drifts as tickets resolve — re-snapshot
+rather than editing in place. Supersedes the [Call Module v1 map](call-module-v1-map.md) (#2, closed).
+
+## The planning rule this map runs under
+
+**Slices are roadmap phases, not components.** One open map at a time, scoped to the current
+phase's exit criteria; a new phase opens a new map. Component-sliced planning defers every seam
+to the end — and the seams are where the risk lives.
+
+## Destination
+
+A clickable, seed-data visual prototype that proves the product story — done when
+[Roadmap](../06-roadmap.md) Phase 1's exit criteria are met: unfamiliar users can explain the
+full loop; users distinguish evidence, model, constraint, and intervention; advisors can
+facilitate the diagnostic from the interface; recurring value is visible; the required data
+objects are clear.
+
+## Tickets as charted
+
+| Ticket | Type | Blocked by |
+|---|---|---|
+| [Pick the demo company and its constraint narrative](https://github.com/mattrob333/instinct/issues/13) | grilling | — |
+| [Revise the prototype-plan scenes for ADR-0002 and ADR-0003](https://github.com/mattrob333/instinct/issues/14) | task | — |
+| [Build the demo company seed dataset](https://github.com/mattrob333/instinct/issues/15) | task | #13 |
+| [Prototype the three-lane diagnostic canvas](https://github.com/mattrob333/instinct/issues/9) | prototype | #13 |
+| [Define the user-test protocol for the prototype](https://github.com/mattrob333/instinct/issues/16) | grilling | #13 |
+
+**Frontier:** #13 (the roadmap's named highest-leverage decision — the demo company determines
+everything downstream) and #14 (unblocked spec work, takeable in parallel).
+
+## Shape
+
+One root — the demo-company decision — with three dependents, plus one free-standing spec task.
+Deliberately small: Phase 1 is a build phase, so this map carries decisions and lets the roadmap's
+30-day sequence carry the build; new build tickets join as `wayfinder:task` when their upstream
+decisions clear (execution override recorded in the map's Notes).
+
+## Disposition of the superseded map (#2)
+
+Resolved: which codebase (#3 → `advisor-os`, ADR-0008). Carried: canvas prototype (#9).
+Folded: vertical choice (#4 → #13). Deferred with return phases, listed in #12's Out of scope:
+fact storage (#5), pipeline seam (#6), research-agent runtime (#10) → Phase 2–3; BIC research
+(#7) and template authoring (#8) → Phase 2; Fireflies intake (#11) → Phase 3+.

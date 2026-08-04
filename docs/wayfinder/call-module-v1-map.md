@@ -1,11 +1,10 @@
 # Wayfinder map — Call Module v1
 
-> **Historical snapshot (2026-08-03).** Since charting, the repo restructured and decisions moved:
-> the spec is now `docs/specs/diagnostic.md`, the roadmap governs sequencing
-> ([ADR-0007](../adr/0007-prototype-before-infrastructure.md)), and the vocabulary changed
-> ([CONTEXT.md](../../CONTEXT.md)). The map's infrastructure tickets are ahead of phase and its
-> names are legacy — re-scope [issue #2](https://github.com/mattrob333/instinct/issues/2) before
-> working it. File paths below are as they were at charting time.
+> **Superseded (2026-08-04).** Map #2 is closed; the re-scope produced
+> [Map: Phase 1 — Clickable Visual Prototype (#12)](https://github.com/mattrob333/instinct/issues/12)
+> — snapshot in [phase-1-map.md](phase-1-map.md), ticket-by-ticket disposition in
+> [#2's closing comment](https://github.com/mattrob333/instinct/issues/2). Kept as history;
+> file paths below are as they were at charting time.
 
 Snapshot of the map charted on 2026-08-03. **The canonical artifact is the issue tracker**, not
 this file: [Map: Call Module v1 — build-ready spec + first BIC template](https://github.com/mattrob333/instinct/issues/2).
