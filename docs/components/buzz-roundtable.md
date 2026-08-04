@@ -1,5 +1,8 @@
 # Buzz Roundtable (channel orchestrator)
 
+> **Service:** Collaboration · **User sees:** Workrooms · **Repo:** Buzz fork · **Status:** prototype
+> Written in pre-Instinct vocabulary — see the [Component Register](README.md) for current names.
+
 **Role in system:** the collaboration surface where humans and governed agents actually work together — the "Operate" stage UI.
 
 - Fork of Block's Buzz; 156 agency-agents from the expert-roundtable skill converted to callable persona packs

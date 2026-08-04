@@ -1,5 +1,8 @@
 # Audit Tool (Tier4flywheel)
 
+> **Service:** Research · **User sees:** inside Diagnostic · **Repo:** Tier4flywheel · **Status:** built
+> Written in pre-Instinct vocabulary — see the [Component Register](README.md) for current names.
+
 **Role in system:** the audit pipeline backend — the machinery the Call Module slots into.
 
 - Four-step pipeline: client intake → AI research → transcript paste → scored report + follow-up email

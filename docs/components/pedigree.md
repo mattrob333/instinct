@@ -1,5 +1,10 @@
 # Pedigree (MiniPedigree)
 
+> **Service:** Organization · **User sees:** People · **Repo:** MiniPedigree · **Status:** schemas spec'd
+> The **System Catalog** described below is a separate service (Capability → Systems) that
+> happens to live in this repo — see [system-catalog.md](system-catalog.md) and the
+> [Component Register](README.md).
+
 **Role in system:** human-side authority discovery — who exists, what they're responsible for, what tasks that implies, what scopes those tasks need.
 
 - **The proprietary onboarding flow:** upload roster + manager relations → auto org chart → interview down the hierarchy → responsibilities → tasks → agents buildable from tasks, with each person's scopes/guardrails bounding what agents can exist

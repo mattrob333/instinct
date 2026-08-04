@@ -82,15 +82,22 @@ graph TB
 - **Signet is the trust layer**, not a feature. It's what lets a regulated or skeptical buyer accept agents at all: every agent traces to a human authority, a rule, and a signed approval.
 - **The loop closes at Fireflies → Brain.** Without the maintain stage, the brain becomes "a polished archive of old information" and the retainer dies. The maintain stage IS the retainer.
 
-## Naming map (internal → concept)
+## Naming map
 
-| Working name | Concept role |
-|---|---|
-| Advisor OS / CompanyOS | The unified app shell hosting the whole flow |
-| Tier4flywheel | Audit pipeline backend |
-| Super BMC + Atlas | Canvas ontology + workflow orchestrator agent |
-| Pedigree / MiniPedigree | Human-side authority discovery |
-| Signet (Notary) | Attestation primitive |
-| Offer OS | Hormozi framework workflow (lives in Atlas library) |
-| Personasmith / Soulwright / Homeslice | Persona generation + personal agent infra |
-| Buzz fork | Human+agent collaboration surface |
+**Superseded by the [Component Register](components/README.md)** — the single lookup table for
+every service, its customer-facing name, its repo, and what each historical name maps to. Use the
+register; this page keeps only what the remap changed structurally:
+
+- **Advisor OS / CompanyOS is not a component.** It's the app shell — that is, Instinct itself.
+  Listing it beside Signet and Pedigree is what made this look like eleven tools rather than one
+  product built from services.
+- **Company Brain was always two jobs.** Structure (entities, facts, relationships) and upkeep
+  (staleness, conflicts, intake). They split into the **Model** and **Maintenance** services, and
+  into the **Company Model** and **Memory** product areas.
+- **Gap analysis is now its own service.** In the graph above it is the hinge
+  (`BRAIN → GAP → Personasmith`) and in [04-business-model](04-business-model.md) it is the seam
+  between the mapping tier and the harness retainer — but no repo owned it. It surfaces under
+  **Priorities**.
+- **System Catalog is its own service** (Capability → **Systems**), even though it lives in the
+  MiniPedigree repo.
+- **Homeslice left the system.** It is a personal Hermes deployment, not a product component.

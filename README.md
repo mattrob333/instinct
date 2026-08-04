@@ -24,6 +24,7 @@ A sourced pre-call brief and guided visual diagnostic compare a company with bes
 4. [Visual Prototype Plan](docs/08-visual-prototype-plan.md) - the golden-path wireframe plan, epics, screens, and user-testing criteria
 5. [Naming Architecture](docs/09-naming-architecture.md) - how the historical project names collapse into one Instinct experience
 6. [Roadmap](docs/10-roadmap.md) - the staged path from clickable prototype to maintained operating system
+7. [Component Register](docs/components/README.md) - **the lookup table**: every service, what the customer calls it, which repo it lives in, and what each old name maps to
 
 ## Supporting specifications
 
@@ -32,7 +33,8 @@ A sourced pre-call brief and guided visual diagnostic compare a company with bes
 3. [Call Module v1 Spec](docs/02-call-module-spec.md)
 4. [Business Model](docs/04-business-model.md)
 5. [Company Brain Standard](docs/05-second-brain-standard.md)
-6. Component notes: [Advisor OS](docs/components/advisor-os.md) | [Audit Tool](docs/components/audit-tool.md) | [Super BMC and Atlas](docs/components/super-bmc-atlas.md) | [Pedigree](docs/components/pedigree.md) | [Signet](docs/components/signet.md) | [Personasmith](docs/components/personasmith.md) | [Buzz Roundtable](docs/components/buzz-roundtable.md)
+6. [Component Register](docs/components/README.md) - start here for anything component-related; the per-component pages below carry the depth but are still written in the older vocabulary
+7. Component notes: [Advisor OS](docs/components/advisor-os.md) | [Audit Tool](docs/components/audit-tool.md) | [Super BMC and Atlas](docs/components/super-bmc-atlas.md) | [Pedigree](docs/components/pedigree.md) | [Signet](docs/components/signet.md) | [Personasmith](docs/components/personasmith.md) | [Buzz Roundtable](docs/components/buzz-roundtable.md)
 
 ## Unified product areas
 

@@ -1,5 +1,9 @@
 # Super BMC + Atlas
 
+> **Services:** Model *and* Framework · **User sees:** Company Model, Frameworks · **Repo:** Super BMC app · **Status:** partly built
+> "Super BMC" names a repo, a backend, an ontology, and a workflow engine — say which you mean.
+> See the [Component Register](README.md).
+
 **Role in system:** the canvas ontology + the framework workflow engine — the "Structure" and analysis layer of the brain.
 
 - BMC is the **intake ontology**; workflows are the **analysis layer**; a synthesis layer links variables and finds synergies

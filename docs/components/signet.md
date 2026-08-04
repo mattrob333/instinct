@@ -1,5 +1,8 @@
 # Signet (alt: Notary)
 
+> **Service:** Governance · **User sees:** Governance · **Repo:** Signet Notary prototype · **Status:** spec v0.2 + prototype
+> Written in pre-Instinct vocabulary — see the [Component Register](README.md) for current names.
+
 **Role in system:** the attested human-in-the-loop primitive — the trust layer that makes governed agents sellable.
 
 - **Concept:** a rule-aware agent walks a human through a compliance/approval workflow; each approval logs a signed attestation against the governing rule; the audit trail is a *byproduct* of doing the work
