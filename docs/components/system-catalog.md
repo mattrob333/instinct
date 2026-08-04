@@ -11,9 +11,9 @@ can reach*.
 
 ## Why it's listed separately
 
-It has always been a first-class thing — a stage in [01-system-map](../01-system-map.md), a node
+It has always been a first-class thing — a stage in [01-system-map](../archive/01-system-map.md), a node
 in the relational graph, its own **Capability service** and **Systems** product area in
-[06-product-blueprint](../06-product-blueprint.md) — but it had no page, because its detail was
+[06-product-blueprint](../archive/06-product-blueprint.md) — but it had no page, because its detail was
 written inside the Pedigree component page as "System Catalog v0.1".
 
 That's a filing accident of the two being built in one repo, and it's worth undoing: the two

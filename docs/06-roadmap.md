@@ -1,12 +1,13 @@
-# 10 - Instinct Roadmap
+# 06 - Instinct Roadmap
 
 ## Roadmap principle
 
-Build proof in layers. Do not build infrastructure simply because the final architecture will eventually need it.
+Build proof in layers. Do not build infrastructure simply because the final architecture will
+eventually need it ([ADR-0007](adr/0007-prototype-before-infrastructure.md)).
 
 Each phase must reduce a specific product risk and produce an artifact that can be tested with real users.
 
-## Phase 0: Align the thesis
+## Phase 0: Align the thesis — **substantially complete**
 
 ### Goal
 
@@ -14,19 +15,20 @@ Make the product understandable to the team and to a newcomer.
 
 ### Deliverables
 
-- white paper
-- product blueprint
-- one-page mental model
-- naming architecture
-- visual prototype plan
-- agreed golden-path narrative
+- ✅ vision + mental model ([01-vision](01-vision.md))
+- ✅ canonical system flow ([02-system-flow](02-system-flow.md))
+- ✅ product architecture ([03-architecture](03-architecture.md))
+- ✅ naming settled ([ADR-0001](adr/0001-instinct-sole-product-name.md), [CONTEXT.md](../CONTEXT.md))
+- ✅ historical repos mapped with a harvest plan ([source-repos](source-repos.md))
+- ✅ visual prototype plan ([specs/prototype-plan](specs/prototype-plan.md))
+- ⬜ agreed golden-path narrative (the demo company — see "The next decision" below)
 
 ### Exit criteria
 
-- the team can explain Instinct in one consistent way
-- the historical projects have an agreed place in the new architecture
-- Instinct is confirmed as the sole top-level product name
-- the first user journey is fixed
+- ✅ the team can explain Instinct in one consistent way
+- ✅ the historical projects have an agreed place in the new architecture
+- ✅ Instinct is confirmed as the sole top-level product name
+- ⬜ the first user journey is fixed (blocked on the demo-company choice)
 
 ## Phase 1: Clickable visual prototype
 
@@ -81,6 +83,8 @@ Prove the wedge with real client sessions.
 - one real research pipeline
 - one best-in-class template
 - live fact capture
+- value-chain capture in the session
+- leadership-level org capture (the org audit is mandatory in every engagement — [ADR-0002](adr/0002-org-audit-mandatory.md))
 - verification and rejection
 - section scoring
 - constraint decision record
@@ -196,6 +200,7 @@ Prove the authority-to-agent chain before broad execution.
 - attestations
 - evidence packets
 - agent lifecycle states
+- the first runtime export adapter — manifests are runtime-agnostic and deploy to the client's existing stack ([ADR-0003](adr/0003-runtime-agnostic-agent-manifests.md))
 - simulated or tightly bounded execution
 
 ### Deliberate limits

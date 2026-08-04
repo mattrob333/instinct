@@ -1,4 +1,9 @@
-# 08 - Visual Prototype Plan
+# Spec — Visual Prototype Plan (Phase 1)
+
+> The active Phase-1 artifact per the [Roadmap](../06-roadmap.md) and
+> [ADR-0007](../adr/0007-prototype-before-infrastructure.md). Prototype scope must also reflect
+> the newer decisions: org capture in the session ([ADR-0002](../adr/0002-org-audit-mandatory.md))
+> and a manifest-export moment in the agent story ([ADR-0003](../adr/0003-runtime-agnostic-agent-manifests.md)).
 
 ## Objective
 

@@ -84,7 +84,7 @@ graph TB
 
 ## Naming map
 
-**Superseded by the [Component Register](components/README.md)** — the single lookup table for
+**Superseded by the [Component Register](../components/README.md)** — the single lookup table for
 every service, its customer-facing name, its repo, and what each historical name maps to. Use the
 register; this page keeps only what the remap changed structurally:
 

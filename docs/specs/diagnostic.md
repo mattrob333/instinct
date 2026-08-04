@@ -1,6 +1,19 @@
-# 02 — Call Module v1 Spec
+# Spec — The Diagnostic Session
 
-**Definition:** A Call Module is a pre-configured, visual, in-call workspace the advisor drives during a live client conversation. It is not a question set — it is the frameworks themselves (BMC first), pre-loaded with a best-in-class (BIC) peer profile, that the advisor walks section-by-section to capture the client's actual state and the delta.
+> **Provenance:** originally the "Call Module v1 Spec". Kept in its original engineering detail —
+> the mechanics are current; only the names moved (Call Module → Diagnostic Session, Company
+> Brain → Company Model/Memory; see [CONTEXT.md](../../CONTEXT.md)). Flow context:
+> [02-system-flow](../02-system-flow.md), stages 2–3 and 5.
+>
+> **Additions since original (binding):**
+> - **Value-chain capture** is part of the session: questions engineered so the transcript yields
+>   a detailed map of how value flows through the company ([02-system-flow](../02-system-flow.md), stage 3).
+> - **The org audit is mandatory**, not an optional module ([ADR-0002](../adr/0002-org-audit-mandatory.md));
+>   the session or a scheduled second call must budget for leadership-level org capture.
+> - **Salesperson-runnable** is a hard design constraint: a trained non-expert drives the session;
+>   the template, generated questions, and computed constraint hypothesis carry the expertise.
+
+**Definition:** the Diagnostic Session is a pre-configured, visual, in-call workspace the advisor drives during a live client conversation. It is not a question set — it is the frameworks themselves (BMC first), pre-loaded with a best-in-class (BIC) peer profile, that the advisor walks section-by-section to capture the client's actual state and the delta.
 
 **Outputs of one 60-minute call:**
 1. A populated BMC (client actuals, with provenance = "stated on call")
@@ -149,7 +162,7 @@ Each section block must have all five fields. `throughput_link` is what turns a 
 
 ## What v1 explicitly excludes
 
-Collapsible multi-framework page, live business-data feeds, Pedigree org tab in-module, Signet integration, agent prescriptions beyond a matched list. Those are the mapping-suite and harness tiers ([business model](04-business-model.md)). v1 = one module, one framework (BMC), one BIC template, run on three real audits.
+Collapsible multi-framework page, live business-data feeds, deep person-by-person org mapping in-session (leadership-level capture only — the full depth belongs to the Operating Map), governance integration, agent prescriptions beyond a matched list. Those belong to later rungs of the [offer ladder](../05-business.md). v1 = one session type, one framework (BMC), one BIC template, run on three real engagements.
 
 ## Build notes
 

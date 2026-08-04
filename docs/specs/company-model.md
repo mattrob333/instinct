@@ -1,6 +1,10 @@
-# 05 — The Company Brain Standard
+# Spec — The Company Model & Memory Standard
 
-> What makes a second brain valuable is the **operating system built around it**, not folders full of markdown files. The product is a maintained company memory that both humans and AI can safely use.
+> **Provenance:** originally the "Company Brain Standard". The standard is current; the name
+> split into **Company Model** (structure) + **Memory** (truth maintenance) per
+> [ADR-0006](../adr/0006-model-memory-split.md). Vocabulary: [CONTEXT.md](../../CONTEXT.md).
+
+> What makes a company model valuable is the **operating system built around it**, not folders full of markdown files. The product is a maintained company memory that both humans and AI can safely use.
 
 ## The eleven requirements
 

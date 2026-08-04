@@ -9,14 +9,14 @@ Three levels, and keeping them apart is most of the clarity:
 - **Repos** are where code currently lives. They map to services messily, because they grew separately — that's history, not architecture.
 
 > The user sees one Instinct workspace. The platform may contain many services, but the product
-> should not expose the history of how those services were created. — [09-naming-architecture](../09-naming-architecture.md)
+> should not expose the history of how those services were created. — [09-naming-architecture](../archive/09-naming-architecture.md)
 
 ## The register
 
 | Service | What it does | User sees | Built as | Status |
 |---|---|---|---|---|
 | **Research** | Public research before a session: sources, competitors, market signals, confidence-scored claims | inside **Diagnostic** | Tier4flywheel | Built — full code audit, 40 passing tests |
-| **Session** | The live guided call: best-in-class overlay, live capture, confirm/reject, delta scoring | **Diagnostic** | Call Module (spec only) + Meridian fork | Spec'd, not built — [02-call-module-spec](../02-call-module-spec.md) |
+| **Session** | The live guided call: best-in-class overlay, live capture, confirm/reject, delta scoring | **Diagnostic** | Call Module (spec only) + Meridian fork | Spec'd, not built — [02-call-module-spec](../specs/diagnostic.md) |
 | **Model** | Canonical company entities, facts, relationships, decisions — the center of gravity | **Company Model** | Super BMC app | Partly built |
 | **Framework** | Framework contracts, workflows, typed variables, artifacts | **Frameworks** (inside Company Model) | Super BMC / Atlas, ai-skill-index | Partly built — Hormozi Brain OS, Positioning Sprint |
 | **Gap** | Turns the model into a ranked constraint and prescribed interventions | **Priorities** | — | **Not started — no owner** |
@@ -25,7 +25,7 @@ Three levels, and keeping them apart is most of the clarity:
 | **Agent** | Persona and manifest generation, agent definitions, execution state | **Agents** | Personasmith, Soulwright | Personasmith v3 built as prompts |
 | **Governance** | Authority, rule packs, approval gates, attestations, evidence packets | **Governance** | Signet / Notary | Spec v0.2 + Claude Design prototype |
 | **Collaboration** | Human-and-agent rooms, outputs, decisions, open items | **Workrooms** | Buzz fork | Prototype — 156 persona packs converted |
-| **Maintenance** | Intake, conflict detection, staleness, review queues, freshness | **Memory** | Fireflies intake (unbuilt) | Standard defined — [05-second-brain-standard](../05-second-brain-standard.md) |
+| **Maintenance** | Intake, conflict detection, staleness, review queues, freshness | **Memory** | Fireflies intake (unbuilt) | Standard defined — [05-second-brain-standard](../specs/company-model.md) |
 
 Eleven services, ten product areas — plus **Home**, which is a view over all of them rather than a
 service of its own.
@@ -57,12 +57,13 @@ Two things the system needs that no repo currently owns. Both sit on the revenue
 matter more than their absence suggests:
 
 - **Gap service.** The hinge: `model → constraint → prescribed intervention`. It's the seam
-  between the mapping tier and the agent-harness retainer in
-  [04-business-model](../04-business-model.md) — the tier that is the durable business. It has
-  no repo and no owner yet.
-- **Weekly operating review.** [01-system-map](../01-system-map.md) says "the maintain stage IS
-  the retainer." It exists as a screen in the prototype plan and a user journey in the blueprint,
-  but no service owns it. Currently assumed to sit in Maintenance.
+  between the Operating Map and the Operating Retainer in the [offer ladder](../05-business.md) —
+  the part that is the durable business. First-class per
+  [ADR-0005](../adr/0005-gap-analysis-first-class.md); still has no repo and no owner.
+- **Weekly Operating Review.** Now defined as a ritual, not a service: run through Collaboration,
+  transcript ingested by Maintenance, outputs surfaced by the Strategist
+  ([02-system-flow](../02-system-flow.md), stage 8). What remains open is who *builds* the intake
+  path — the Fireflies/transcript pipeline is unbuilt.
 
 ## Rules that keep this from sprawling again
 

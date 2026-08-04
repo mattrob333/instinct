@@ -1,8 +1,20 @@
-# Tier 4 System Wiki
+# Instinct — system-of-record wiki
 
-This repo is the written system — the thesis, the system map, the Call Module spec, the
-business model, the Company Brain standard, and a page per component. It is documentation,
-not application code. Changes here are edits to the shared understanding.
+This repo is the design system of record for **Instinct**: vision, canonical flow, architecture,
+decisions, specs, and the source-repo harvest map. It is documentation, not application code
+([ADR-0008](docs/adr/0008-instinct-repo-is-docs-only.md)). Changes here are edits to the shared
+understanding.
+
+## Orientation
+
+- **Vocabulary:** [CONTEXT.md](CONTEXT.md) — use these terms everywhere; never revive legacy names
+  (Call Module, Company Brain, tier-numbered offers). The old-name lookup is the
+  [Component Register](docs/components/README.md).
+- **Spine:** [docs/02-system-flow.md](docs/02-system-flow.md). Reading order in [README.md](README.md).
+- **Decisions:** [docs/adr/](docs/adr/) — one numbered file per decision. If your change alters
+  what gets built, add or supersede an ADR; don't bury the decision in prose.
+- **docs/archive/** is history. Never cite it as current; never edit it except to fix a link.
+- **New component ⇒ register row first** in docs/components/README.md.
 
 ## Agent skills
 
@@ -17,5 +29,5 @@ the `gh` CLI (`gh` isn't available in this environment). See `docs/agents/issue-
 
 ### Domain docs
 
-Single-context — one `CONTEXT.md` and `docs/adr/` at the repo root, both created lazily by
-`/domain-modeling` when a term or decision actually gets resolved. See `docs/agents/domain.md`.
+Single-context — `CONTEXT.md` and `docs/adr/` at the repo root, maintained via `/domain-modeling`.
+See `docs/agents/domain.md`.
