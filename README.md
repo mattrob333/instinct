@@ -1,37 +1,71 @@
-# Tier 4 System — The Forward-Deployed Strategy System
+# Instinct - The Living Company Operating Model
 
-> **One line:** We don't bring AI to your business — we bring your business to AI.
+> **One line:** Instinct helps a company understand itself well enough to know what matters, decide what to change, and safely increase its capacity to act.
 >
-> **The motion:** Sell a diagnostic. The diagnostic populates a living company brain. The brain makes agent harnesses — fine-tuned to the business, owned by named humans, fully auditable — the obvious next purchase.
+> **The motion:** A visual diagnostic seeds a living company model. The model identifies the current constraint. Governed workflows, humans, and agents act against it. Outcomes update the model and repeat the loop.
 
 ## Why this exists
 
-This system is spread across six repos and five product concepts that grew independently. Individually they look like tools. Together they are one thing: a **forward-deployed strategy system** in the Palantir / 8090 mold — where the durable business is not the intelligence, but the *harness around it*: ontology, lineage, governance, auditability.
+Instinct consolidates a set of independently developed strategy, mapping, governance, agent, and collaboration tools into one platform.
 
-- **Palantir's** product is the ontology; forward-deployed engineers are the delivery mechanism that populates it.
-- **8090's** pitch: AI can already write code; the hard part is governance, audit trails, and keeping systems coherent as dozens of agents modify them.
-- **Ours:** the ontology is the consulting framework library (BMC, value chain, org/responsibility map) rendered as a living database. The **Call Module** is our forward-deployed bootcamp — it populates the ontology *while the client watches*.
+The unifying thesis is **business legibility**: AI advice and action are only as reliable as the company's operating model. Instinct structures the business so humans and AI can reason from shared evidence, explicit responsibilities, connected systems, current decisions, and named authority.
 
-## The stack in one paragraph
+The product does not begin with automation. It begins by identifying the constraint on throughput and then choosing the appropriate intervention.
 
-The **[Call Module](docs/02-call-module-spec.md)** (a guided, visual audit call) seeds a client's **[Company Brain](docs/05-second-brain-standard.md)** with a best-in-class-vs-actual delta across the Business Model Canvas — surfacing the constraint to attack. The full mapping suite deepens the brain: **[Pedigree](docs/components/pedigree.md)** maps people → responsibilities → tasks → scopes; **[Super BMC / Atlas](docs/components/super-bmc-atlas.md)** runs framework workflows against the brain; the **System Catalog** maps the tech stack, MCP servers, and API scopes to human owners. From the gap analysis, agents are prescribed and built — governed by **[Signet](docs/components/signet.md)** attestations so every agent action traces to a human authority and a rule. Live feeds (Fireflies meeting transcripts, business data) keep the brain current instead of letting it decay into a polished archive.
+## The system in one paragraph
 
-## Reading order
+A sourced pre-call brief and guided visual diagnostic compare a company with best-in-class patterns. The session verifies evidence, scores gaps, and identifies the current constraint while creating the first version of the Company Model. Deeper mapping connects the business model, value chain, people, responsibilities, tasks, systems, capabilities, decisions, and authority. Instinct then recommends interventions, including governed agents when appropriate. Human approvals define tools, scopes, and limits. Workrooms coordinate execution, and outcomes flow back into the model through a continuous maintenance and operating-review loop.
 
-1. [The Thesis — Business Legibility & Throughput](docs/00-thesis.md)
-2. [System Map — how every piece connects](docs/01-system-map.md)
-3. [Call Module v1 Spec — the wedge product](docs/02-call-module-spec.md)
-4. [Business Model — diagnostic → mapping → harness retainer](docs/04-business-model.md)
-5. [Company Brain Standard — the memory operating system](docs/05-second-brain-standard.md)
-6. Component pages: [Advisor OS](docs/components/advisor-os.md) · [Audit Tool](docs/components/audit-tool.md) · [Super BMC/Atlas](docs/components/super-bmc-atlas.md) · [Pedigree](docs/components/pedigree.md) · [Signet](docs/components/signet.md) · [Personasmith](docs/components/personasmith.md) · [Buzz Roundtable](docs/components/buzz-roundtable.md)
+## Start here
 
-## Repos
+1. [Instinct White Paper](docs/03-instinct-white-paper.md) - the complete newcomer-facing thesis and category narrative
+2. [Product Blueprint](docs/06-product-blueprint.md) - the unified product architecture, navigation, user journeys, and domain model
+3. [Mental Model](docs/07-mental-model.md) - the one-page explanation of how Instinct works
+4. [Visual Prototype Plan](docs/08-visual-prototype-plan.md) - the golden-path wireframe plan, epics, screens, and user-testing criteria
+5. [Naming Architecture](docs/09-naming-architecture.md) - how the historical project names collapse into one Instinct experience
+6. [Roadmap](docs/10-roadmap.md) - the staged path from clickable prototype to maintained operating system
 
-| Repo | Role |
+## Supporting specifications
+
+1. [Original Thesis - Business Legibility and Throughput](docs/00-thesis.md)
+2. [System Map](docs/01-system-map.md)
+3. [Call Module v1 Spec](docs/02-call-module-spec.md)
+4. [Business Model](docs/04-business-model.md)
+5. [Company Brain Standard](docs/05-second-brain-standard.md)
+6. Component notes: [Advisor OS](docs/components/advisor-os.md) | [Audit Tool](docs/components/audit-tool.md) | [Super BMC and Atlas](docs/components/super-bmc-atlas.md) | [Pedigree](docs/components/pedigree.md) | [Signet](docs/components/signet.md) | [Personasmith](docs/components/personasmith.md) | [Buzz Roundtable](docs/components/buzz-roundtable.md)
+
+## Unified product areas
+
+- Home
+- Diagnostic
+- Company Model
+- People
+- Systems
+- Priorities
+- Agents
+- Workrooms
+- Governance
+- Memory
+
+These are customer-facing product areas, not separate products.
+
+## Historical repositories and their future roles
+
+| Historical asset | Future role inside Instinct |
 |---|---|
-| Tier4flywheel | Audit pipeline (intake → research → transcript → scored report) |
-| Super BMC app | Canvas + Atlas agent + framework workflow engine |
-| MiniPedigree | Org/responsibility mapping, Authority Baseline + System Catalog schemas |
-| Signet Notary prototype | Attested approval surface (Claude Design bundle) |
-| Meridian fork | Advisor OS frontend architecture (React/Vite/TS, seed-data store) |
-| ai-skill-index | YAML skill-card catalog → future workflow library seeds |
+| Tier4flywheel | Research, intake, scoring, reports, and advisor delivery services |
+| Call Module | Guided visual diagnostic experience |
+| Super BMC / Atlas | Company-model views and framework workflow service |
+| MiniPedigree | People, responsibilities, tasks, and authority mapping |
+| System Catalog | Systems, capabilities, integrations, and scopes |
+| Signet / Notary | Governance, approvals, attestations, and evidence |
+| Personasmith / Soulwright | Agent-definition and persona-generation services |
+| Buzz Roundtable | Human-and-agent workroom patterns |
+| Meridian / Advisor OS | Prototype app-shell and frontend architecture |
+| ai-skill-index | Framework and workflow-library source material |
+
+## Current recommendation
+
+Build the seed-data-driven clickable prototype before consolidating backends or merging repositories. The prototype should prove one complete story:
+
+**Research -> Diagnostic -> Company Model -> Constraint -> Intervention -> Authority -> Workroom -> Outcome -> Updated Model**
