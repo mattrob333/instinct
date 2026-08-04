@@ -28,9 +28,12 @@ objects are clear.
 | [Build the demo company seed dataset](https://github.com/mattrob333/instinct/issues/15) | task | #13 |
 | [Prototype the three-lane diagnostic canvas](https://github.com/mattrob333/instinct/issues/9) | prototype | #13 |
 | [Define the user-test protocol for the prototype](https://github.com/mattrob333/instinct/issues/16) | grilling | #13 |
+| [Scope the session capture surface](https://github.com/mattrob333/instinct/issues/17) | grilling | — |
 
 **Frontier:** #13 (the roadmap's named highest-leverage decision — the demo company determines
-everything downstream) and #14 (unblocked spec work, takeable in parallel).
+everything downstream), #14 (unblocked spec work), and #17 (capture-surface engineering scope —
+added 2026-08-04 after the design-direction review settled the capture *model*: live transcription
+primary, one-tap judgment, post-call backstop).
 
 ## Shape
 

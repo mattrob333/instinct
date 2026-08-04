@@ -7,9 +7,28 @@
 >
 > **Additions since original (binding):**
 > - **Value-chain capture** is part of the session: questions engineered so the transcript yields
->   a detailed map of how value flows through the company ([02-system-flow](../02-system-flow.md), stage 3).
+>   a detailed map of how value flows through the company ([02-system-flow](../02-system-flow.md), stage 3)
+>   — and it gets its **own on-screen graphic**, same treatment as the canvas: clickable steps,
+>   numbers accumulating per step as the client talks, the bottleneck highlighted.
 > - **The org audit is mandatory**, not an optional module ([ADR-0002](../adr/0002-org-audit-mandatory.md));
 >   the session or a scheduled second call must budget for leadership-level org capture.
+> - **Org chart renders before the call, not during it:** a roster-request email (names + who
+>   reports to whom) goes out at intake; the interactive chart (react-flow lineage from
+>   MiniPedigree) is on screen when the session starts. Call time is spent on what the chart
+>   can't know — responsibilities, tasks, gaps — and each flagged gap can book a follow-up
+>   meeting with the right person.
+> - **The canvas is the real canvas:** the on-screen BMC uses the true Osterwalder layout,
+>   clickable, one section lit at a time, scored sections carrying their delta.
+> - **BIC is calibrated, never aspirational-only:** the benchmark lane leads with the client's
+>   **next rung** — sized to their band (templates carry size-banded profiles) — with the
+>   top-decile **north star** shown beside it. Never prescribe Amazon to a two-person shop; the
+>   ask is always the reachable step.
+> - **Capture is layered, natural-language-first:** (1) live transcription is the ambient primary
+>   capture — an AI listener drafts fact cards from the audio and keeps a next-question hint
+>   current, so nobody types on the call; (2) the advisor's hands do only judgment — ✓ promote,
+>   ✕ reject, 0–3 score, constraint flag; (3) the post-call transcript parse (already below) is
+>   the backstop so nothing said is lost and a mid-call transcription failure degrades
+>   gracefully. Engineering choices (API, latency, consent, cost) are a Phase-1 map ticket.
 > - **Salesperson-runnable** is a hard design constraint: a trained non-expert drives the session;
 >   the template, generated questions, and computed constraint hypothesis carry the expertise.
 
