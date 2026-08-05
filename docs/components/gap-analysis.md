@@ -51,6 +51,14 @@ no new diagnosis needed. Retired constraints stay on the page as history, which 
 evidence the retainer renews on. This is why the weekly operating review always has an answer to
 "what's next?"
 
+**The page teaches the theory it runs on** (Matt, 2026-08): Priorities opens with the one-law
+thesis ("a business moves at the speed of its narrowest point — relieve it, and the next one
+surfaces") and an **interactive flow simulation**: the value chain drawn as capacity bars, the
+binding constraint in amber, and a "relieve it" action that widens the bottleneck and animates
+the amber to the next narrowest stage while the queue re-ranks beneath. Explicitly labeled
+*simulation · illustrative* — the real queue re-ranks only from weekly-review data, never from a
+button. The demo's version is the reference implementation.
+
 ## Open questions
 
 - Is the constraint computed, advisory, or advisor-confirmed? The spec's close has the advisor and
