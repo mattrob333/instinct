@@ -210,11 +210,11 @@
         + chips + '</div>'
         + '<div><button class="btn primary" data-export>Export · Markdown</button></div></div>'
         + exportPane
-        + '<div class="cm4-sec"><span class="sk">01 · The business</span><h2>Business Model Canvas</h2>'
+        + '<div class="cm4-sec"><span class="sk">'+IC("grid",13)+'01 · The business</span><h2>Business Model Canvas</h2>'
         + '<p class="sd">Nine sections, verified on the call. Green dot: verified · grey: not yet · amber: touches the constraint.</p>'+canvas+'</div>'
-        + '<div class="cm4-sec"><span class="sk">02 · The flow</span><h2>Value Chain</h2>'
+        + '<div class="cm4-sec"><span class="sk">'+IC("flow",13)+'02 · The flow</span><h2>Value Chain</h2>'
         + '<p class="sd">How value moves, left to right. The amber step is the longest wait — and it sits in front of the highest-margin channel.</p>'+chain+'</div>'
-        + '<div class="cm4-sec"><span class="sk">03 · The people</span><h2>Org &amp; Responsibilities</h2>'
+        + '<div class="cm4-sec"><span class="sk">'+IC("users",13)+'03 · The people</span><h2>Org &amp; Responsibilities</h2>'
         + '<p class="sd">Eight people, mapped to what they actually own. One responsibility has no owner — the org echo of the constraint. Click anyone on the chart.</p>'
         + '<div class="cm4-org">'+ORGSVG+'</div>'
         + (function(){
@@ -231,7 +231,7 @@
               + '</div>';
           })()
         + '</div>'
-        + '<div class="cm4-sec"><span class="sk">04 · The machines</span><h2>Systems</h2>'
+        + '<div class="cm4-sec"><span class="sk">'+IC("chip",13)+'04 · The machines</span><h2>Systems</h2>'
         + '<p class="sd">Every application, who owns it, what it holds, and what could be reached. The two amber rows are findings, not inventory.</p>'
         + '<table class="cm4-systbl"><thead><tr><th>App</th><th>Owner</th><th>Data</th><th>Scopes available</th><th>Note</th></tr></thead><tbody>'
         + Dd.systems.map(function(r){
@@ -244,7 +244,7 @@
           }).join("")
         + '</tbody></table>'
         + '<p class="cm4-sysnote">An agent can never be granted reach that isn’t a row on this table — what an agent may touch is built from the job it was asked to do, what its requester already holds, and what these systems actually offer.</p></div>'
-        + '<div class="cm4-sec cm4-corpus"><span class="sk">05 · The paper</span>'
+        + '<div class="cm4-sec cm4-corpus"><span class="sk">'+IC("doc",13)+'05 · The paper</span>'
         + '<div class="cm4-corpushead"><h2 style="margin:0">Corpus</h2><button class="btn" data-upload>Upload documents +</button></div>'
         + '<p class="sd">The documents behind the model — policies, SOPs, rule packs, scope definitions — ingested with provenance. This is where the Agent Builder looks: rules cite documents, and no corpus means no issuance.</p>'
         + Dd.corpus.map(function(c){

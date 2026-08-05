@@ -1,0 +1,215 @@
+<style>
+  /* ===== v8 · research brief hierarchy + weekly review as the ritual ===== */
+  .rb8{max-width:1320px; margin:0 auto; padding:36px 46px 64px}
+  .rb8 .kick{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); display:inline-flex; align-items:center}
+  .rb8 h1{font-size:27px; font-weight:650; letter-spacing:-.02em; margin:6px 0 8px}
+  .rb8 .lead{font-size:14.5px; color:var(--muted); max-width:80ch; margin:0; line-height:1.55}
+  .rb8-grid{display:grid; grid-template-columns:1.5fr 1fr; gap:22px; margin-top:26px; align-items:start}
+  @media (max-width:1080px){.rb8-grid{grid-template-columns:1fr}}
+  .rb8-sec{margin-top:34px}
+  .rb8-sec > .microlab{display:inline-flex; align-items:center; margin-bottom:12px}
+  .rb8-fact{display:flex; align-items:baseline; gap:12px; padding:11px 2px; border-bottom:1px solid var(--line); font-size:13.5px; cursor:pointer}
+  .rb8-fact:last-of-type{border-bottom:0}
+  .rb8-fact:hover{background:var(--raised)}
+  .rb8-fact .txt{flex:1; line-height:1.5}
+  .rb8-fact .meta{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10px; color:var(--faint); white-space:nowrap}
+  .rb8-fact .sig{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:9px; letter-spacing:.08em; color:var(--amber); border:1px solid var(--amber-mark); padding:1px 7px; flex:none}
+  .rb8-src{padding:8px 14px 12px 30px; font-size:12px; color:var(--muted); border-bottom:1px solid var(--line); background:var(--raised)}
+  .rb8-co .conm{font-size:19px; font-weight:650; letter-spacing:-.015em; margin:2px 0 2px}
+  .rb8-co .comta{font-size:12.5px; color:var(--muted)}
+  .rb8-co .kv8{display:flex; gap:12px; padding:7px 0; border-bottom:1px solid var(--line); font-size:12.5px}
+  .rb8-co .kv8:last-child{border-bottom:0}
+  .rb8-co .kv8 .k{width:110px; flex:none; color:var(--faint); font-size:10px; font-family:ui-monospace,"SF Mono",Menlo,monospace; letter-spacing:.06em; text-transform:uppercase; padding-top:2px}
+  .rb8-peer{display:flex; align-items:baseline; gap:12px; padding:10px 2px; border-bottom:1px solid var(--line); font-size:13px}
+  .rb8-peer:last-child{border-bottom:0}
+  .rb8-peer b{font-weight:640}
+  .rb8-peer span{color:var(--muted); font-size:12px; flex:1}
+  .rb8-peer .tag{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:9px; letter-spacing:.08em; color:var(--faint); border:1px solid var(--line-strong); padding:1px 7px; flex:none}
+  .rb8-peer.bic{background:var(--accent-soft); border:1px solid var(--accent); padding:10px 14px; margin-top:6px}
+  .rb8-peer.bic b,.rb8-peer.bic .tag{color:var(--accent); border-color:var(--accent)}
+  .rb8-sigrow{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px}
+  .rb8-sig{border:1px solid var(--line); background:var(--surface); padding:14px 16px}
+  .rb8-sig b{font-size:13.5px; font-weight:640; display:block; margin-bottom:4px}
+  .rb8-sig span{font-size:12px; color:var(--muted); line-height:1.5}
+  .rb8-q{display:flex; gap:14px; align-items:baseline; padding:13px 2px; border-top:1px solid var(--line)}
+  .rb8-q:last-of-type{border-bottom:1px solid var(--line)}
+  .rb8-q .qn{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:11px; color:var(--accent); flex:none}
+  .rb8-q .qb8{flex:1}
+  .rb8-q .qb8 b{font-size:16px; font-weight:600; display:block; line-height:1.4}
+  .rb8-q .qb8 span{font-size:12px; color:var(--faint); display:block; margin-top:3px}
+  .rb8-foot{display:flex; gap:26px; flex-wrap:wrap; margin-top:30px; border-top:1px solid var(--line); padding-top:14px; font-size:12px; color:var(--muted)}
+  .rb8-foot .ok{color:var(--green)}
+
+  .rv8{max-width:1320px; margin:0 auto; padding:32px 46px 64px}
+  .rv8-head{display:flex; align-items:flex-start; gap:20px; flex-wrap:wrap}
+  .rv8-head .hh{flex:1; min-width:300px}
+  .rv8 h1{font-size:26px; font-weight:650; letter-spacing:-.02em; margin:6px 0 6px}
+  .rv8 .sub8{font-size:13.5px; color:var(--muted); margin:0; max-width:70ch; line-height:1.55}
+  .rv8-meet{border:1px solid var(--line); background:var(--surface); padding:14px 18px; min-width:340px}
+  .rv8-meet .mrow8{display:flex; align-items:center; gap:10px; margin-bottom:10px}
+  .rv8-meet .mrow8:last-child{margin-bottom:0}
+  .rv8-avs{display:flex}
+  .rv8-av{width:30px; height:30px; border-radius:50%; background:var(--raised); border:2px solid var(--surface); color:var(--muted); font-size:10px; font-weight:700; display:flex; align-items:center; justify-content:center; margin-left:-7px}
+  .rv8-av:first-child{margin-left:0}
+  .rv8-av.you{background:var(--accent-soft); color:var(--accent)}
+  .rv8-meet .who8{font-size:11.5px; color:var(--faint); flex:1}
+  .rv8-ff{display:inline-flex; align-items:center; gap:7px; font-size:11.5px; color:var(--muted); border:1px solid var(--line); padding:4px 11px}
+  .rv8-ff .dot{width:7px; height:7px; border-radius:50%; background:var(--red); animation:ffpulse 1.6s ease-in-out infinite}
+  @keyframes ffpulse{0%,100%{opacity:.45} 50%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.rv8-ff .dot{animation:none}}
+  .rv8-kpi{display:flex; gap:34px; align-items:flex-start; flex-wrap:wrap; border:1px solid var(--line); background:var(--surface); padding:20px 26px; margin-top:22px}
+  .rv8-kpi .num8{font-size:52px; font-weight:660; letter-spacing:-.03em; font-variant-numeric:tabular-nums; line-height:1.05}
+  .rv8-kpi .num8 small{font-size:15px; font-weight:550; color:var(--green); letter-spacing:0; margin-left:8px}
+  .rv8-kpi .tr8{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:12px; color:var(--muted); margin-top:6px}
+  .rv8-kpi .tg8{font-size:11.5px; color:var(--faint); margin-top:3px}
+  .rv8-kpi .spark8{margin-left:auto; align-self:center}
+  .rv8-grid{display:grid; grid-template-columns:1.4fr 1fr; gap:16px; margin-top:16px; align-items:stretch}
+  @media (max-width:1000px){.rv8-grid{grid-template-columns:1fr}}
+  .rv8-fresh{display:flex; align-items:center; gap:10px; flex-wrap:wrap; border:1px dashed var(--line-strong); padding:12px 16px; margin-top:16px}
+  .rv8-fresh .fl8{font-size:12px; color:var(--muted); display:inline-flex; align-items:center; margin-right:6px}
+  .rv8-fresh .btn{font-size:11.5px; padding:5px 12px}
+  .rv8-fresh .stat8{font-size:11.5px; color:var(--green); flex-basis:100%; margin-top:2px}
+  .rv8-cons{border:1px dashed var(--amber-mark); background:var(--amber-soft); padding:16px 20px; margin-top:16px}
+  .rv8-cons b{color:var(--amber); font-size:14.5px; font-weight:650; display:block}
+  .rv8-cons p{margin:6px 0 0; font-size:13px; color:var(--muted); max-width:80ch; line-height:1.55}
+  .rv8-pub{display:flex; align-items:center; gap:14px; margin-top:18px; flex-wrap:wrap}
+  .rv8-pub .fine8{font-size:12px; color:var(--faint)}
+  .rv8 .kick{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); display:inline-flex; align-items:center}
+</style>
+<script>
+"use strict";
+(function(){
+
+  /* market signals — public data, unverified, fictional */
+  D.brief.signals = [
+    {b:"Subscription coffee keeps compounding", s:"category reports · a tailwind under the 410-sub base — and a reason churn (unmeasured) matters"},
+    {b:"Green prices volatile this year", s:"commodity indexes · direct pressure on the 31% cost line; spot-only buying carries it unhedged"},
+    {b:"Harbor & Vine is pushing wholesale", s:"their site · standing-order program, 2× accounts — a competitive clock on the sample lag"}
+  ];
+
+  /* ============ RESEARCH BRIEF · rebuilt hierarchy ============ */
+  registerScreen("research", {
+    title:"Research Brief", crumb:"diagnostic/research",
+    views:["advisor"],
+    notes:{advisor:[
+      "Everything on this page was assembled before anyone at Driftline was asked a single question — and every claim wears its unverified dot until the call decides.",
+      "Two rows carry the amber signal tag: the reviews and Maya's own email. That's where the bottleneck candidate on the chain comes from — a hypothesis, raised honestly.",
+      "The three questions at the bottom are the gaps: each one exists because the public record couldn't answer it. They're already loaded into the Diagnostic Session — you never re-type them.",
+      "Market signals set the stakes: category tailwind, cost pressure, and a competitor moving on wholesale. Context, not facts — labeled accordingly."
+    ]},
+    render:function(ctx){
+      var D8 = ctx.D, esc = ctx.esc, open = ctx.S.rb || null;
+      var SIG = {f6:true, f7:true};
+      var facts = D8.brief.facts.map(function(f){
+        var isOpen = open === f.id;
+        return '<div class="rb8-fact" data-rb="'+f.id+'" role="button" tabindex="0">'
+          + '<span class="fstat u">unverified</span>'
+          + '<span class="txt">'+esc(f.claim)+'</span>'
+          + (SIG[f.id] ? '<span class="sig">signal</span>' : '')
+          + '<span class="meta">'+esc(f.src)+' · '+esc(f.conf)+' conf '+(isOpen?'▾':'▸')+'</span></div>'
+          + (isOpen ? '<div class="rb8-src">Source: '+esc(f.src)+' · confidence '+esc(f.conf)+' · maps to canvas section “'+esc((D8.canvas.filter(function(c){return c.id===f.sect;})[0]||{nm:f.sect}).nm)+'” · stays unverified until the call confirms it or throws it out.</div>' : '');
+      }).join("");
+      var co = '<div class="card rb8-co"><span class="microlab">The company</span>'
+        + '<div class="conm">'+esc(D8.company.name)+'</div>'
+        + '<div class="comta">'+esc(D8.company.size)+' · '+esc(D8.company.rev)+' a year · <span style="color:var(--amber)">'+esc(D8.company.note)+'</span></div>'
+        + '<div style="margin-top:12px">'
+        + '<div class="kv8"><span class="k">Money</span><span>'+esc(D8.company.mix)+'</span></div>'
+        + '<div class="kv8"><span class="k">Workspace</span><span>instinct.app / '+esc(D8.company.slug)+'</span></div></div></div>';
+      var peers = '<div class="card"><span class="microlab">'+IC("target",13)+'Measured against</span><div style="margin-top:10px">'
+        + D8.brief.competitors.map(function(c){
+            var bic = c.tier === "bic";
+            return '<div class="rb8-peer'+(bic?" bic":"")+'"><b>'+esc(c.name)+'</b><span>'+esc(c.note)+'</span><span class="tag">'+(bic?"THE BEST · BENCHMARK":"CLOSE PEER")+'</span></div>';
+          }).join("")+'</div></div>';
+      var sigs = '<div class="rb8-sigrow">'+D8.brief.signals.map(function(g){
+        return '<div class="rb8-sig"><b>'+esc(g.b)+'</b><span>'+esc(g.s)+'</span></div>';
+      }).join("")+'</div>';
+      var LINEAGE = {
+        0:"because: the revenue mix and the 410-sub badge are claims, not confirmations — no public source shows what actually renews",
+        1:"because: two signals point at the sample path, but nothing public shows what a reorder actually looks like from the inside",
+        2:"because: the site and the checkout disagree on shipping — pricing authority is invisible from outside"
+      };
+      var qs = '<div style="margin-top:10px">'+D8.brief.questions.rv.map(function(q,i){
+        return '<div class="rb8-q"><span class="qn">Q'+(i+1)+'</span><div class="qb8"><b>'+esc(q)+'</b><span>'+esc(LINEAGE[i]||"")+'</span></div></div>';
+      }).join("")+'</div>'
+      + '<p style="font-size:12px; color:var(--faint); margin:12px 2px 0; max-width:84ch">These three ride into the Diagnostic Session already loaded — same questions, waiting in the Revenue section. You never re-type them; their answers come back as facts with timestamps.</p>';
+      return '<div class="rb8">'
+        + '<span class="kick">'+IC("search",13)+'Research Brief · before the first call</span>'
+        + '<h1>What the public record says about '+esc(D8.company.name)+'</h1>'
+        + '<p class="lead">Assembled before anyone at Driftline was asked a single question. Every claim below is unverified — and stays that way until the call confirms it or throws it out. Click any claim to see where it came from.</p>'
+        + '<div class="rb8-grid">'
+        +   '<div class="card"><span class="microlab">'+IC("search",13)+'What public research found · '+D8.brief.facts.length+' claims · none verified</span><div style="margin-top:8px">'+facts+'</div></div>'
+        +   '<div>'+co+'<div style="height:16px"></div>'+peers+'</div>'
+        + '</div>'
+        + '<div class="rb8-sec"><span class="microlab">'+IC("globe",13)+'Market signals · context, not facts</span>'+sigs+'</div>'
+        + '<div class="rb8-sec"><span class="microlab">'+IC("zap",13)+'The gaps — what the public record can’t answer</span>'+qs+'</div>'
+        + '<div class="rb8-foot"><span class="ok">✓ Roster received — org chart already rendered (stop 4)</span><span class="ok">✓ Consent for recording confirmed at scheduling</span></div>'
+        + '</div>';
+    },
+    wire:function(root, ctx){
+      root.querySelectorAll("[data-rb]").forEach(function(el){
+        function tog(){ ctx.setS(function(s){ s.rb = (s.rb === el.dataset.rb) ? null : el.dataset.rb; }); }
+        el.addEventListener("click", tog);
+        el.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); tog(); } });
+      });
+    }
+  });
+
+  /* ============ WEEKLY OPERATING REVIEW · the ritual ============ */
+  registerScreen("review", {
+    title:"Weekly Review", crumb:"review", live:true,
+    views:["advisor","client"],
+    notes:{advisor:[
+      "This is the retainer, as a page. If Driftline is on retainer, this dashboard runs a 25-minute call every Thursday — same room, same measure, same queue.",
+      "Everyone's on the call and Fireflies is capturing — the transcript is intake: adjustments flow to agents, responsibilities, and tasks; outcomes update the model. The ritual keeps the whole system fresh.",
+      "The refresh buttons are the maintenance surface: research, market status, macro signals re-crawl on demand — deltas draft as unverified facts, never silently overwrite.",
+      "One number leads the page, and it's the constraint's number. When it stalls, this room knows first.",
+      "Nothing is written until the room agrees — publish is a decision, not a save."
+    ]},
+    render:function(ctx){
+      var D8 = ctx.D, esc = ctx.esc, R = D8.review;
+      var att = [["MT","Maya T."],["JK","Jonah K."],["PS","Priya S."],["SD","Sam"]];
+      var avs = att.map(function(a){ return '<span class="rv8-av" title="'+esc(a[1])+'">'+a[0]+'</span>'; }).join("")
+        + '<span class="rv8-av you" title="Advisor">YOU</span>';
+      var meet = '<div class="rv8-meet">'
+        + '<div class="mrow8"><div class="rv8-avs">'+avs+'</div><span class="who8">Maya, Jonah, Priya, Sam + you</span><button class="btn" style="font-size:11.5px; padding:5px 12px">Invite +</button></div>'
+        + '<div class="mrow8"><button class="btn primary" style="font-size:12px; padding:6px 14px">'+IC("video",13)+'Join the call</button>'
+        + '<span class="rv8-ff"><span class="dot"></span>'+IC("mic",12)+'Fireflies capturing · transcript feeds the model</span></div>'
+        + '</div>';
+      var kpi = '<div class="rv8-kpi"><div>'
+        + '<span class="microlab">Sample → first order · the constraint’s number</span>'
+        + '<div class="num8">5.4d <small>▾ 3.8d since diagnostic</small></div>'
+        + '<div class="tr8">'+R.trend.join(" → ")+'</div>'
+        + '<div class="tg8">target 48 hours · one measure, unchanged since the diagnostic call</div></div>'
+        + '<div class="spark8">'+ctx.spark(R.trend, 260, 64)+'</div></div>';
+      var changes = '<div class="card"><h5>'+"Changes since last review"+'</h5>'
+        + R.changes.map(function(c){ return '<div class="rowline"><span>'+esc(c.txt)+'</span>'+ctx.pill(c.pill, esc(c.lbl))+'</div>'; }).join("")+'</div>';
+      var agents = '<div class="card"><h5>Agents this week</h5>'
+        + R.agentNotes.map(function(a){ var ix = a.indexOf(":"); return '<div class="rowline"><span><b>'+esc(a.slice(0,ix))+'</b>'+esc(a.slice(ix+1))+'</span></div>'; }).join("")
+        + '<p style="font-size:12px; color:var(--faint); margin:10px 0 0">Every drafted quote was approved by a person before it left the building.</p></div>';
+      var fresh = '<div class="rv8-fresh"><span class="fl8">'+IC("refresh",13)+'Keep the model fresh</span>'
+        + ['Research refresh','Market status','Macro signals'].map(function(l){ return '<button class="btn" data-fresh="'+esc(l)+'">'+esc(l)+'</button>'; }).join("")
+        + (ctx.S.rvFresh ? '<span class="stat8">✓ '+esc(ctx.S.rvFresh)+' queued — deltas will draft as unverified facts with provenance, reviewed here next week. Nothing overwrites silently.</span>' : '')
+        + '</div>';
+      var cons = '<div class="rv8-cons"><b>Constraint re-confirmed · still NOW — Wholesale sample-to-quote lag</b>'
+        + '<p>Roast capacity ceiling (NEXT) is waiting at 84% utilized. Nobody has to remember to switch: when this constraint retires, the next one is promoted automatically — already measured, already agreed.</p></div>';
+      return '<div class="rv8">'
+        + '<div class="rv8-head"><div class="hh">'
+        + '<span class="kick">'+IC("cal",13)+'Weekly Operating Review · Thursdays 9:00 · 25 min</span>'
+        + '<h1>Week 3 — the ritual that is the retainer</h1>'
+        + '<p class="sub8">Whole team, one page, every week: the constraint’s number, what changed, what the agents did, and what stays true. The transcript is intake — this meeting keeps the entire system tuned.</p></div>'
+        + meet + '</div>'
+        + kpi
+        + '<div class="rv8-grid">'+changes+agents+'</div>'
+        + fresh + cons
+        + '<div class="rv8-pub"><button class="btn primary">Publish review → model updates</button><span class="fine8">Nothing is written until the room agrees to it.</span></div>'
+        + '</div>';
+    },
+    wire:function(root, ctx){
+      root.querySelectorAll("[data-fresh]").forEach(function(el){
+        el.addEventListener("click", function(){ ctx.setS(function(s){ s.rvFresh = el.dataset.fresh; }); });
+      });
+    }
+  });
+
+})();
+</script>

@@ -47,11 +47,16 @@
   .reg-stat .n.attn{color:var(--red)}
   .reg-stat .l{font-size:11px; color:var(--faint); margin-top:3px; line-height:1.4}
   .reg-invnote{font-size:12.5px; color:var(--muted); margin:14px 0 0; max-width:84ch; line-height:1.55}
+  .reg-sysfilter{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px}
+  .reg-sysfilter .fl{font-size:11.5px; color:var(--faint); display:inline-flex; align-items:center}
+  .reg-syschip{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10.5px; letter-spacing:.04em; padding:3px 11px; border:1px solid var(--line-strong); background:var(--surface); color:var(--muted); cursor:pointer}
+  .reg-syschip.on{border-color:var(--accent); color:var(--accent); background:var(--accent-soft)}
+  .reg-sysnote{font-size:11.5px; color:var(--faint); margin:0 0 12px}
   .reg-tabs{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px}
   .reg-tab{font-size:12.5px; font-weight:600; padding:6px 14px; border:1px solid var(--line-strong); background:var(--surface); color:var(--muted); cursor:pointer}
   .reg-tab.on{background:var(--raised); color:var(--ink); border-color:var(--accent)}
   .reg-tab .rst{font-size:10px; color:var(--faint); font-weight:500; margin-left:6px}
-  .reg-rec{display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; align-items:start}
+  .reg-rec{display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px}
   @media (max-width:1100px){.reg-rec{grid-template-columns:1fr 1fr}}
   @media (max-width:760px){.reg-rec{grid-template-columns:1fr}}
   .reg-blk{border:1px solid var(--line); background:var(--surface); padding:14px 16px}
@@ -255,7 +260,13 @@
     },
     render:function(ctx){
       var esc = ctx.esc, E = ctx.D.evidence;
+      /* which systems each agent touches — the filter a compliance officer reaches for */
+      var AGSYS = { wd:["Shopify","Price sheet","Slack"], st:["Google Sheets","Price sheet","Slack"], cw:["Shopify"], it:["Gmail"] };
+      var SYSTEMS = ["All","Shopify","Slack","Google Sheets","Price sheet","Gmail"];
+      var fsys = (ctx.S.reg && ctx.S.reg.sys) || "All";
+      var visible = ctx.D.agents.filter(function(a){ return fsys==="All" || (AGSYS[a.id]||[]).indexOf(fsys)>=0; });
       var sel = (ctx.S.reg && ctx.S.reg.sel) || "wd";
+      if(!visible.some(function(a){ return a.id===sel; }) && visible.length) sel = visible[0].id;
       var rec = REG.records[sel];
 
       var six = '<div class="sixq">'+REG.six.map(function(q,i){
@@ -273,7 +284,13 @@
           }).join("")+'</tbody></table>'
         + '<p class="sx-tally">'+E.verdicts.length+' controls · '+pass+' pass · '+(E.verdicts.length-pass)+' attention · computed from the chain below</p>';
 
-      var tabs = '<div class="reg-tabs">'+ctx.D.agents.map(function(a){
+      var sysfilter = '<div class="reg-sysfilter"><span class="fl">'+IC("filter",13)+'Filter by system</span>'
+        + SYSTEMS.map(function(sy){
+            return '<button class="reg-syschip'+(sy===fsys?" on":"")+'" data-regsys="'+esc(sy)+'">'+esc(sy)+'</button>';
+          }).join("")+'</div>'
+        + (fsys!=="All" ? '<p class="reg-sysnote">'+visible.length+' of '+ctx.D.agents.length+' agents touch '+esc(fsys)+' — each record lists the scope and the rule or holding that granted it.</p>' : '');
+
+      var tabs = '<div class="reg-tabs">'+visible.map(function(a){
         return '<button class="reg-tab'+(a.id===sel?" on":"")+'" data-reg="'+a.id+'">'+esc(a.nm)+'<span class="rst">'+esc(a.st)+'</span></button>';
       }).join("")+'</div>';
 
@@ -293,18 +310,21 @@
         + '<div class="reg-hero"><span class="microlab" style="color:var(--accent)">Agent Audit Register · Q3 2026 · generated from the evidence ledger — not assembled by hand</span>'
         + '<h1>Every agent, accountable.</h1>'
         + '<p class="lead">One chain from human owner, to delegated authority, to agent action, to approval, to evidence. The first page answers the six questions an auditor actually asks.</p></div>'
-        + '<div class="reg-sec"><span class="microlab">Page one · the six questions</span>'+six+'</div>'
-        + '<div class="reg-sec"><span class="microlab">Executive inventory · the organization</span>'+stats
+        + '<div class="reg-sec"><span class="microlab">'+IC("target",13)+'Page one · the six questions</span>'+six+'</div>'
+        + '<div class="reg-sec"><span class="microlab">'+IC("bars",13)+'Executive inventory · the organization</span>'+stats
         + '<p class="reg-invnote">'+esc(REG.invNote)+'</p></div>'
-        + '<div class="reg-sec"><span class="microlab">Controls this period · computed, not asserted</span><div class="card">'+verdicts+'</div></div>'
-        + '<div class="reg-sec"><span class="microlab">One record per agent · the standardized register entry</span>'+tabs+blocks+'</div>'
-        + '<div class="reg-sec"><span class="microlab">The ledger underneath</span>'+chain+'</div>'
+        + '<div class="reg-sec"><span class="microlab">'+IC("shield",13)+'Controls this period · computed, not asserted</span><div class="card">'+verdicts+'</div></div>'
+        + '<div class="reg-sec"><span class="microlab">'+IC("doc",13)+'One record per agent · the standardized register entry</span>'+sysfilter+tabs+blocks+'</div>'
+        + '<div class="reg-sec"><span class="microlab">'+IC("zap",13)+'The ledger underneath</span>'+chain+'</div>'
         + '<div class="reg-foot">Structured to give an auditor the principal evidence for AI inventory, risk management, permissions, human oversight, logging, transparency and incident response under the EU AI Act (Reg. (EU) 2024/1689 — Article 50 transparency obligations applicable 2 Aug 2026) and GDPR. No report guarantees a compliance finding; this register is the evidence, and every row traces to a signed record.</div>'
         + '</div>';
     },
     wire:function(root, ctx){
       root.querySelectorAll("[data-reg]").forEach(function(el){
-        el.addEventListener("click", function(){ ctx.setS(function(s){ s.reg = { sel: el.dataset.reg }; }); });
+        el.addEventListener("click", function(){ ctx.setS(function(s){ s.reg = s.reg||{}; s.reg.sel = el.dataset.reg; }); });
+      });
+      root.querySelectorAll("[data-regsys]").forEach(function(el){
+        el.addEventListener("click", function(){ ctx.setS(function(s){ s.reg = s.reg||{}; s.reg.sys = el.dataset.regsys; }); });
       });
     }
   });

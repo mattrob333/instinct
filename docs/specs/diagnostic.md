@@ -252,3 +252,22 @@ Collapsible multi-framework page, live business-data feeds, deep person-by-perso
 
 - Frontend: the Meridian/Cascade Mechanical architecture already adopted for Advisor OS; the module is a new screen type, seed-data driven so it doubles as the demo.
 - Backend (Jesse): `precall_brief.json` ingestion, fact records table (append-only, per Company Brain standard), delta scores, decision records. Tier4flywheel already owns intake/research/report — the module slots between research and transcript.
+
+
+## The bottleneck-candidate honesty rule (Matt's question, 2026-08-05)
+
+The amber "bottleneck candidate" that appears on the value chain **before** Run Audit is an
+inference, and the product must say so. Rules:
+
+- A candidate is raised only when pre-call evidence exists — public signals (reviews, job
+  posts) and intake correspondence. Each candidate cites its signals. Driftline's cites two:
+  reviews ("slow to get samples") and the founder's own outreach email.
+- A candidate is a **hypothesis the call tests**, never a verdict. Run Audit computes the
+  verdict from what the session captured (scores + signals); the candidate merely says where
+  to press.
+- **No signal ⇒ no candidate.** A company with a thin public footprint simply starts without
+  one — the diagnostic still finds the constraint from the call itself. The candidate is a
+  head start where data exists, not a requirement. This is the answer to "what about startups
+  without enough data": the constraint comes from the conversation; the candidate only ever
+  came from luck of the public record, and the UI never fakes one (never-invent-a-number,
+  ADR-0009).

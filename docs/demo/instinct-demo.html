@@ -105,6 +105,7 @@
   .jbtn:disabled{opacity:.4; cursor:default}
 
   /* ============ SHARED COMPONENTS ============ */
+  .ic{vertical-align:-2px; margin-right:7px; opacity:.85; flex:none}
   .microlab{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--faint)}
   .pill{display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:600; padding:2px 9px; border-radius:99px; white-space:nowrap}
   .pill::before{content:""; width:6px; height:6px; border-radius:50%}
@@ -517,6 +518,29 @@ function registerScreen(id, def){ SCREENS[id] = def; }
 /* ---------- helpers ---------- */
 const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const pill = (cls, lbl) => `<span class="pill ${cls}">${lbl}</span>`;
+/* tasteful inline icons — stroke, currentColor, used in section kickers app-wide */
+const IC = (n, sz) => {
+  const P = {
+    search:'<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/>',
+    grid:'<rect x="3" y="3" width="7.5" height="7.5"/><rect x="13.5" y="3" width="7.5" height="7.5"/><rect x="3" y="13.5" width="7.5" height="7.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5"/>',
+    flow:'<path d="M3 12h14"/><path d="m13 6 6 6-6 6"/>',
+    users:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.5-5.5 6-5.5s6 2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17.5 14.6c2.3.5 3.5 2.1 3.5 4.4"/>',
+    chip:'<rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+    doc:'<path d="M6 2h8l4 4v16H6z"/><path d="M14 2v4h4"/><path d="M9 12h6M9 16h6"/>',
+    target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>',
+    zap:'<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>',
+    shield:'<path d="M12 2 20 5v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5z"/><path d="m8.5 11.5 2.5 2.5 4.5-4.5"/>',
+    cal:'<rect x="3" y="5" width="18" height="16" rx="1"/><path d="M8 2v5M16 2v5M3 10h18"/>',
+    mail:'<rect x="3" y="5" width="18" height="14" rx="1"/><path d="m3 7 9 6 9-6"/>',
+    mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+    video:'<rect x="2" y="6" width="13" height="12" rx="2"/><path d="m15 10 7-3.5v11L15 14"/>',
+    refresh:'<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 3v4h-4"/>',
+    filter:'<path d="M3 5h18l-7 8v5.5l-4 2.5v-8z"/>',
+    bars:'<path d="M5 20V10M12 20V4M19 20v-7"/>',
+    globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14 0 18M12 3c-3 3.5-3 14 0 18"/>'
+  };
+  return P[n] ? '<svg class="ic" width="'+(sz||15)+'" height="'+(sz||15)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+P[n]+'</svg>' : '';
+};
 function spark(values, w=180, h=44){
   const max = Math.max(...values)*1.15, min = 0;
   const pts = values.map((v,i)=>`${(i/(values.length-1))*(w-6)+3},${h-6-((v-min)/(max-min))*(h-12)}`);
@@ -1892,8 +1916,25 @@ registerScreen("session", {
   .sx2-rec .rl{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--amber); display:block; margin-bottom:5px}
   .sx2-rec .rt{font-size:13.5px; color:var(--ink)}
 
-  /* ===== the gate as the order form ===== */
-  .sx2-gate{max-width:760px}
+  /* ===== the gate as the order form / the closer ===== */
+  .sx2-gate{max-width:1120px}
+  .sx2-cols{display:grid; grid-template-columns:1.3fr 1fr; gap:30px; align-items:start; margin-top:6px}
+  @media (max-width:1000px){.sx2-cols{grid-template-columns:1fr}}
+  .sx2-close{border:1px solid var(--accent); background:var(--paper); padding:20px 22px}
+  .sx2-close h3{margin:0 0 6px; font-size:17px; font-weight:650; letter-spacing:-.01em}
+  .sx2-close .say{font-size:13px; color:var(--muted); line-height:1.6; margin:0 0 14px}
+  .sx2-close .elab{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:9.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--faint); display:block; margin-bottom:5px}
+  .sx2-close input{width:100%; background:var(--surface); border:1px solid var(--line-strong); color:var(--ink); font-size:13.5px; padding:9px 12px; margin-bottom:14px}
+  .sx2-close input:focus{outline:2px solid var(--accent); outline-offset:-1px}
+  .sx2-order .orow{display:flex; justify-content:space-between; gap:12px; padding:7px 0; border-bottom:1px dashed var(--line); font-size:12.5px}
+  .sx2-order .orow:last-child{border-bottom:0}
+  .sx2-order .orow .amt{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-variant-numeric:tabular-nums; color:var(--muted)}
+  .sx2-order .orow.tot{font-weight:650} .sx2-order .orow.tot .amt{color:var(--ink)}
+  .sx2-close .btn.primary{width:100%; text-align:center; font-size:14.5px; padding:12px 20px; margin-top:14px}
+  .sx2-close .after{font-size:11.5px; color:var(--faint); margin:10px 0 0; line-height:1.55}
+  .sx2-addon .roi{display:block; font-size:11px; color:var(--green); margin-top:3px; font-weight:560}
+  .sx2-sent{display:flex; align-items:center; gap:14px; flex-wrap:wrap; border:1px solid var(--green); background:var(--green-soft); padding:12px 18px; margin-bottom:18px; font-size:13px; color:var(--ink)}
+  .sx2-sent .btn{margin-left:auto}
   .sx2-lab{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); display:block; margin:0 0 8px}
   .sx2-lab.q{color:var(--faint); margin-top:22px}
   .sx2-addon{display:flex; gap:14px; align-items:flex-start; border:1px solid var(--line); padding:12px 16px; margin-bottom:8px; cursor:pointer; background:var(--paper)}
@@ -1910,11 +1951,11 @@ registerScreen("session", {
 "use strict";
 /* add-on workflows sold at the gate — they run on the captured model, no second discovery */
 var ADDONS = [
-  {id:"wh",  nm:"Watering Holes Map", pr:"+$490",
+  {id:"wh",  nm:"Watering Holes Map", pr:"+$490", pn:490, roi:"pays for itself at one new café account",
    d:"Every channel your buyers already gather in — forums, subreddits, Facebook groups, newsletters, review sites — cataloged into a prospect map for the wholesale push."},
-  {id:"cos", nm:"Content OS", pr:"+$790",
+  {id:"cos", nm:"Content OS", pr:"+$790", pn:790, roi:"≈ 20 hours of marketing work, done from the model",
    d:"The value-equation pass on your offer, then a full campaign built from it — hooks, angles, and thirty days of assets, all citing the model."},
-  {id:"pos", nm:"Positioning Sprint", pr:"+$590",
+  {id:"pos", nm:"Positioning Sprint", pr:"+$590", pn:590, roi:"sharper close on every sample box you send",
    d:"Where you win against the competitive set from the research brief — a positioning statement tested against your canvas."}
 ];
 registerScreen("reveal", {
@@ -1927,7 +1968,8 @@ registerScreen("reveal", {
       "This is the difference between an opinion and an audit: the reveal is computed from the scores and signals, not asserted by me.",
       "Live signals accumulated during the talk; Run Audit turns them into a ranked verdict; the post-call parse can still refine it.",
       "The agreement on screen is the client's first decision record. Minute 50 of the call.",
-      "The gate is also the order form: the base audit is in the engagement, and every add-on runs on the model you just captured — no second discovery call. Offer, don't push — then hit Run All."
+      "The gate is also the order form: the base audit is in the engagement, and every add-on runs on the model you just captured — no second discovery call. Offer, don't push — then hit Run All.",
+      "Don't give the full read on this call. Complete the diagnostic, let the summary email land, and book the findings walk-through before you leave this screen — the second call is where the retainer gets sold."
     ]
   },
 
@@ -1954,22 +1996,37 @@ registerScreen("reveal", {
         var on = !!picked[a.id];
         return '<div class="sx2-addon' + (on ? " on" : "") + '" data-addon="' + a.id + '" role="checkbox" aria-checked="' + on + '" tabindex="0">' +
           '<span class="cb">' + (on ? "\u2713" : "") + '</span>' +
-          '<span class="an"><b>' + esc(a.nm) + '</b><span>' + esc(a.d) + '</span></span>' +
+          '<span class="an"><b>' + esc(a.nm) + '</b><span>' + esc(a.d) + '</span><span class="roi">' + esc(a.roi) + '</span></span>' +
           '<span class="pr">' + esc(a.pr) + '</span></div>';
       }).join("");
-      var runLabel = nPicked ? 'Run All \u2192 audit + ' + nPicked + ' add-on' + (nPicked > 1 ? 's' : '') : 'Run Audit \u2192';
+      var pickedList = ADDONS.filter(function(a){ return picked[a.id]; });
+      var total = pickedList.reduce(function(t,a){ return t + a.pn; }, 0);
+      var email = (S.closeEmail != null) ? S.closeEmail : "maya@driftline.coffee";
+      var order = '<div class="sx2-order">' +
+        '<div class="orow"><span>Diagnostic audit \u2014 canvas, chain, systems, org</span><span class="amt">included</span></div>' +
+        pickedList.map(function(a){ return '<div class="orow"><span>' + esc(a.nm) + '</span><span class="amt">' + esc(a.pr.replace("+","$").replace("$$","$")) + '</span></div>'; }).join("") +
+        '<div class="orow tot"><span>Today</span><span class="amt">' + (total ? "$" + total : "$0") + '</span></div></div>';
+      var runLabel = 'Complete diagnostic \u2192' + (nPicked ? ' audit + ' + nPicked + ' add-on' + (nPicked > 1 ? 's' : '') : '');
       return '<div class="padwrap"><div class="card sx2-gate">' +
         '<h2 class="h-page">Run the audit</h2>' +
         '<p class="lead">Three frameworks captured — the canvas, the chain, the org walk. ' +
         'Signals accumulated quietly along the way (amber dots). ' +
         'Everything below runs on the model you just captured — no second discovery call.</p>' +
+        '<div class="sx2-cols"><div>' +
         '<span class="sx2-lab">Included · the base audit</span>' +
         '<div class="sx2-sum">' + rows + "</div>" +
         '<span class="sx2-lab q">Add-on workflows · same captured model · pick any</span>' +
         addons +
-        '<div style="margin-top:16px"><button class="btn primary" data-run>' + runLabel + '</button></div>' +
         '<p class="fine">The audit is arithmetic on what you just captured — nothing new is invented here. Add-ons queue behind it and land in the workspace.</p>' +
-        "</div></div>";
+        '</div><div class="sx2-close">' +
+        '<h3>' + IC("mail",15) + 'Complete the diagnostic</h3>' +
+        '<p class="say">\u201cWith your go-ahead I\u2019ll run the audit right now. Everything we captured today lands in your inbox — and we walk the findings together on the review call.\u201d</p>' +
+        '<span class="elab">Send the captured model to</span>' +
+        '<input type="email" value="' + esc(email) + '" data-cemail spellcheck="false">' +
+        '<span class="elab">Order</span>' + order +
+        '<button class="btn primary" data-run>' + runLabel + '</button>' +
+        '<p class="after">Runs the audit \u00b7 emails the captured model \u00b7 books the findings walk-through. Beta cohort: diagnostic fee waived.</p>' +
+        '</div></div></div></div>';
     }
 
     /* ---------- Phase B: the verdict ---------- */
@@ -2025,6 +2082,9 @@ registerScreen("reveal", {
       '<p class="sx2-meas">' + esc(D.reveal.measure) + "</p>" +
       '</div><div class="sx2-act">' + action + "</div></div>";
 
+    var emailB = (S.closeEmail != null && S.closeEmail) ? S.closeEmail : "maya@driftline.coffee";
+    var sent = '<div class="sx2-sent">' + IC("mail",15) + '<span>Everything captured today \u2192 <b>' + esc(emailB) + '</b> \u00b7 the full findings live on the review call.</span>' +
+      (S.booked ? '<span class="pill v">review call requested \u00b7 Thursday 9:00 proposed</span>' : '<button class="btn" data-book>Book the findings walk-through \u2192</button>') + '</div>';
     var pickedB = ADDONS.filter(function(a){ return (S.addons || {})[a.id]; });
     var queued = pickedB.length
       ? '<div class="card" style="margin-top:18px"><h5>Queued on the captured model</h5>' +
@@ -2033,7 +2093,7 @@ registerScreen("reveal", {
         }).join("") +
         '<p class="sx2-fine" style="max-width:none">Running against the model — results land in the workspace. No second discovery call.</p></div>'
       : "";
-    return '<div class="padwrap">' +
+    return '<div class="padwrap">' + sent +
       '<h2 class="h-page">The gap picture &mdash; all nine sections</h2>' +
       '<p class="sub-page">' + (adv
         ? "Every section you scored, drawn against what the best roasters your size do. This is arithmetic on your answers plus the signals raised during the talk — nobody drew it last night."
@@ -2047,8 +2107,12 @@ registerScreen("reveal", {
       el.addEventListener("click", tog);
       el.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); tog(); } });
     });
+    var em = root.querySelector("[data-cemail]");
+    if(em) em.addEventListener("input", function(){ ctx.S.closeEmail = em.value; /* no re-render while typing */ });
     var run = root.querySelector("[data-run]");
     if(run) run.addEventListener("click", function(){ ctx.setS(function(s){ s.reveal.ran = true; }); });
+    var bk = root.querySelector("[data-book]");
+    if(bk) bk.addEventListener("click", function(){ ctx.setS(function(s){ s.booked = true; }); });
 
     if(ctx.S.reveal.ran && !ctx.S.reveal.played){
       ctx.S.reveal.played = true;   /* animation guard only — re-rendering would kill the grow */
@@ -2085,6 +2149,7 @@ registerScreen("reveal", {
   .sess-main{display:flex; justify-content:center; padding:34px 56px 28px}
   .sess-inner{display:flex; gap:88px; width:100%; max-width:1560px}
   .sess-rail{width:520px; flex:none}
+  .sess-rail.mm3{width:620px}
   .sess-content{flex:1; min-width:0}
   @media (max-width:1160px){.sess-inner{flex-direction:column; gap:28px} .sess-rail{width:100%; max-width:560px}}
 
@@ -2106,10 +2171,11 @@ registerScreen("reveal", {
   .savednote{display:inline-flex; align-items:center; gap:8px; margin-top:14px; font-size:13px; font-weight:600; color:var(--green)}
 
   /* minimap rail v3 — big enough that labels never clip */
-  .mm3 .bmc-grid{grid-template-rows:96px 96px 68px; gap:6px}
-  .mm3 .bmc-cell{font-size:12px; padding:10px 11px; line-height:1.25}
+  .mm3 .bmc-grid{grid-template-rows:116px 116px 82px; gap:7px}
+  .mm3 .bmc-cell{font-size:13px; padding:12px 13px; line-height:1.3}
   .mm3 .bmc-cell{position:relative}
-  .mm3 .bmc-cell .d{font-size:11px; bottom:6px; right:8px}
+  .mm3 .bmc-cell .d{font-size:12px; bottom:7px; right:9px}
+  .mm3 .bmc-cell .d.sv{color:var(--green); font-weight:700}
   .mm3-prog{margin-top:14px; font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10px; letter-spacing:.08em; color:var(--faint)}
   .mm3-bar{height:3px; background:var(--raised); margin-top:6px}
   .mm3-bar i{display:block; height:3px; background:var(--green); transition:width .4s ease}
@@ -2262,12 +2328,10 @@ registerScreen("reveal", {
     ]},
     render:function(ctx){
       var id = ctx.S.session.section, s = ctx.D.canvas.filter(function(c){return c.id===id;})[0];
-      var savedN = ctx.D.canvas.filter(function(c){return ctx.S.session.saved["canvas:"+c.id];}).length;
       var cells = ctx.D.canvas.map(function(c){
-        var k="canvas:"+c.id, cls="bmc-cell "+c.a+(c.id===id?" lit":"")+(ctx.S.session.saved[k]?" done":"");
-        var d = ctx.S.session.saved[k]?"✓":(c.id===id?"·":"–");
+        var k="canvas:"+c.id, saved=!!ctx.S.session.saved[k], cls="bmc-cell "+c.a+(c.id===id?" lit":"")+(saved?" done":"");
         var sig = ctx.S.session.signals[c.id]?'<span class="sigdot"></span>':"";
-        return '<button class="'+cls+'" data-sect="'+c.id+'" style="text-align:left">'+sig+ctx.esc(c.nm)+'<span class="d">'+d+'</span></button>';
+        return '<button class="'+cls+'" data-sect="'+c.id+'" style="text-align:left">'+sig+ctx.esc(c.nm)+(saved?'<span class="d sv">●</span>':'')+'</button>';
       }).join("");
       var variant = "";
       if(s.cards){
@@ -2283,8 +2347,7 @@ registerScreen("reveal", {
       }
       return '<div class="sess"><div class="sess-scroll"><div class="sess-main"><div class="sess-inner">'
         + '<div class="sess-rail mm3"><span class="microlab" style="display:block; margin-bottom:10px">Business Model Canvas</span>'
-        +   '<div class="bmc-grid">'+cells+'</div>'
-        +   '<div class="mm3-prog">'+savedN+' OF 9 SAVED<div class="mm3-bar"><i style="width:'+(savedN/9*100)+'%"></i></div></div></div>'
+        +   '<div class="bmc-grid">'+cells+'</div></div>'
         + '<div class="sess-content">'
         +   '<span class="sec-kicker">Section '+(ctx.D.canvas.indexOf(s)+1)+' of 9</span>'
         +   '<h2 class="sec-title">'+ctx.esc(s.nm==="Value Prop"?"Value Proposition":s.nm==="Revenue"?"Revenue Streams":s.nm)+'</h2>'
@@ -2323,7 +2386,8 @@ registerScreen("reveal", {
         ["Sample-to-quote averages 9.2 days across the last 12 café leads","v"],
         ["Quotes are one-off emails — no template, no price sheet","v"],
         ["Maya roasts every sample herself — key-person risk","hot"]] : []) };
-      var measure = st.id==="wholesale" ? '<div class="measure3"><b>9.2d</b><span>sample → quote · target 48h · longest wait in the chain — <b style="font-size:12px">bottleneck candidate</b></span></div>' : "";
+      var measure = st.id==="wholesale" ? '<div class="measure3"><b>9.2d</b><span>sample → quote · target 48h · longest wait in the chain — <b style="font-size:12px">bottleneck candidate</b></span></div>'
+        + '<p style="font-size:11.5px; color:var(--faint); margin:-14px 0 22px; max-width:70ch">Candidate, not verdict — the amber was raised pre-call by two public signals (reviews: “slow to get samples”; Maya’s own email: “samples take us a while”); the 9.2 days was captured live just now. Run Audit decides from what’s captured. A company with no public signal simply starts without a candidate.</p>' : "";
       return '<div class="sess">'
         + '<div class="chain3-band"><span class="microlab">Value chain · how value moves through Driftline</span><div class="vcx-flow">'+chev+'</div><div class="qb-hint" style="max-width:1220px; margin:8px auto 14px">click a step to work it · the amber step is the longest wait</div></div>'
         + '<div class="sess-scroll"><div class="sess-main"><div class="sess-inner" style="max-width:840px"><div class="sess-content" style="max-width:100%">'
@@ -2709,11 +2773,11 @@ registerScreen("reveal", {
         + chips + '</div>'
         + '<div><button class="btn primary" data-export>Export · Markdown</button></div></div>'
         + exportPane
-        + '<div class="cm4-sec"><span class="sk">01 · The business</span><h2>Business Model Canvas</h2>'
+        + '<div class="cm4-sec"><span class="sk">'+IC("grid",13)+'01 · The business</span><h2>Business Model Canvas</h2>'
         + '<p class="sd">Nine sections, verified on the call. Green dot: verified · grey: not yet · amber: touches the constraint.</p>'+canvas+'</div>'
-        + '<div class="cm4-sec"><span class="sk">02 · The flow</span><h2>Value Chain</h2>'
+        + '<div class="cm4-sec"><span class="sk">'+IC("flow",13)+'02 · The flow</span><h2>Value Chain</h2>'
         + '<p class="sd">How value moves, left to right. The amber step is the longest wait — and it sits in front of the highest-margin channel.</p>'+chain+'</div>'
-        + '<div class="cm4-sec"><span class="sk">03 · The people</span><h2>Org &amp; Responsibilities</h2>'
+        + '<div class="cm4-sec"><span class="sk">'+IC("users",13)+'03 · The people</span><h2>Org &amp; Responsibilities</h2>'
         + '<p class="sd">Eight people, mapped to what they actually own. One responsibility has no owner — the org echo of the constraint. Click anyone on the chart.</p>'
         + '<div class="cm4-org">'+ORGSVG+'</div>'
         + (function(){
@@ -2730,7 +2794,7 @@ registerScreen("reveal", {
               + '</div>';
           })()
         + '</div>'
-        + '<div class="cm4-sec"><span class="sk">04 · The machines</span><h2>Systems</h2>'
+        + '<div class="cm4-sec"><span class="sk">'+IC("chip",13)+'04 · The machines</span><h2>Systems</h2>'
         + '<p class="sd">Every application, who owns it, what it holds, and what could be reached. The two amber rows are findings, not inventory.</p>'
         + '<table class="cm4-systbl"><thead><tr><th>App</th><th>Owner</th><th>Data</th><th>Scopes available</th><th>Note</th></tr></thead><tbody>'
         + Dd.systems.map(function(r){
@@ -2743,7 +2807,7 @@ registerScreen("reveal", {
           }).join("")
         + '</tbody></table>'
         + '<p class="cm4-sysnote">An agent can never be granted reach that isn’t a row on this table — what an agent may touch is built from the job it was asked to do, what its requester already holds, and what these systems actually offer.</p></div>'
-        + '<div class="cm4-sec cm4-corpus"><span class="sk">05 · The paper</span>'
+        + '<div class="cm4-sec cm4-corpus"><span class="sk">'+IC("doc",13)+'05 · The paper</span>'
         + '<div class="cm4-corpushead"><h2 style="margin:0">Corpus</h2><button class="btn" data-upload>Upload documents +</button></div>'
         + '<p class="sd">The documents behind the model — policies, SOPs, rule packs, scope definitions — ingested with provenance. This is where the Agent Builder looks: rules cite documents, and no corpus means no issuance.</p>'
         + Dd.corpus.map(function(c){
@@ -3262,11 +3326,16 @@ registerScreen("reveal", {
   .reg-stat .n.attn{color:var(--red)}
   .reg-stat .l{font-size:11px; color:var(--faint); margin-top:3px; line-height:1.4}
   .reg-invnote{font-size:12.5px; color:var(--muted); margin:14px 0 0; max-width:84ch; line-height:1.55}
+  .reg-sysfilter{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px}
+  .reg-sysfilter .fl{font-size:11.5px; color:var(--faint); display:inline-flex; align-items:center}
+  .reg-syschip{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10.5px; letter-spacing:.04em; padding:3px 11px; border:1px solid var(--line-strong); background:var(--surface); color:var(--muted); cursor:pointer}
+  .reg-syschip.on{border-color:var(--accent); color:var(--accent); background:var(--accent-soft)}
+  .reg-sysnote{font-size:11.5px; color:var(--faint); margin:0 0 12px}
   .reg-tabs{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px}
   .reg-tab{font-size:12.5px; font-weight:600; padding:6px 14px; border:1px solid var(--line-strong); background:var(--surface); color:var(--muted); cursor:pointer}
   .reg-tab.on{background:var(--raised); color:var(--ink); border-color:var(--accent)}
   .reg-tab .rst{font-size:10px; color:var(--faint); font-weight:500; margin-left:6px}
-  .reg-rec{display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; align-items:start}
+  .reg-rec{display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px}
   @media (max-width:1100px){.reg-rec{grid-template-columns:1fr 1fr}}
   @media (max-width:760px){.reg-rec{grid-template-columns:1fr}}
   .reg-blk{border:1px solid var(--line); background:var(--surface); padding:14px 16px}
@@ -3470,7 +3539,13 @@ registerScreen("reveal", {
     },
     render:function(ctx){
       var esc = ctx.esc, E = ctx.D.evidence;
+      /* which systems each agent touches — the filter a compliance officer reaches for */
+      var AGSYS = { wd:["Shopify","Price sheet","Slack"], st:["Google Sheets","Price sheet","Slack"], cw:["Shopify"], it:["Gmail"] };
+      var SYSTEMS = ["All","Shopify","Slack","Google Sheets","Price sheet","Gmail"];
+      var fsys = (ctx.S.reg && ctx.S.reg.sys) || "All";
+      var visible = ctx.D.agents.filter(function(a){ return fsys==="All" || (AGSYS[a.id]||[]).indexOf(fsys)>=0; });
       var sel = (ctx.S.reg && ctx.S.reg.sel) || "wd";
+      if(!visible.some(function(a){ return a.id===sel; }) && visible.length) sel = visible[0].id;
       var rec = REG.records[sel];
 
       var six = '<div class="sixq">'+REG.six.map(function(q,i){
@@ -3488,7 +3563,13 @@ registerScreen("reveal", {
           }).join("")+'</tbody></table>'
         + '<p class="sx-tally">'+E.verdicts.length+' controls · '+pass+' pass · '+(E.verdicts.length-pass)+' attention · computed from the chain below</p>';
 
-      var tabs = '<div class="reg-tabs">'+ctx.D.agents.map(function(a){
+      var sysfilter = '<div class="reg-sysfilter"><span class="fl">'+IC("filter",13)+'Filter by system</span>'
+        + SYSTEMS.map(function(sy){
+            return '<button class="reg-syschip'+(sy===fsys?" on":"")+'" data-regsys="'+esc(sy)+'">'+esc(sy)+'</button>';
+          }).join("")+'</div>'
+        + (fsys!=="All" ? '<p class="reg-sysnote">'+visible.length+' of '+ctx.D.agents.length+' agents touch '+esc(fsys)+' — each record lists the scope and the rule or holding that granted it.</p>' : '');
+
+      var tabs = '<div class="reg-tabs">'+visible.map(function(a){
         return '<button class="reg-tab'+(a.id===sel?" on":"")+'" data-reg="'+a.id+'">'+esc(a.nm)+'<span class="rst">'+esc(a.st)+'</span></button>';
       }).join("")+'</div>';
 
@@ -3508,18 +3589,237 @@ registerScreen("reveal", {
         + '<div class="reg-hero"><span class="microlab" style="color:var(--accent)">Agent Audit Register · Q3 2026 · generated from the evidence ledger — not assembled by hand</span>'
         + '<h1>Every agent, accountable.</h1>'
         + '<p class="lead">One chain from human owner, to delegated authority, to agent action, to approval, to evidence. The first page answers the six questions an auditor actually asks.</p></div>'
-        + '<div class="reg-sec"><span class="microlab">Page one · the six questions</span>'+six+'</div>'
-        + '<div class="reg-sec"><span class="microlab">Executive inventory · the organization</span>'+stats
+        + '<div class="reg-sec"><span class="microlab">'+IC("target",13)+'Page one · the six questions</span>'+six+'</div>'
+        + '<div class="reg-sec"><span class="microlab">'+IC("bars",13)+'Executive inventory · the organization</span>'+stats
         + '<p class="reg-invnote">'+esc(REG.invNote)+'</p></div>'
-        + '<div class="reg-sec"><span class="microlab">Controls this period · computed, not asserted</span><div class="card">'+verdicts+'</div></div>'
-        + '<div class="reg-sec"><span class="microlab">One record per agent · the standardized register entry</span>'+tabs+blocks+'</div>'
-        + '<div class="reg-sec"><span class="microlab">The ledger underneath</span>'+chain+'</div>'
+        + '<div class="reg-sec"><span class="microlab">'+IC("shield",13)+'Controls this period · computed, not asserted</span><div class="card">'+verdicts+'</div></div>'
+        + '<div class="reg-sec"><span class="microlab">'+IC("doc",13)+'One record per agent · the standardized register entry</span>'+sysfilter+tabs+blocks+'</div>'
+        + '<div class="reg-sec"><span class="microlab">'+IC("zap",13)+'The ledger underneath</span>'+chain+'</div>'
         + '<div class="reg-foot">Structured to give an auditor the principal evidence for AI inventory, risk management, permissions, human oversight, logging, transparency and incident response under the EU AI Act (Reg. (EU) 2024/1689 — Article 50 transparency obligations applicable 2 Aug 2026) and GDPR. No report guarantees a compliance finding; this register is the evidence, and every row traces to a signed record.</div>'
         + '</div>';
     },
     wire:function(root, ctx){
       root.querySelectorAll("[data-reg]").forEach(function(el){
-        el.addEventListener("click", function(){ ctx.setS(function(s){ s.reg = { sel: el.dataset.reg }; }); });
+        el.addEventListener("click", function(){ ctx.setS(function(s){ s.reg = s.reg||{}; s.reg.sel = el.dataset.reg; }); });
+      });
+      root.querySelectorAll("[data-regsys]").forEach(function(el){
+        el.addEventListener("click", function(){ ctx.setS(function(s){ s.reg = s.reg||{}; s.reg.sys = el.dataset.regsys; }); });
+      });
+    }
+  });
+
+})();
+</script>
+
+<style>
+  /* ===== v8 · research brief hierarchy + weekly review as the ritual ===== */
+  .rb8{max-width:1320px; margin:0 auto; padding:36px 46px 64px}
+  .rb8 .kick{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); display:inline-flex; align-items:center}
+  .rb8 h1{font-size:27px; font-weight:650; letter-spacing:-.02em; margin:6px 0 8px}
+  .rb8 .lead{font-size:14.5px; color:var(--muted); max-width:80ch; margin:0; line-height:1.55}
+  .rb8-grid{display:grid; grid-template-columns:1.5fr 1fr; gap:22px; margin-top:26px; align-items:start}
+  @media (max-width:1080px){.rb8-grid{grid-template-columns:1fr}}
+  .rb8-sec{margin-top:34px}
+  .rb8-sec > .microlab{display:inline-flex; align-items:center; margin-bottom:12px}
+  .rb8-fact{display:flex; align-items:baseline; gap:12px; padding:11px 2px; border-bottom:1px solid var(--line); font-size:13.5px; cursor:pointer}
+  .rb8-fact:last-of-type{border-bottom:0}
+  .rb8-fact:hover{background:var(--raised)}
+  .rb8-fact .txt{flex:1; line-height:1.5}
+  .rb8-fact .meta{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10px; color:var(--faint); white-space:nowrap}
+  .rb8-fact .sig{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:9px; letter-spacing:.08em; color:var(--amber); border:1px solid var(--amber-mark); padding:1px 7px; flex:none}
+  .rb8-src{padding:8px 14px 12px 30px; font-size:12px; color:var(--muted); border-bottom:1px solid var(--line); background:var(--raised)}
+  .rb8-co .conm{font-size:19px; font-weight:650; letter-spacing:-.015em; margin:2px 0 2px}
+  .rb8-co .comta{font-size:12.5px; color:var(--muted)}
+  .rb8-co .kv8{display:flex; gap:12px; padding:7px 0; border-bottom:1px solid var(--line); font-size:12.5px}
+  .rb8-co .kv8:last-child{border-bottom:0}
+  .rb8-co .kv8 .k{width:110px; flex:none; color:var(--faint); font-size:10px; font-family:ui-monospace,"SF Mono",Menlo,monospace; letter-spacing:.06em; text-transform:uppercase; padding-top:2px}
+  .rb8-peer{display:flex; align-items:baseline; gap:12px; padding:10px 2px; border-bottom:1px solid var(--line); font-size:13px}
+  .rb8-peer:last-child{border-bottom:0}
+  .rb8-peer b{font-weight:640}
+  .rb8-peer span{color:var(--muted); font-size:12px; flex:1}
+  .rb8-peer .tag{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:9px; letter-spacing:.08em; color:var(--faint); border:1px solid var(--line-strong); padding:1px 7px; flex:none}
+  .rb8-peer.bic{background:var(--accent-soft); border:1px solid var(--accent); padding:10px 14px; margin-top:6px}
+  .rb8-peer.bic b,.rb8-peer.bic .tag{color:var(--accent); border-color:var(--accent)}
+  .rb8-sigrow{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px}
+  .rb8-sig{border:1px solid var(--line); background:var(--surface); padding:14px 16px}
+  .rb8-sig b{font-size:13.5px; font-weight:640; display:block; margin-bottom:4px}
+  .rb8-sig span{font-size:12px; color:var(--muted); line-height:1.5}
+  .rb8-q{display:flex; gap:14px; align-items:baseline; padding:13px 2px; border-top:1px solid var(--line)}
+  .rb8-q:last-of-type{border-bottom:1px solid var(--line)}
+  .rb8-q .qn{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:11px; color:var(--accent); flex:none}
+  .rb8-q .qb8{flex:1}
+  .rb8-q .qb8 b{font-size:16px; font-weight:600; display:block; line-height:1.4}
+  .rb8-q .qb8 span{font-size:12px; color:var(--faint); display:block; margin-top:3px}
+  .rb8-foot{display:flex; gap:26px; flex-wrap:wrap; margin-top:30px; border-top:1px solid var(--line); padding-top:14px; font-size:12px; color:var(--muted)}
+  .rb8-foot .ok{color:var(--green)}
+
+  .rv8{max-width:1320px; margin:0 auto; padding:32px 46px 64px}
+  .rv8-head{display:flex; align-items:flex-start; gap:20px; flex-wrap:wrap}
+  .rv8-head .hh{flex:1; min-width:300px}
+  .rv8 h1{font-size:26px; font-weight:650; letter-spacing:-.02em; margin:6px 0 6px}
+  .rv8 .sub8{font-size:13.5px; color:var(--muted); margin:0; max-width:70ch; line-height:1.55}
+  .rv8-meet{border:1px solid var(--line); background:var(--surface); padding:14px 18px; min-width:340px}
+  .rv8-meet .mrow8{display:flex; align-items:center; gap:10px; margin-bottom:10px}
+  .rv8-meet .mrow8:last-child{margin-bottom:0}
+  .rv8-avs{display:flex}
+  .rv8-av{width:30px; height:30px; border-radius:50%; background:var(--raised); border:2px solid var(--surface); color:var(--muted); font-size:10px; font-weight:700; display:flex; align-items:center; justify-content:center; margin-left:-7px}
+  .rv8-av:first-child{margin-left:0}
+  .rv8-av.you{background:var(--accent-soft); color:var(--accent)}
+  .rv8-meet .who8{font-size:11.5px; color:var(--faint); flex:1}
+  .rv8-ff{display:inline-flex; align-items:center; gap:7px; font-size:11.5px; color:var(--muted); border:1px solid var(--line); padding:4px 11px}
+  .rv8-ff .dot{width:7px; height:7px; border-radius:50%; background:var(--red); animation:ffpulse 1.6s ease-in-out infinite}
+  @keyframes ffpulse{0%,100%{opacity:.45} 50%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.rv8-ff .dot{animation:none}}
+  .rv8-kpi{display:flex; gap:34px; align-items:flex-start; flex-wrap:wrap; border:1px solid var(--line); background:var(--surface); padding:20px 26px; margin-top:22px}
+  .rv8-kpi .num8{font-size:52px; font-weight:660; letter-spacing:-.03em; font-variant-numeric:tabular-nums; line-height:1.05}
+  .rv8-kpi .num8 small{font-size:15px; font-weight:550; color:var(--green); letter-spacing:0; margin-left:8px}
+  .rv8-kpi .tr8{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:12px; color:var(--muted); margin-top:6px}
+  .rv8-kpi .tg8{font-size:11.5px; color:var(--faint); margin-top:3px}
+  .rv8-kpi .spark8{margin-left:auto; align-self:center}
+  .rv8-grid{display:grid; grid-template-columns:1.4fr 1fr; gap:16px; margin-top:16px; align-items:stretch}
+  @media (max-width:1000px){.rv8-grid{grid-template-columns:1fr}}
+  .rv8-fresh{display:flex; align-items:center; gap:10px; flex-wrap:wrap; border:1px dashed var(--line-strong); padding:12px 16px; margin-top:16px}
+  .rv8-fresh .fl8{font-size:12px; color:var(--muted); display:inline-flex; align-items:center; margin-right:6px}
+  .rv8-fresh .btn{font-size:11.5px; padding:5px 12px}
+  .rv8-fresh .stat8{font-size:11.5px; color:var(--green); flex-basis:100%; margin-top:2px}
+  .rv8-cons{border:1px dashed var(--amber-mark); background:var(--amber-soft); padding:16px 20px; margin-top:16px}
+  .rv8-cons b{color:var(--amber); font-size:14.5px; font-weight:650; display:block}
+  .rv8-cons p{margin:6px 0 0; font-size:13px; color:var(--muted); max-width:80ch; line-height:1.55}
+  .rv8-pub{display:flex; align-items:center; gap:14px; margin-top:18px; flex-wrap:wrap}
+  .rv8-pub .fine8{font-size:12px; color:var(--faint)}
+  .rv8 .kick{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); display:inline-flex; align-items:center}
+</style>
+<script>
+"use strict";
+(function(){
+
+  /* market signals — public data, unverified, fictional */
+  D.brief.signals = [
+    {b:"Subscription coffee keeps compounding", s:"category reports · a tailwind under the 410-sub base — and a reason churn (unmeasured) matters"},
+    {b:"Green prices volatile this year", s:"commodity indexes · direct pressure on the 31% cost line; spot-only buying carries it unhedged"},
+    {b:"Harbor & Vine is pushing wholesale", s:"their site · standing-order program, 2× accounts — a competitive clock on the sample lag"}
+  ];
+
+  /* ============ RESEARCH BRIEF · rebuilt hierarchy ============ */
+  registerScreen("research", {
+    title:"Research Brief", crumb:"diagnostic/research",
+    views:["advisor"],
+    notes:{advisor:[
+      "Everything on this page was assembled before anyone at Driftline was asked a single question — and every claim wears its unverified dot until the call decides.",
+      "Two rows carry the amber signal tag: the reviews and Maya's own email. That's where the bottleneck candidate on the chain comes from — a hypothesis, raised honestly.",
+      "The three questions at the bottom are the gaps: each one exists because the public record couldn't answer it. They're already loaded into the Diagnostic Session — you never re-type them.",
+      "Market signals set the stakes: category tailwind, cost pressure, and a competitor moving on wholesale. Context, not facts — labeled accordingly."
+    ]},
+    render:function(ctx){
+      var D8 = ctx.D, esc = ctx.esc, open = ctx.S.rb || null;
+      var SIG = {f6:true, f7:true};
+      var facts = D8.brief.facts.map(function(f){
+        var isOpen = open === f.id;
+        return '<div class="rb8-fact" data-rb="'+f.id+'" role="button" tabindex="0">'
+          + '<span class="fstat u">unverified</span>'
+          + '<span class="txt">'+esc(f.claim)+'</span>'
+          + (SIG[f.id] ? '<span class="sig">signal</span>' : '')
+          + '<span class="meta">'+esc(f.src)+' · '+esc(f.conf)+' conf '+(isOpen?'▾':'▸')+'</span></div>'
+          + (isOpen ? '<div class="rb8-src">Source: '+esc(f.src)+' · confidence '+esc(f.conf)+' · maps to canvas section “'+esc((D8.canvas.filter(function(c){return c.id===f.sect;})[0]||{nm:f.sect}).nm)+'” · stays unverified until the call confirms it or throws it out.</div>' : '');
+      }).join("");
+      var co = '<div class="card rb8-co"><span class="microlab">The company</span>'
+        + '<div class="conm">'+esc(D8.company.name)+'</div>'
+        + '<div class="comta">'+esc(D8.company.size)+' · '+esc(D8.company.rev)+' a year · <span style="color:var(--amber)">'+esc(D8.company.note)+'</span></div>'
+        + '<div style="margin-top:12px">'
+        + '<div class="kv8"><span class="k">Money</span><span>'+esc(D8.company.mix)+'</span></div>'
+        + '<div class="kv8"><span class="k">Workspace</span><span>instinct.app / '+esc(D8.company.slug)+'</span></div></div></div>';
+      var peers = '<div class="card"><span class="microlab">'+IC("target",13)+'Measured against</span><div style="margin-top:10px">'
+        + D8.brief.competitors.map(function(c){
+            var bic = c.tier === "bic";
+            return '<div class="rb8-peer'+(bic?" bic":"")+'"><b>'+esc(c.name)+'</b><span>'+esc(c.note)+'</span><span class="tag">'+(bic?"THE BEST · BENCHMARK":"CLOSE PEER")+'</span></div>';
+          }).join("")+'</div></div>';
+      var sigs = '<div class="rb8-sigrow">'+D8.brief.signals.map(function(g){
+        return '<div class="rb8-sig"><b>'+esc(g.b)+'</b><span>'+esc(g.s)+'</span></div>';
+      }).join("")+'</div>';
+      var LINEAGE = {
+        0:"because: the revenue mix and the 410-sub badge are claims, not confirmations — no public source shows what actually renews",
+        1:"because: two signals point at the sample path, but nothing public shows what a reorder actually looks like from the inside",
+        2:"because: the site and the checkout disagree on shipping — pricing authority is invisible from outside"
+      };
+      var qs = '<div style="margin-top:10px">'+D8.brief.questions.rv.map(function(q,i){
+        return '<div class="rb8-q"><span class="qn">Q'+(i+1)+'</span><div class="qb8"><b>'+esc(q)+'</b><span>'+esc(LINEAGE[i]||"")+'</span></div></div>';
+      }).join("")+'</div>'
+      + '<p style="font-size:12px; color:var(--faint); margin:12px 2px 0; max-width:84ch">These three ride into the Diagnostic Session already loaded — same questions, waiting in the Revenue section. You never re-type them; their answers come back as facts with timestamps.</p>';
+      return '<div class="rb8">'
+        + '<span class="kick">'+IC("search",13)+'Research Brief · before the first call</span>'
+        + '<h1>What the public record says about '+esc(D8.company.name)+'</h1>'
+        + '<p class="lead">Assembled before anyone at Driftline was asked a single question. Every claim below is unverified — and stays that way until the call confirms it or throws it out. Click any claim to see where it came from.</p>'
+        + '<div class="rb8-grid">'
+        +   '<div class="card"><span class="microlab">'+IC("search",13)+'What public research found · '+D8.brief.facts.length+' claims · none verified</span><div style="margin-top:8px">'+facts+'</div></div>'
+        +   '<div>'+co+'<div style="height:16px"></div>'+peers+'</div>'
+        + '</div>'
+        + '<div class="rb8-sec"><span class="microlab">'+IC("globe",13)+'Market signals · context, not facts</span>'+sigs+'</div>'
+        + '<div class="rb8-sec"><span class="microlab">'+IC("zap",13)+'The gaps — what the public record can’t answer</span>'+qs+'</div>'
+        + '<div class="rb8-foot"><span class="ok">✓ Roster received — org chart already rendered (stop 4)</span><span class="ok">✓ Consent for recording confirmed at scheduling</span></div>'
+        + '</div>';
+    },
+    wire:function(root, ctx){
+      root.querySelectorAll("[data-rb]").forEach(function(el){
+        function tog(){ ctx.setS(function(s){ s.rb = (s.rb === el.dataset.rb) ? null : el.dataset.rb; }); }
+        el.addEventListener("click", tog);
+        el.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); tog(); } });
+      });
+    }
+  });
+
+  /* ============ WEEKLY OPERATING REVIEW · the ritual ============ */
+  registerScreen("review", {
+    title:"Weekly Review", crumb:"review", live:true,
+    views:["advisor","client"],
+    notes:{advisor:[
+      "This is the retainer, as a page. If Driftline is on retainer, this dashboard runs a 25-minute call every Thursday — same room, same measure, same queue.",
+      "Everyone's on the call and Fireflies is capturing — the transcript is intake: adjustments flow to agents, responsibilities, and tasks; outcomes update the model. The ritual keeps the whole system fresh.",
+      "The refresh buttons are the maintenance surface: research, market status, macro signals re-crawl on demand — deltas draft as unverified facts, never silently overwrite.",
+      "One number leads the page, and it's the constraint's number. When it stalls, this room knows first.",
+      "Nothing is written until the room agrees — publish is a decision, not a save."
+    ]},
+    render:function(ctx){
+      var D8 = ctx.D, esc = ctx.esc, R = D8.review;
+      var att = [["MT","Maya T."],["JK","Jonah K."],["PS","Priya S."],["SD","Sam"]];
+      var avs = att.map(function(a){ return '<span class="rv8-av" title="'+esc(a[1])+'">'+a[0]+'</span>'; }).join("")
+        + '<span class="rv8-av you" title="Advisor">YOU</span>';
+      var meet = '<div class="rv8-meet">'
+        + '<div class="mrow8"><div class="rv8-avs">'+avs+'</div><span class="who8">Maya, Jonah, Priya, Sam + you</span><button class="btn" style="font-size:11.5px; padding:5px 12px">Invite +</button></div>'
+        + '<div class="mrow8"><button class="btn primary" style="font-size:12px; padding:6px 14px">'+IC("video",13)+'Join the call</button>'
+        + '<span class="rv8-ff"><span class="dot"></span>'+IC("mic",12)+'Fireflies capturing · transcript feeds the model</span></div>'
+        + '</div>';
+      var kpi = '<div class="rv8-kpi"><div>'
+        + '<span class="microlab">Sample → first order · the constraint’s number</span>'
+        + '<div class="num8">5.4d <small>▾ 3.8d since diagnostic</small></div>'
+        + '<div class="tr8">'+R.trend.join(" → ")+'</div>'
+        + '<div class="tg8">target 48 hours · one measure, unchanged since the diagnostic call</div></div>'
+        + '<div class="spark8">'+ctx.spark(R.trend, 260, 64)+'</div></div>';
+      var changes = '<div class="card"><h5>'+"Changes since last review"+'</h5>'
+        + R.changes.map(function(c){ return '<div class="rowline"><span>'+esc(c.txt)+'</span>'+ctx.pill(c.pill, esc(c.lbl))+'</div>'; }).join("")+'</div>';
+      var agents = '<div class="card"><h5>Agents this week</h5>'
+        + R.agentNotes.map(function(a){ var ix = a.indexOf(":"); return '<div class="rowline"><span><b>'+esc(a.slice(0,ix))+'</b>'+esc(a.slice(ix+1))+'</span></div>'; }).join("")
+        + '<p style="font-size:12px; color:var(--faint); margin:10px 0 0">Every drafted quote was approved by a person before it left the building.</p></div>';
+      var fresh = '<div class="rv8-fresh"><span class="fl8">'+IC("refresh",13)+'Keep the model fresh</span>'
+        + ['Research refresh','Market status','Macro signals'].map(function(l){ return '<button class="btn" data-fresh="'+esc(l)+'">'+esc(l)+'</button>'; }).join("")
+        + (ctx.S.rvFresh ? '<span class="stat8">✓ '+esc(ctx.S.rvFresh)+' queued — deltas will draft as unverified facts with provenance, reviewed here next week. Nothing overwrites silently.</span>' : '')
+        + '</div>';
+      var cons = '<div class="rv8-cons"><b>Constraint re-confirmed · still NOW — Wholesale sample-to-quote lag</b>'
+        + '<p>Roast capacity ceiling (NEXT) is waiting at 84% utilized. Nobody has to remember to switch: when this constraint retires, the next one is promoted automatically — already measured, already agreed.</p></div>';
+      return '<div class="rv8">'
+        + '<div class="rv8-head"><div class="hh">'
+        + '<span class="kick">'+IC("cal",13)+'Weekly Operating Review · Thursdays 9:00 · 25 min</span>'
+        + '<h1>Week 3 — the ritual that is the retainer</h1>'
+        + '<p class="sub8">Whole team, one page, every week: the constraint’s number, what changed, what the agents did, and what stays true. The transcript is intake — this meeting keeps the entire system tuned.</p></div>'
+        + meet + '</div>'
+        + kpi
+        + '<div class="rv8-grid">'+changes+agents+'</div>'
+        + fresh + cons
+        + '<div class="rv8-pub"><button class="btn primary">Publish review → model updates</button><span class="fine8">Nothing is written until the room agrees to it.</span></div>'
+        + '</div>';
+    },
+    wire:function(root, ctx){
+      root.querySelectorAll("[data-fresh]").forEach(function(el){
+        el.addEventListener("click", function(){ ctx.setS(function(s){ s.rvFresh = el.dataset.fresh; }); });
       });
     }
   });

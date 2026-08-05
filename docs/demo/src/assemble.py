@@ -18,6 +18,6 @@ parts = [open("shell-head.html").read(), open("shell-app.html").read(), open("sh
 for k in ['research','model','systems','priorities,agents','governance,evidence','review,home']: parts.append(run1[k])
 for k in ['intake','reveal']: parts.append(v2[k])
 parts.append("<script>window.SIGNET_B64=" + json.dumps(b64) + ";</script>")
-for f in ['shell-v3.html','shell-v4.html','shell-v5.html','shell-v6.html','shell-v7.html']: parts.append(open(f).read())
+for f in ['shell-v3.html','shell-v4.html','shell-v5.html','shell-v6.html','shell-v7.html','shell-v8.html']: parts.append(open(f).read())
 open("../instinct-demo.html","w").write("\n".join(parts))
 print("assembled ../instinct-demo.html")
