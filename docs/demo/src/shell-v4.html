@@ -1,0 +1,191 @@
+<style>
+  /* company model — the deliverable page */
+  .cm4{max-width:1240px; margin:0 auto; padding:44px 48px 80px}
+  .cm4-hero{display:flex; align-items:flex-start; gap:24px; margin-bottom:14px}
+  .cm4-hero .hh{flex:1}
+  .cm4-hero h1{font-size:36px; font-weight:650; letter-spacing:-.02em; margin:6px 0 10px}
+  .cm4-hero p{font-size:15.5px; color:var(--muted); max-width:64ch; margin:0; line-height:1.55}
+  .cm4-chips{display:flex; gap:8px; margin-top:14px; flex-wrap:wrap}
+  .cm4-chip{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10.5px; color:var(--muted); border:1px solid var(--line); border-radius:99px; padding:3px 11px}
+  .cm4-sec{margin-top:56px}
+  .cm4-sec .sk{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent)}
+  .cm4-sec h2{font-size:24px; font-weight:640; letter-spacing:-.015em; margin:6px 0 6px}
+  .cm4-sec .sd{font-size:13.5px; color:var(--muted); margin:0 0 20px; max-width:70ch}
+  .cm4 .cm-grid{padding:0}
+  .cm4 .vcx-step{min-width:172px}
+  .cm4-org{text-align:center; border:1px solid var(--line); background:var(--surface); padding:26px 20px}
+  .cm4-org svg{width:min(880px,100%); height:auto}
+  .cm4-foot{margin-top:56px; border-top:1px solid var(--line); padding-top:16px; font-size:12.5px; color:var(--faint); display:flex; gap:24px; flex-wrap:wrap}
+  .exportpane{border:1px solid var(--accent); background:var(--surface); border-radius:12px; margin-top:20px; overflow:hidden}
+  .exportpane .eh{display:flex; align-items:center; gap:12px; padding:10px 16px; background:var(--accent-soft); border-bottom:1px solid var(--line)}
+  .exportpane pre{margin:0; padding:16px 18px; font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:11.5px; line-height:1.55; color:var(--muted); max-height:340px; overflow:auto; white-space:pre-wrap}
+</style>
+<script>
+"use strict";
+(function(){
+
+  /* ---------- BIC prompt cards for every canvas section (inferred at Research) ---------- */
+  (function(){
+    var CARDS = {
+      kp:[{b:"Contracted green supply", s:"The best run annual contracts with 2+ importers — plus a priced backup. Spot-only is a coin flip."},
+          {b:"A 3PL on the bench", s:"Top operators line up fulfillment before subs outgrow the garage."},
+          {b:"Local alliances", s:"Cafés, bakeries, market neighbors — distribution partners, not just customers."}],
+      ka:[{b:"Documented roast profiles", s:"Profiles anyone trained can run — not one person's feel."},
+          {b:"A sample SLA", s:"48-hour sample turnaround is standard at the top — a production line, not a favor."},
+          {b:"A visible weekly rhythm", s:"Plan → roast → QC → ship, on a calendar the whole team sees."}],
+      kr:[{b:"The list, treated like gold", s:"Top roasters segment, own, and back up the subscriber list — it's the moat."},
+          {b:"A second pair of hands", s:"Someone besides the head roaster can run the machine. Equipment fails; so do vacations."},
+          {b:"Data you can point at", s:"Roast logs and churn in systems, not clipboards — freshness you can prove."}],
+      vp:[{b:"A promise with proof", s:"'48h from roast' wins when data can prove it — the best publish it."},
+          {b:"Make the café better", s:"Training, brew guides, menu help — the best sell sell-through, not just beans."},
+          {b:"One clear difference", s:"Rotation, freshness, or service — pick one and own it."}],
+      cr:[{b:"Standing orders", s:"Top-decile wholesale runs on standing weekly orders — reorders never touch a text thread."},
+          {b:"A named account owner", s:"Every café has one person who owns it — not whoever answers."},
+          {b:"A churn cadence", s:"Monthly touch, insert cards, a winback flow — churn managed, not observed."}],
+      ch:[{b:"An outbound motion", s:"The best don't wait for referrals — a café target list and a sample pipeline."},
+          {b:"Owned channels first", s:"Site and list before marketplaces — the margin stays home."},
+          {b:"Experiments with numbers", s:"Events, retail, collabs — tested with a measure attached, or not at all."}],
+      co:[{b:"The biggest line, hedged", s:"Green is everyone's #1 cost — the best contract it and smooth the swings."},
+          {b:"Shipping re-bid yearly", s:"Rates creep unless someone owns them — annual renegotiation is standard."}],
+      rv:[{b:"50%+ renews itself", s:"Top-decile roasters: half of revenue recurs — subs plus standing wholesale."},
+          {b:"Priced from a sheet", s:"One tiered price sheet — never 'whatever feels right.'"},
+          {b:"Churn, to a decimal", s:"The best can quote monthly churn instantly. Can they?"}]
+    };
+    D.canvas.forEach(function(s){
+      if(s.id==="cs" && s.icp){ s.cards = s.icp; return; }
+      if(CARDS[s.id]) s.cards = CARDS[s.id];
+    });
+  })();
+
+  /* ---------- Systems capture inside the session ---------- */
+  D.sessionSystems = {
+    tps:["Walk me through the tools you touch in one order — from a café asking, to cash in the bank.",
+         "Which logins does only one person have?",
+         "What's still on paper, or living in someone's personal account?"],
+    cap:"Shopify runs the store and the subs. Slack for everything internal. QuickBooks — well, Maya and the bookkeeper. The wholesale price sheet is a Google Sheet somebody made years ago, the link's floating around. And the roast log is a clipboard hanging by the roaster.",
+    ex:[["Stack: Shopify, Slack, QuickBooks, Google Workspace","v"],
+        ["Wholesale price sheet: link-shared spreadsheet — no owner, edit for all","hot"],
+        ["Roast log on paper — the 48h promise can't be verified from data","u"]]
+  };
+  registerTab("systems", {
+    label:"Systems",
+    notes:{advisor:[
+      "The stack conversation happens inside the diagnostic — you can't prescribe an agent without knowing what it could touch.",
+      "Three questions: the tool walk, the single-person logins, the paper. The gaps are findings, not trivia.",
+      "Everything captured here catalogs into the Systems page; API and MCP docs draft themselves in Reconcile; and it feeds Run Audit — an unowned price sheet is a constraint signal."
+    ]},
+    render:function(ctx){
+      var u = ctx.D.sessionSystems;
+      var CATS = [
+        ["Commerce & CRM","Shopify · Square · HubSpot · a spreadsheet that acts like one"],
+        ["Accounting & payroll","QuickBooks · Xero · Gusto"],
+        ["Comms","Slack · email · the group text"],
+        ["Files & docs","Google Workspace · Dropbox · Notion"],
+        ["Marketing","Mailchimp/Klaviyo · social schedulers · the website itself"],
+        ["Ops & production","scheduling · inventory · the roast log — paper counts"],
+        ["AI tools","ChatGPT/Claude · transcription · anything someone quietly pays for"],
+        ["Logins & keys","who holds the passwords · shared accounts · API keys"]
+      ];
+      var aside = '<div class="sess-rail" style="width:360px">'
+        + '<div class="card"><span class="microlab" style="display:block; margin-bottom:12px; color:var(--accent)">If they go quiet · walk the categories</span>'
+        + CATS.map(function(c){ return '<div style="padding:8px 0; border-top:1px solid var(--line)"><b style="font-size:13px">'+ctx.esc(c[0])+'</b><br><span style="font-size:11.5px; color:var(--faint)">'+ctx.esc(c[1])+'</span></div>'; }).join("")
+        + '</div></div>';
+      return '<div class="sess"><div class="sess-scroll"><div class="sess-main"><div class="sess-inner"><div class="sess-content">'
+        + '<span class="sec-kicker">Framework 4 of 4</span>'
+        + '<h2 class="sec-title">Systems — what they run</h2>'
+        + '<p class="sec-context">The software stack, who holds it, and what an agent could one day reach. Cataloged now, documented automatically after the call.</p>'
+        + (function(){var b='';var asked=ctx.S.session.askedTp["sys"]||[];u.tps.forEach(function(q,i){b+='<div class="qb '+(asked.indexOf(i)>=0?"asked":"")+'" data-qb="'+i+'"><span class="qn">Q'+(i+1)+'</span><span class="qt">'+ctx.esc(q)+'</span></div>';});return b+'<div class="qb-hint">click a question once you’ve asked it — then just listen</div>';})()
+        + extractedBlockPub(ctx, "sys", u)
+        + (ctx.S.session.saved["sys"] ? '<div class="qb-hint" style="margin-top:14px">→ cataloged to the <b>Systems</b> page · API &amp; MCP server docs drafting in Reconcile · feeds Run Audit</div>' : "")
+        + '</div>' + aside + '</div></div></div>'
+        + capBarPub(ctx, "sys", u) + '</div>';
+    },
+    wire:function(root, ctx){
+      root.querySelectorAll("[data-qb]").forEach(function(el){ el.addEventListener("click", function(){
+        ctx.setS(function(s){ var a=s.session.askedTp["sys"]=(s.session.askedTp["sys"]||[]); var i=+el.dataset.qb; var ix=a.indexOf(i); if(ix>=0)a.splice(ix,1); else a.push(i); }); }); });
+      wireCapBarPub(root, ctx, "sys", ctx.D.sessionSystems, function(){ ctx.setS(function(s){ s.session.tab="canvas"; }); });
+    }
+  });
+
+  /* ---------- Company Model: one scrollable payoff page ---------- */
+  function modelMarkdown(D){
+    var L=[];
+    L.push("# "+D.company.name+" — Company Model");
+    L.push("");
+    L.push("_Generated by Instinct from the diagnostic session. Every line carries provenance in the live model._");
+    L.push("");
+    L.push("**Company:** "+D.company.size+" · "+D.company.rev+" · "+D.company.mix);
+    L.push("**Constraint (agreed):** "+D.reveal.constraint);
+    L.push("**Throughput measure:** "+D.reveal.measure);
+    L.push("");
+    L.push("## Business Model Canvas");
+    D.canvas.forEach(function(s){
+      L.push(""); L.push("### "+s.nm+(s.delta!=null?"  (delta "+s.delta+"/3)":"  (constraint section)"));
+      (s.items||[]).forEach(function(it){ L.push("- "+it[0]+(it[1]==="u"?"  _[unverified]_":it[1]==="hot"?"  _[constraint]_":"")); });
+    });
+    L.push(""); L.push("## Value Chain");
+    D.chain.forEach(function(c){ L.push("- **"+c.nm+"** — "+c.stat+(c.hot?"  ← bottleneck":"")); });
+    L.push(""); L.push("## Organization");
+    D.people.forEach(function(p){ L.push("- **"+p.name+"** · "+p.role+(p.reports?" (→ "+p.reports+")":"")+" — "+ (p.resp||[]).join("; ")); });
+    L.push("- ⚑ Unowned responsibility: "+D.orgGap.area+" — "+D.orgGap.note);
+    L.push(""); L.push("## Systems");
+    D.systems.forEach(function(s){ L.push("- **"+s.app+"** · owner: "+s.owner+" · "+s.data+" · scopes: "+s.scopes); });
+    L.push(""); L.push("_Fictional demo company. Exported from the Instinct clickable demo._");
+    return L.join("\n");
+  }
+
+  registerScreen("model", {
+    title:"Company Model", crumb:"company-model",
+    views:["advisor","client"],
+    notes:{advisor:[
+      "This page is the payoff — scroll it slowly. Canvas, then the chain, then the people. This is their company, legible, for the first time.",
+      "Every line wears its provenance dot; the amber lines all point at the same story.",
+      "Export gives them the whole model as Markdown — the take-home deliverable, and the seed for any agent they'll ever build."
+    ]},
+    render:function(ctx){
+      var Dd=ctx.D, open = ctx.S.modelExport;
+      var chips = '<div class="cm4-chips"><span class="cm4-chip">'+ctx.esc(Dd.company.size)+'</span><span class="cm4-chip">'+ctx.esc(Dd.company.rev)+'</span><span class="cm4-chip">'+ctx.esc(Dd.company.mix)+'</span><span class="cm4-chip">model 74% complete</span><span class="cm4-chip" style="color:var(--amber); border-color:var(--amber-mark)">constraint: sample→quote lag</span></div>';
+      var canvas = '<div class="cm-grid">'+Dd.canvas.map(function(s){
+        var t = s.nm + (s.id==="rv" ? "" : "");
+        var corner = s.delta!=null ? String(s.delta) : "1 · constraint";
+        return '<div class="cm-cell" style="grid-area:'+s.a.replace("a-","")+'"><span class="t">'+ctx.esc(t)+'<span>'+corner+'</span></span><ul>'
+          + (s.items||[]).map(function(it){ return '<li class="'+(it[1]==="u"?"u":it[1]==="hot"?"hot":"")+'">'+ctx.esc(it[0])+'</li>'; }).join("") + '</ul></div>';
+      }).join("")+'</div>';
+      var chain = '<div class="vcx-flow">'+Dd.chain.map(function(c){
+        return '<div class="vcx-step'+(c.hot?" hotstep":"")+'"><span class="nm">'+ctx.esc(c.nm)+'</span><small>'+ctx.esc(c.stat)+'</small></div>';
+      }).join("")+'</div>';
+      var exportPane = open ? '<div class="exportpane"><div class="eh"><span class="microlab" style="color:var(--accent)">company-model.md · ready</span>'
+        + '<button class="btn" data-dl style="margin-left:auto">Download .md</button><button class="btn ghost" data-closeex>Close</button></div>'
+        + '<pre>'+ctx.esc(modelMarkdown(Dd))+'</pre></div>' : "";
+      return '<div class="cm4">'
+        + '<div class="cm4-hero"><div class="hh"><span class="microlab" style="color:var(--accent)">Company model · the deliverable</span>'
+        + '<h1>'+ctx.esc(Dd.company.name)+'</h1>'
+        + '<p>An 8-person specialty roaster with a loyal subscription base, a wholesale channel with real demand — and, as of this diagnostic, a legible operating model: what they do, how value flows, who owns what, and the one thing in the way.</p>'
+        + chips + '</div>'
+        + '<div><button class="btn primary" data-export>Export · Markdown</button></div></div>'
+        + exportPane
+        + '<div class="cm4-sec"><span class="sk">01 · The business</span><h2>Business Model Canvas</h2>'
+        + '<p class="sd">Nine sections, verified on the call. Green dot: verified · grey: not yet · amber: touches the constraint.</p>'+canvas+'</div>'
+        + '<div class="cm4-sec"><span class="sk">02 · The flow</span><h2>Value Chain</h2>'
+        + '<p class="sd">How value moves, left to right. The amber step is the longest wait — and it sits in front of the highest-margin channel.</p>'+chain+'</div>'
+        + '<div class="cm4-sec"><span class="sk">03 · The people</span><h2>Org &amp; Responsibilities</h2>'
+        + '<p class="sd">Eight people, mapped to what they actually own. One responsibility has no owner — the org echo of the constraint.</p>'
+        + '<div class="cm4-org">'+ORGSVG+'</div></div>'
+        + '<div class="cm4-foot"><span>Generated from the diagnostic session · every line carries provenance in the live model</span><span>Everything exports — the model is the client’s asset, not our lock-in</span></div>'
+        + '</div>';
+    },
+    wire:function(root, ctx){
+      var b;
+      if((b=root.querySelector("[data-export]"))) b.addEventListener("click", function(){ ctx.setS(function(s){ s.modelExport=true; }); });
+      if((b=root.querySelector("[data-closeex]"))) b.addEventListener("click", function(){ ctx.setS(function(s){ s.modelExport=false; }); });
+      if((b=root.querySelector("[data-dl]"))) b.addEventListener("click", function(){
+        try{
+          var blob = new Blob([modelMarkdown(ctx.D)], {type:"text/markdown"});
+          var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "driftline-company-model.md";
+          document.body.appendChild(a); a.click(); a.remove();
+        }catch(e){ /* pane text remains copyable */ }
+      });
+    }
+  });
+})();
+</script>

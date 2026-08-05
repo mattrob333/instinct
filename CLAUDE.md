@@ -21,6 +21,27 @@ understanding.
   Current: [Phase 1 map (#12)](https://github.com/mattrob333/instinct/issues/12), snapshot in
   docs/wayfinder/.
 
+## Clickable demo & published artifacts
+
+The end-to-end clickable prototype lives in [docs/demo/](docs/demo/README.md) — a single-file SPA
+(`instinct-demo.html`) assembled from layered sources in `docs/demo/src/` (`python3 assemble.py`
+rebuilds it). The demo README documents the architecture, the rebuild/verify steps, and a
+**"Next session — pick up here"** section listing exactly where work resumes (Agent Builder
+rename, advisor-portfolio Home). Read it before touching the demo.
+
+Published artifact URLs (live links Matt shares — keep them stable):
+
+- Demo: https://claude.ai/code/artifact/83557a93-ea57-4eaf-9040-6ce662a7dd80
+- Design direction: https://claude.ai/code/artifact/77e48c00-9bb7-4825-b80a-9f10930abe90
+- Signet dark full-screen: https://claude.ai/code/artifact/4ecbc807-98b4-4900-a5fe-166bae6df6e1
+
+**Republishing from a new session requires passing the existing URL as the Artifact tool's `url`
+parameter** — otherwise a new URL is minted and the shared links go stale.
+
+Demo rules: amber is reserved for the constraint; the demo company (Driftline) stays fictional —
+never attach invented facts to a real business; the demo is a design artifact under ADR-0008,
+product code unifies in `advisor-os`.
+
 ## Agent skills
 
 Installed from [mattpocock/skills](https://github.com/mattpocock/skills) via

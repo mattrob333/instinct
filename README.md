@@ -26,11 +26,13 @@ from. It is documentation, not application code ([ADR-0008](docs/adr/0008-instin
 | 6 | [Roadmap](docs/06-roadmap.md) | Build phases and exit criteria; what we are deliberately not building yet |
 | — | [Source Repos](docs/source-repos.md) | Every prior repo: URL, what it holds, what gets harvested — plus pattern sources (e.g. Waveforge) whose ideas were adopted without their code |
 | — | [Component Register](docs/components/README.md) | Per-service lookup: internal name → service → what the customer sees |
+| — | [Clickable Demo](docs/demo/README.md) | The end-to-end clickable prototype (single HTML file), its source layers, rebuild instructions, and where the next session picks up |
 | — | [Specs](docs/specs/) | Engineering depth: [diagnostic](docs/specs/diagnostic.md), [company model](docs/specs/company-model.md), [prototype plan](docs/specs/prototype-plan.md) |
 | — | [ADRs](docs/adr/) | Every decision that shapes the system, with its reasoning, one file each |
 
 **Fast paths.** New to the project → CONTEXT, 1, 2. Building it → 2, 3, Specs, Source Repos.
-Selling it → 1, 4, 5.
+Selling it → 1, 4, 5. Seeing it → open [docs/demo/instinct-demo.html](docs/demo/instinct-demo.html)
+in a browser (fully offline, seed data for the fictional Driftline Coffee Roasters).
 
 ## The product in one table
 

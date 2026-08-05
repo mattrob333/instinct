@@ -1,0 +1,269 @@
+<script>
+"use strict";
+/* ================= INSTINCT DEMO SHELL =================
+   Screens register via registerScreen(id, def).
+   def = { title, crumb, views:[...], notes:{advisor:[..]}, render(ctx)->html, wire(root,ctx) }
+   ctx = { D, S, view, go(id), setS(patch), esc(s), fmt }
+*/
+const D = {
+  company:{ name:"Driftline Coffee Roasters", slug:"driftline-coffee", size:"8 people", rev:"$1.8M",
+    mix:"subs 38% · wholesale 45% · events 17%", note:"FICTIONAL DEMO COMPANY" },
+  people:[
+    {id:"maya", name:"Maya T.", role:"Founder/CEO", reports:null, resp:["Company direction","Wholesale (informal)","Sample roasting (informal)"], approves:"all spend"},
+    {id:"jonah", name:"Jonah K.", role:"Head Roaster", reports:"maya", resp:["Production roasting","Green sourcing","QC & cupping"]},
+    {id:"priya", name:"Priya S.", role:"Ops & Fulfillment", reports:"maya", resp:["Pack & ship","Inventory","Subscriptions ops","Shipping vendors","Returns"]},
+    {id:"deb", name:"Deb", role:"Assistant Roaster", reports:"jonah", resp:["Batch prep","Roast log"]},
+    {id:"rae", name:"Rae", role:"Marketing", reports:"maya", resp:["Email & social","Farmers market"]},
+    {id:"sam", name:"Sam", role:"Customer Experience", reports:"priya", resp:["Subscriber support","Café inquiries (ad hoc)"]},
+    {id:"pk1", name:"Packers ×2", role:"Fulfillment", reports:"priya", resp:["Pack lines"]}
+  ],
+  orgGap:{ area:"Wholesale", note:"leads, samples, quotes, reorders all route through Maya informally" },
+  brief:{ // pre-call research facts (lifecycle: unverified)
+    facts:[
+      {id:"f1", claim:"'Shipped within 48 hours of roasting' promise on site", src:"site", conf:"high", sect:"vp"},
+      {id:"f2", claim:"410 active subscriptions (badge on homepage)", src:"site", conf:"med", sect:"rv"},
+      {id:"f3", claim:"$14 flat shipping over $40 (stale page — checkout says free)", src:"site", conf:"low", sect:"ch"},
+      {id:"f4", claim:"26 wholesale café accounts named on stockists page", src:"site", conf:"high", sect:"cs"},
+      {id:"f5", claim:"Hiring: part-time wholesale coordinator (posting, 60 days old)", src:"job post", conf:"high", sect:"ka"},
+      {id:"f6", claim:"Google reviews mention 'slow to get samples' twice", src:"reviews", conf:"med", sect:"rv"}
+    ],
+    competitors:[
+      {name:"Harbor & Vine Coffee", tier:"direct", note:"same metro, 2× wholesale accounts, standing-order program"},
+      {name:"Petal Roasting Co.", tier:"direct", note:"subs-first, churn-managed, no wholesale"},
+      {name:"Meridian Coffee (regional BIC)", tier:"bic", note:"50%+ recurring, 48h sample SLA, published price sheets"}
+    ],
+    questions:{ rv:["What % of last year's revenue renewed on its own — subs, standing orders, anything?",
+                    "When a wholesale account wants to reorder, what do they actually do?",
+                    "Who decides what a café pays — and where is that written down?"] }
+  },
+  canvas:[ // id, area class, label, delta (null = unscored at demo start), items for company model
+    {id:"kp", a:"a-kp", nm:"Partners", delta:2, items:[["2 green importers (SF, Houston)","v"],["3PL for subs beyond 600 — unverified","u"]]},
+    {id:"ka", a:"a-ka", nm:"Activities", delta:1, items:[["Roasting 2×/wk, 60kg cap","v"],["Sample roasting — founder-bound","hot"]]},
+    {id:"kr", a:"a-kr", nm:"Resources", delta:2, items:[["Roaster + cupping lab","v"],["410-name subscriber list","v"]]},
+    {id:"vp", a:"a-vp", nm:"Value Prop", delta:2, items:[["'48h from roast' freshness promise","v"],["Single-origin rotation monthly","v"],["Café training program — stated, unverified","u"]]},
+    {id:"cr", a:"a-cr", nm:"Relationships", delta:3, items:[["Subs: email + insert cards","v"],["Wholesale: founder's text thread","hot"]]},
+    {id:"ch", a:"a-ch", nm:"Channels", delta:2, items:[["Shopify DTC · farmers market","v"],["Inbound café referrals","v"]]},
+    {id:"cs", a:"a-cs", nm:"Segments", delta:2, items:[["Home enthusiasts (subs)","v"],["Indie cafés, 26 accounts","v"]]},
+    {id:"co", a:"a-co", nm:"Costs", delta:2, items:[["Green 31% · labor 28% · ship 14%","v"]]},
+    {id:"rv", a:"a-rv", nm:"Revenue", delta:null, items:[["Subs 38% · wholesale 45% · events 17%","v"],["Wholesale reorders ad hoc — the constraint lives here","hot"]]}
+  ],
+  session:{
+    liveSection:"rv",
+    bic:{ rung:"Put your <span class=\"k\">top 20 wholesale accounts on standing weekly orders</span> — recurring revenue without a single new sale.",
+          rungLabel:"What the best do · sized for a $1–3M roaster",
+          star:"Top-decile roasters run 50%+ recurring across subscriptions and standing wholesale, churn under 5% — that's the summit; the ask above is the reachable step." },
+    hint:"When a wholesale account wants to reorder, what do they actually do?",
+    facts:[
+      {id:"s1", state:"v", txt:"Subscriptions ≈ 38% of revenue · 410 active", src:"stated on call · 22:38"},
+      {id:"s2", state:"u", txt:"\"Shipped within 48 hours of roasting\" promise on site", src:"site · high conf"}
+    ],
+    drafted:{id:"s3", txt:"“Wholesale accounts reorder by texting Maya directly” — capture?", tag:"From the audio"},
+    tlink:"1 = ad hoc. Reorders living in one founder's text thread is a <b>sales constraint</b> and a key-person risk — constraint candidate.",
+    consent:"Recording & transcription on — Driftline consented at scheduling; audio stays in this workspace."
+  },
+  chain:[
+    {id:"source", nm:"Source", stat:"2 importers · spot buys", done:true},
+    {id:"roast", nm:"Roast", stat:"2×/wk · 60kg cap", done:true},
+    {id:"pack", nm:"Pack & Ship", stat:"48h of roast", done:true},
+    {id:"subs", nm:"Subscriptions", stat:"410 subs · 38% rev", done:true},
+    {id:"wholesale", nm:"Wholesale", stat:"9.2d sample → quote", hot:true, lit:true,
+      bic:"Samples ship <span class=\"k\">within 48 hours</span> with the price sheet in the box, and the follow-up call is booked before the box does.",
+      tps:["Who roasts the sample batches today?","What happens after a café tastes one?","Where do quotes live right now?","Who owns a wholesale account after it signs?"],
+      facts:[{state:"v", txt:"Sample-to-quote averages 9.2 days across the last 12 café leads", src:"stated on call · 38:04"},
+             {state:"v", txt:"Quotes are one-off emails — no template, no price sheet", src:"stated on call · 37:41"}],
+      drafted:{txt:"“Maya roasts every sample herself, between production runs” — capture as key-person risk?"},
+      measure:{big:"9.2d", lbl:"sample → quote<br>target: 48h"}},
+    {id:"retain", nm:"Retain", stat:"churn untracked"}
+  ],
+  reveal:{
+    order:["cr","kr","vp","ch","cs","co","kp","ka","rv"],
+    links:[
+      {sect:"Revenue", link:"Reorders in one founder's texts → sales constraint + key-person risk"},
+      {sect:"Activities", link:"Sample roasting founder-bound and undocumented → throughput caps at Maya's hours"}
+    ],
+    constraint:"Wholesale throughput is capped by sample-to-quote lag, with the founder as the key person.",
+    measure:"Sample → first order · currently 9.2 days · target 48 hours"
+  },
+  systems:[
+    {app:"Shopify", owner:"Priya", data:"orders, subscribers, payments", cls:"customer PII · payments", scopes:"orders:read/write · subs:read · products:rw", note:"DTC + subscription engine"},
+    {app:"Slack", owner:"Maya", data:"all-company comms", cls:"internal", scopes:"channels · DMs · apps allowed", note:"agent runtime target"},
+    {app:"QuickBooks", owner:"Maya", data:"ledger, invoices", cls:"financial", scopes:"invoices:read · reports:read", note:"bookkeeper has access too"},
+    {app:"Google Workspace", owner:"Maya", data:"email, docs, sheets", cls:"mixed", scopes:"per-file sharing", note:"quotes live in Gmail threads today"},
+    {app:"Wholesale price sheet", owner:"— unowned", data:"pricing (spreadsheet)", cls:"commercial", scopes:"link-shared, edit for all", note:"⚑ single spreadsheet, no owner, edit-for-all"},
+    {app:"Roast log", owner:"Jonah", data:"production record", cls:"operational", scopes:"paper — not connected", note:"⚑ paper only; drives the 48h promise"}
+  ],
+  sysGaps:["No CRM — wholesale relationships live in texts and Gmail", "Price sheet is link-shared with edit rights for everyone", "Roast log is paper — the freshness promise can't be verified from data"],
+  queue:[
+    {rank:"NOW", now:true, b:"Wholesale sample-to-quote lag", s:"founder roasts every sample · quotes are one-off emails · 2 interventions active", m:"9.2d → 48h", amber:true},
+    {rank:"NEXT", b:"Roast capacity ceiling", s:"60kg × 2 runs/wk caps growth ~$2.4M — surfaces the moment wholesale unblocks", m:"84% utilized"},
+    {rank:"3", b:"Subscription churn is untracked", s:"can't manage what isn't measured — measure intervention queued", m:"churn: —"},
+    {rank:"✓", retired:true, b:"Fulfillment backlog", s:"retired last quarter — pack/ship now inside the 48h promise", m:"resolved"}
+  ],
+  interventions:[
+    {p:"P1", b:"48-hour sample workflow", type:"process", st:"on track", pill:"a"},
+    {p:"P2", b:"Wholesale-desk agent rollout", type:"agent", st:"awaiting approval", pill:"u"},
+    {p:"P3", b:"Standing-order conversions", type:"org + process", st:"ahead", pill:"v"}
+  ],
+  agents:[
+    {id:"wd", nm:"Wholesale Desk", st:"active", pill:"v", own:"owner: Maya T. · runs in Slack · issued Aug 12", scopes:["shopify:read","price-sheet:read","slack:#wholesale"]},
+    {id:"st", nm:"Sample Tracker", st:"draft · awaiting Maya", pill:"u", own:"owner: Sam · proposed from P1 workflow", scopes:["sheet:samples:rw","slack:#production"]},
+    {id:"cw", nm:"Churn Watch", st:"recommended", pill:"a", own:"no owner yet · surfaced by constraint queue #3", scopes:["shopify:subs:read"], rec:true},
+    {id:"it", nm:"Inbox Triage (pilot)", st:"retired", pill:"u", own:"retired Jul 30 · evidence packet archived", scopes:["gmail:read"], dim:true}
+  ],
+  notary:{
+    chat:[
+      {who:"Sam", ai:false, t:"10:02", txt:"I need help chasing sample batches — cafés wait days and nobody notices until they email angry."},
+      {who:"Notary AI", ai:true, t:"10:02", txt:"Reading your role and tasks… You hold: sample log (read), #production (post). Compiling a proposal for a Sample Tracker agent. Two notes: Shopify order updates are not in your holdings — trimmed automatically. Price-sheet read needs Maya under rule P-2.3 — escalating that scope."},
+      {who:"Notary AI", ai:true, t:"10:03", txt:"Proposal ready → sent to the notary queue. Every line cites its source in the company model."}
+    ],
+    manifest:{
+      name:"Sample Tracker — compiled proposal",
+      meta:"requested by Sam in #agent-requests · compiled from Sam's role, tasks & holdings · runtime: Slack",
+      rows:[
+        {on:true, txt:"Read the sample log sheet", why:"cites: Sam / resp. 2 / task “chase samples”"},
+        {on:true, txt:"Post reminders in #production", why:"inherited · Sam holds it"},
+        {on:true, esc:true, txt:"Read price sheet ▲", why:"escalated · rule P-2.3 needs Maya"},
+        {on:false, txt:"Update Shopify orders", why:"auto-trimmed · not held by Sam"},
+        {on:true, txt:"Sample sheet — narrowed: batch, roast date, status only", why:"narrowed by Maya"}
+      ],
+      proh:"Prohibited, always: quoting prices · promising ship dates · contacting anyone outside the workspace.",
+      hash:"a91f…c2"
+    },
+    ledger:[
+      {pill:"v", lbl:"current", txt:"Wholesale Desk · issued", hash:"#f27b…9e"},
+      {pill:"u", lbl:"stale", txt:"Inbox Triage · rule pack updated", hash:"#c414…77", act:"Re-approve"},
+      {pill:"r", lbl:"blocked", txt:"Wholesale Desk tried to DM a café · refused under P-4.1", hash:"#f27b…9e"}
+    ]
+  },
+  evidence:{ // auditor-readable packet
+    period:"Q3 2026 · generated from the evidence ledger, not assembled by hand",
+    verdicts:[
+      {ctl:"Every active agent has a signed, current attestation", st:"pass", note:"2/2 active agents · hashes verified against manifests"},
+      {ctl:"No agent holds a scope its requester didn't hold", st:"pass", note:"1 auto-trim on record (shopify:orders:write, Sample Tracker)"},
+      {ctl:"Second-approver rule on protected scopes (P-2.3)", st:"pass", note:"1 escalation routed to Maya T. · signed"},
+      {ctl:"Stale approvals re-queued within 7 days", st:"attention", note:"Inbox Triage stale 9 days — re-approval pending"},
+      {ctl:"Blocked actions reviewed at weekly operating review", st:"pass", note:"1 refusal (P-4.1) · reviewed Aug 19"},
+      {ctl:"Rule pack current and versioned", st:"pass", note:"driftline-base v1.2 · updated Jul 30 · in company model"}
+    ],
+    chain:[
+      {t:"Jul 28", e:"Wholesale Desk manifest signed by Maya T.", h:"#f27b…9e"},
+      {t:"Jul 30", e:"Rule pack v1.1 → v1.2 (external-contact rule tightened) — Inbox Triage attestation marked STALE", h:"#c414…77"},
+      {t:"Aug 14", e:"Wholesale Desk attempted café DM — REFUSED under P-4.1, receipt appended", h:"#f27b…9e"},
+      {t:"Aug 19", e:"Refusal reviewed at weekly operating review · no change needed", h:"—"}
+    ]
+  },
+  review:{
+    week:"Week 3 · weekly operating review",
+    trend:[9.2, 7.9, 7.1, 5.4],
+    changes:[
+      {txt:"Sample-to-quote down to 5.4 days — 48h workflow holding", pill:"v", lbl:"improving"},
+      {txt:"2 wholesale accounts converted to standing orders", pill:"v", lbl:"done"},
+      {txt:"Price-sheet conflict caught: site says $14 shipping, checkout says free", pill:"r", lbl:"conflict"},
+      {txt:"Wholesale ownership: Sam accepted — recert in 90 days", pill:"v", lbl:"resolved"}
+    ],
+    agentNotes:["Wholesale Desk: 34 reminders, 11 quotes drafted (all human-approved), 1 blocked attempt reviewed","Sample Tracker: awaiting Maya's signature — 9 days"]
+  },
+  home:{
+    constraint:{ lbl:"Current constraint · agreed on the diagnostic call", h:"Wholesale growth is capped by sample-to-quote lag",
+      p:"New café leads wait a mean of 9 days between asking for samples and seeing a quote — and every sample batch is roasted personally by the founder. Best-in-class roasters turn samples in 48 hours. Two interventions are active.",
+      kpiLbl:"Throughput measure · sample → first order", num:"5.4d", delta:"▾ 3.8d since diagnostic", sub:"target: 48 hours · 10 weeks of data" },
+    approvals:[{txt:"Sample Tracker agent manifest", who:"needs: Maya T."},{txt:"Shopify read scope · +2 fields", who:"needs: you"}],
+    since:[{txt:"14 facts verified on Tuesday's call", pill:"v", lbl:"verified"},{txt:"2 facts conflict on the wholesale price sheet", pill:"r", lbl:"conflict"},{txt:"Org: wholesale ownership — Sam, recert 90d", pill:"v", lbl:"resolved"}]
+  }
+};
+
+/* ---------- state ---------- */
+const S = {
+  view:"advisor",            // advisor | client | present
+  notes:false,
+  route:"research",
+  visited:{},
+  session:{ asked:[0], factStates:{s2:"u"}, drafted:true, score:null, flag:false, verifiedCount:14 },
+  chain:{ askedTp:[0], flag:true, drafted:true },
+  org:{ current:"jonah", confirmed:1 },
+  reveal:{ played:false, agreed:false },
+  gov:{ signed:false },
+  demoDone:{}
+};
+
+const JOURNEY = ["research","session","chain","org","reveal","model","systems","priorities","agents","governance","evidence","review","home"];
+const SCREENS = {};
+function registerScreen(id, def){ SCREENS[id] = def; }
+
+/* ---------- helpers ---------- */
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const pill = (cls, lbl) => `<span class="pill ${cls}">${lbl}</span>`;
+function spark(values, w=180, h=44){
+  const max = Math.max(...values)*1.15, min = 0;
+  const pts = values.map((v,i)=>`${(i/(values.length-1))*(w-6)+3},${h-6-((v-min)/(max-min))*(h-12)}`);
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img">
+    <polygon class="spark-fill" points="3,${h} ${pts.join(" ")} ${w-3},${h}"/>
+    <polyline class="spark-line" points="${pts.join(" ")}"/>
+    <circle cx="${pts[pts.length-1].split(",")[0]}" cy="${pts[pts.length-1].split(",")[1]}" r="3" fill="var(--amber-mark)"/></svg>`;
+}
+
+/* ---------- router / chrome ---------- */
+function go(id){
+  if(!SCREENS[id]) return;
+  S.visited[S.route] = true; S.route = id;
+  render();
+}
+function setS(fn){ fn(S); render(); }
+
+function render(){
+  const scr = SCREENS[S.route];
+  const app = document.getElementById("app");
+  const idx = JOURNEY.indexOf(S.route);
+  const views = scr.views || ["advisor"];
+  const view = views.includes(S.view) ? S.view : views[0];
+  const ctx = { D, S, view, go, setS, esc, pill, spark };
+
+  const nav = JOURNEY.map((id,i)=>{
+    const s = SCREENS[id]; if(!s) return "";
+    return `<button class="navlink ${id===S.route?"on":""}" data-go="${id}">
+      <span class="stepno">${String(i+1).padStart(2,"0")}</span><span class="nm">${s.title}</span>
+      ${S.visited[id]&&id!==S.route?`<span class="done">✓</span>`:""}</button>`;
+  }).join("");
+
+  const notes = (scr.notes && (scr.notes[view]||scr.notes.advisor)) || [];
+
+  app.innerHTML = `
+  <div class="app">
+    <aside class="rail">
+      <div class="brand">Instinct <small>DEMO</small></div>
+      <div class="co"><b>${D.company.name}</b>${D.company.size} · ${D.company.rev}<br><span style="color:var(--amber)">${D.company.note}</span></div>
+      <nav class="navsec"><span class="lb">The journey</span>${nav}</nav>
+      <div class="railfoot">Seed data · deterministic<br><button data-reset>Reset demo</button></div>
+    </aside>
+    <div class="main">
+      <div class="topbar">
+        <span class="crumb">instinct.app / ${D.company.slug} / ${scr.crumb||S.route}</span>
+        ${scr.live?`<span class="livechip">● Live session</span>`:""}
+        <div class="viewsw">
+          ${["advisor","client","present"].map(v=>{
+            const ok = views.includes(v);
+            return `<button data-view="${v}" class="${v===view?"on":""}" ${ok?"":"disabled style='opacity:.35'"}>${v==="advisor"?"Advisor":v==="client"?"Client view":"Present"}</button>`;
+          }).join("")}
+        </div>
+        <button class="topbtn ${S.notes?"on":""}" data-notes>${S.notes?"Presenter notes: on":"Presenter notes"}</button>
+      </div>
+      <div class="notesbar ${S.notes&&notes.length?"show":""}"><span class="nlb">Say this</span><ul>${notes.map(n=>`<li>${n}</li>`).join("")}</ul></div>
+      <div class="stage-area"><div class="screenwrap" id="stage">${scr.render(ctx)}</div></div>
+      <div class="journeybar">
+        <button class="jbtn" data-go="${JOURNEY[idx-1]||""}" ${idx<=0?"disabled":""}>‹ Back</button>
+        <span class="jinfo">Stop ${idx+1} of ${JOURNEY.length} · ${scr.title}</span>
+        <button class="jbtn primary" data-go="${JOURNEY[idx+1]||""}" ${idx>=JOURNEY.length-1?"disabled":""}>${idx>=JOURNEY.length-1?"Journey complete":"Next: "+(SCREENS[JOURNEY[idx+1]]?SCREENS[JOURNEY[idx+1]].title:"")+" ›"}</button>
+      </div>
+    </div>
+  </div>`;
+
+  app.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>b.dataset.go&&go(b.dataset.go)));
+  app.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>{ if(!b.disabled){S.view=b.dataset.view; render();} }));
+  app.querySelector("[data-notes]").addEventListener("click",()=>{S.notes=!S.notes; render();});
+  app.querySelector("[data-reset]").addEventListener("click",()=>location.reload());
+  if(scr.wire) scr.wire(document.getElementById("stage"), ctx);
+}
+document.addEventListener("DOMContentLoaded", render);
+</script>
+<div id="app"></div>
+<!-- SCREEN MODULES APPEND BELOW -->

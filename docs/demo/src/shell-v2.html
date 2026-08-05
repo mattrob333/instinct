@@ -1,0 +1,188 @@
+<style>
+  /* v2: capture panel + tabs + intake */
+  .subtabs{display:flex; gap:2px; padding:10px 22px 0; background:var(--surface); border-bottom:1px solid var(--line)}
+  .subtab{padding:8px 16px; font-size:13px; color:var(--muted); border:1px solid transparent; border-bottom:0; border-radius:8px 8px 0 0; cursor:pointer}
+  .subtab.on{background:var(--paper); border-color:var(--line); color:var(--ink); font-weight:600; position:relative; top:1px}
+  .subtab .sig{display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--amber-mark); margin-left:6px; vertical-align:middle}
+  .cappanel{border:1px solid var(--line); background:var(--surface); margin-top:16px}
+  .cappanel .caphead{display:flex; align-items:center; gap:10px; padding:10px 16px; border-bottom:1px solid var(--line); background:var(--raised)}
+  .cappanel .caphead .microlab{flex:1}
+  .captext{padding:14px 16px; font-size:13.5px; line-height:1.65; color:var(--muted); min-height:64px; max-width:none; white-space:pre-wrap}
+  .captext .cursor{display:inline-block; width:7px; height:14px; background:var(--accent); vertical-align:text-bottom; animation:blink 1.1s step-end infinite}
+  @keyframes blink{50%{opacity:0}}
+  @media (prefers-reduced-motion:reduce){.captext .cursor{animation:none}}
+  .capacts{display:flex; align-items:center; gap:12px; padding:10px 16px; border-top:1px dashed var(--line)}
+  .capacts .alt{font-size:11.5px; color:var(--faint)}
+  .capdone{padding:6px 16px 14px}
+  .capdone .fact{font-size:13px}
+  .savedstrip{display:flex; align-items:center; gap:12px; padding:10px 16px; background:var(--green-soft); color:var(--green); font-size:13px; font-weight:600; border-top:1px solid var(--line)}
+  .savedstrip .btn{margin-left:auto}
+  .sigdot{position:absolute; top:4px; left:5px; width:6px; height:6px; border-radius:50%; background:var(--amber-mark)}
+  .icp{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-top:14px}
+  .icp .card b{display:block; font-size:15px; margin-bottom:2px}
+  .icp .card span{font-size:12.5px; color:var(--muted)}
+  .costbars{display:flex; flex-direction:column; gap:8px; margin-top:14px; max-width:520px}
+  .costbar{display:flex; align-items:center; gap:10px; font-size:12.5px}
+  .costbar .lbl{width:70px; color:var(--muted)}
+  .costbar .bar{height:16px; background:var(--accent-soft); border:1px solid var(--line)}
+  .costbar .pc{font-variant-numeric:tabular-nums; font-weight:640}
+  .intake-form{max-width:660px}
+  .ifield{margin-bottom:14px}
+  .ifield label{display:block; font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:9.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--faint); margin-bottom:5px}
+  .ifield input,.ifield textarea,.ifield select{width:100%; background:var(--surface); border:1px solid var(--line-strong); border-radius:8px; color:var(--ink); font:inherit; font-size:13.5px; padding:9px 12px}
+  .ifield textarea{min-height:110px; resize:vertical}
+  .runbar{display:flex; align-items:center; gap:14px; margin-top:6px}
+  .researching{display:flex; flex-direction:column; gap:10px; padding:26px 0; max-width:560px}
+  .rstep{display:flex; gap:10px; align-items:center; font-size:13.5px; color:var(--muted); opacity:.25; transition:opacity .3s}
+  .rstep.on{opacity:1}
+  .rstep.done{opacity:1; color:var(--green)}
+  .rstep .tick{width:16px; text-align:center}
+</style>
+<script>
+"use strict";
+/* ===== SHELL V2 — journey, per-unit content, tabs, capture ===== */
+
+/* journey: intake first; session absorbs chain+org as tabs */
+JOURNEY.length = 0;
+["intake","research","session","reveal","model","systems","priorities","agents","governance","evidence","review","home"].forEach(function(x){JOURNEY.push(x);});
+
+D.intake = {
+  prefill:{ name:"Driftline Coffee Roasters", url:"driftlinecoffee.com", contact:"Maya T. — founder", type:"Constraint Diagnostic",
+    email:"Subject: Re: quick question about wholesale\n\nHi — thanks for reaching out. Yes, growing wholesale is the goal this year but honestly samples take us a while to get out the door, so we've been slow to chase new cafés. Happy to talk.\n— Maya" },
+  steps:["Reading the website and public pages","Mining your correspondence for signals","Finding peers and the best-in-class benchmark","Drafting the canvas · assembling call questions"]
+};
+/* correspondence lands in the brief as a source */
+D.brief.facts.push({id:"f7", claim:"From your outreach thread: “samples take us a while to get out the door” — Maya, Jun 3", src:"email", conf:"high", sect:"rv"});
+
+/* per-section canvas content: talking points, simulated capture, extracted facts, optional layout */
+(function(){
+  var C = {
+    kp:{ tps:["Who do you depend on that you don't control?","What happens if an importer misses a shipment?"],
+         cap:"Maya: pretty much everything comes through two importers… the SF one is most of it honestly. If they slipped a container we'd be roasting air for two weeks. We've never priced a backup.",
+         ex:[["SF importer ≈ 70% of green supply","v"],["No backup sourcing priced — two-week exposure","u"]] },
+    ka:{ tps:["Walk me through a production week","Which activity can only one person do?"],
+         cap:"Jonah roasts Tuesdays and Fridays, 60 kilos each run. Samples squeeze in between production — that's Maya's thing, she cups everything herself before it goes out.",
+         ex:[["Roasting 2×/wk at 60kg capacity","v"],["Sample roasting is founder-bound, undocumented","hot"]] },
+    kr:{ tps:["What breaks the business if it disappears tomorrow?","What do you own that competitors can't copy?"],
+         cap:"The roaster obviously. And honestly the subscriber list — 410 people who trust us monthly. The cupping lab is Jonah's pride.",
+         ex:[["Roaster + cupping lab","v"],["410-name subscriber list — the moat","v"]] },
+    vp:{ tps:["Why do customers pick you over Harbor & Vine?","What's the promise you'd never break?"],
+         cap:"Freshness. Everything ships within 48 hours of roast — that's on every bag. Cafés also like that we'll train their baristas, though we've only done that twice.",
+         ex:[["48h-from-roast promise — load-bearing","v"],["Café training program — claimed, done twice","u"]] },
+    cr:{ tps:["How does a subscriber hear from you?","How does a wholesale account reorder?"],
+         cap:"Subscribers get the monthly email and a card in the box. Cafés… they just text me when they're low, honestly. It works until I'm on vacation.",
+         ex:[["Subs: email + insert cards, steady","v"],["Wholesale reorders live in Maya's texts","hot"]] },
+    ch:{ tps:["Where do new customers actually come from?","Which channel do you wish worked?"],
+         cap:"Shopify and the farmers market for subs. Cafés find us — we've never gone after one. Rae wants to try local events but we haven't.",
+         ex:[["Shopify + farmers market drive subs","v"],["Café channel is inbound-only — no outbound motion","u"]] },
+    cs:{ layout:"icp",
+         tps:["Describe your ideal subscriber — who are they, really?","Which cafés are 'your kind' of café?","Who do you serve today that you probably shouldn't?"],
+         cap:"Our subscriber is someone with a grinder and opinions — late 20s to 40s, owns gear, reads the card in the box. The cafés that work are small indie shops doing multi-roaster menus, one to three locations. Events are honestly random people — no idea if that's a segment or a distraction.",
+         ex:[["Subscriber ICP: home-brew enthusiasts with gear, 28–45","v"],["Café ICP: indie multi-roaster shops, 1–3 locations","v"],["Events channel has no defined avatar","u"]],
+         icp:[ {b:"The subscriber", s:"Home-brew enthusiast, 28–45 · owns gear · $38/mo avg · reads the insert card"},
+               {b:"The café", s:"Indie multi-roaster menu · 1–3 locations · values training + freshness"},
+               {b:"The question mark", s:"Events buyers — undefined avatar; segment or distraction?"} ] },
+    co:{ layout:"cost",
+         tps:["Which cost line scares you?","What gets more expensive as you grow?"],
+         cap:"Green is a third of everything and it's spot-priced, so it swings. Shipping keeps creeping — up two points on last year and nobody's renegotiated rates.",
+         ex:[["Green 31% — spot-priced, swings","v"],["Shipping +2pts YoY, rates never renegotiated","u"]],
+         bars:[["Green",31],["Labor",28],["Shipping",14],["Everything else",27]] },
+    rv:{ tps:D.brief.questions.rv.slice(),
+         cap:"Subs are 38%, about 410 active. Wholesale is 45% across 26 cafés but there's no rhythm to it — they text me, I quote whatever feels right, Jonah roasts it when there's room.",
+         ex:[["Subs 38% · 410 active · steady","v"],["Wholesale 45% — reorders ad hoc via founder texts, pricing improvised","hot"]] }
+  };
+  D.canvas.forEach(function(s){ var c=C[s.id]; if(c){ s.tps=c.tps; s.cap=c.cap; s.ex=c.ex; s.layout=c.layout||null; s.icp=c.icp; s.bars=c.bars; } });
+})();
+
+/* per-step chain content (wholesale already rich) */
+(function(){
+  var T = {
+    source:{ tps:["Who do you buy green from, and on what terms?"], cap:"Two importers, spot buys. No contracts.", ex:[["2 importers · spot terms, no contracts","v"]] },
+    roast:{ tps:["What does a full week of roasting look like?"], cap:"Two runs a week, 60 kilos each. We're at maybe 84% of that.", ex:[["Capacity 84% utilized at 2×60kg","v"]] },
+    pack:{ tps:["From roast to sealed box — how long?"], cap:"Same day or next morning. The 48-hour promise holds.", ex:[["Pack & ship inside 48h of roast","v"]] },
+    subs:{ tps:["What does a subscriber's month look like?"], cap:"Charge on the 1st, ship by the 5th, one email. Churn… we don't actually track it.", ex:[["Subs cadence solid","v"],["Churn untracked","u"]] },
+    wholesale:{ tps:D.chain[4].tps, cap:"A café asks for samples. Maya roasts them when she can — that's the 9 days. Then I email a quote from scratch every time.", ex:null },
+    retain:{ tps:["When someone leaves — sub or café — do you know why?"], cap:"No. They just stop. Nobody calls them.", ex:[["No churn follow-up motion exists","u"]] }
+  };
+  D.chain.forEach(function(st){ var t=T[st.id]; if(t){ st.tps=t.tps; st.cap=t.cap; if(t.ex) st.ex=t.ex; } });
+})();
+
+/* org per-person capture */
+D.orgCapture = {
+  maya:{ done:true, ex:[["Approves all spend · wholesale + samples informally hers","v"]] },
+  jonah:{ tps:["Walk me through what you own end to end — where does your job start and stop?","What lands on your bench that belongs to someone else?","If you were out for two weeks, what breaks first?"],
+    cap:"I own the roast plan, the buys, and cupping. Sample roasting keeps landing on me though — Maya says it's shared but the calendar says it's hers. If I'm out? Roasting stops. Deb can prep but can't run the profile.",
+    ex:[["Jonah: production, sourcing, QC — confirmed","v"],["Sample roasting ownership contested: Maya vs 'shared'","hot"],["Key-person: only Jonah runs roast profiles","u"]] },
+  priya:{ tps:["Same three questions — your world this time."], cap:"", ex:null },
+  deb:{ tps:["Same three questions."], cap:"", ex:null }
+};
+
+/* v2 state */
+S.session = { tab:"canvas", section:"rv", captured:{}, saved:{}, signals:{}, askedTp:{} };
+S.intake = { ran:false };
+S.reveal = { played:false, agreed:false, ran:false };
+S.org = { current:"jonah" };
+
+/* tab registry for the session screen */
+const TABS = {};
+function registerTab(id, def){ TABS[id] = def; }
+
+/* shared capture panel — talking points → ambient capture → Extract → saved */
+function capturePanel(ctx, key, unit){
+  var st = ctx.S.session, cap = unit.cap || "", ex = unit.ex || [];
+  var phase = st.saved[key] ? "saved" : st.captured[key] ? "extracted" : "raw";
+  var h = '<div class="cappanel" data-capkey="'+key+'">';
+  h += '<div class="caphead"><span class="microlab">Conversation capture · this unit only</span>'
+     + '<span class="microlab" style="color:var(--red)">● listening</span></div>';
+  if(phase==="raw"){
+    h += '<div class="captext">'+ctx.esc(cap)+' <span class="cursor"></span></div>'
+       + '<div class="capacts"><button class="btn primary" data-extract>Extract facts</button>'
+       + '<span class="alt">or leave it — “Extract from transcript” runs in Reconcile, after the call</span></div>';
+  } else {
+    h += '<div class="capdone">' + ex.map(function(f){
+        var cls = f[1]==="hot" ? "v" : f[1];
+        var sig = f[1]==="hot" ? ' <span class="pill a">constraint signal</span>' : '';
+        return '<div class="fact"><span class="fstat '+cls+'">'+(f[1]==="u"?"unverified":"verified")+'</span><span class="txt">'+ctx.esc(f[0])+'</span>'+sig+'</div>';
+      }).join("") + '</div>';
+    if(phase==="extracted"){
+      h += '<div class="capacts"><button class="btn primary" data-save>Save to model ✓</button>'
+         + '<span class="alt">facts carry their section tag — this is how the transcript routes</span></div>';
+    } else {
+      h += '<div class="savedstrip">Saved to the company model' + (unit.nextLabel?'<button class="btn" data-next>'+unit.nextLabel+' ›</button>':'') + '</div>';
+    }
+  }
+  return h + '</div>';
+}
+function wireCapture(root, ctx, key, unit, onNext){
+  var p = root.querySelector('[data-capkey="'+key+'"]'); if(!p) return;
+  var b;
+  if((b=p.querySelector("[data-extract]"))) b.addEventListener("click", function(){
+    ctx.setS(function(s){ s.session.captured[key]=true;
+      (unit.ex||[]).forEach(function(f){ if(f[1]==="hot") s.session.signals[key.split(":")[1]||key]=true; });
+    });
+  });
+  if((b=p.querySelector("[data-save]"))) b.addEventListener("click", function(){ ctx.setS(function(s){ s.session.saved[key]=true; }); });
+  if((b=p.querySelector("[data-next]"))) b.addEventListener("click", function(){ if(onNext) onNext(); });
+}
+
+/* the session screen shell — tabs delegate to TABS */
+registerScreen("session", {
+  title:"Diagnostic Session", crumb:"diagnostic/session", live:true,
+  views:["advisor","client","present"],
+  get notes(){ var t = TABS[S.session.tab]; return (t && t.notes) || {advisor:[]}; },
+  render:function(ctx){
+    var t = TABS[ctx.S.session.tab];
+    var tabs = ["canvas","chain","org"].map(function(id){
+      var d = TABS[id]; if(!d) return "";
+      var hasSig = id==="canvas" && Object.keys(ctx.S.session.signals).length>0;
+      return '<button class="subtab '+(id===ctx.S.session.tab?"on":"")+'" data-tab="'+id+'">'+d.label+(hasSig&&id==="canvas"?'<span class="sig"></span>':'')+'</button>';
+    }).join("");
+    var consent = '<div style="padding:6px 22px; font-size:11px; color:var(--faint); background:var(--surface); border-bottom:1px solid var(--line)">'+ctx.esc(D.session.consent)+'</div>';
+    return consent + '<div class="subtabs">'+tabs+'</div>' + (t ? t.render(ctx) : '<div class="empty">tab missing</div>');
+  },
+  wire:function(root, ctx){
+    root.querySelectorAll("[data-tab]").forEach(function(b){ b.addEventListener("click", function(){ ctx.setS(function(s){ s.session.tab=b.dataset.tab; }); }); });
+    var t = TABS[ctx.S.session.tab]; if(t && t.wire) t.wire(root, ctx);
+  }
+});
+</script>

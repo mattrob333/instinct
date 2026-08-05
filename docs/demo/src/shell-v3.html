@@ -1,0 +1,408 @@
+<style>
+  /* ===== v3: session redesign — one view, capture bar docked bottom ===== */
+  /* subtab progress marks */
+  .subtab{display:inline-flex; align-items:center; gap:9px}
+  .stnum{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10px; width:18px; height:18px; border-radius:50%; border:1px solid var(--line-strong); display:inline-flex; align-items:center; justify-content:center; color:var(--faint); flex:none}
+  .subtab.on .stnum{border-color:var(--accent); color:var(--accent)}
+  .stnum.done{border-color:var(--green); background:var(--green-soft); color:var(--green); font-size:11px}
+  .stfrac{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:9.5px; color:var(--faint)}
+  .subtab.on .stfrac{color:var(--accent)}
+
+  /* fill the stage so the bar docks at the real bottom */
+  .stage-area{display:flex; flex-direction:column}
+  .screenwrap{flex:1; display:flex; flex-direction:column; min-height:0}
+  .screenwrap>.padwrap, .screenwrap>.gov3{flex:1}
+  .sess{flex:1; display:flex; flex-direction:column; min-height:0}
+  .sess-scroll{flex:1; overflow-y:auto}
+  .sess-main{display:flex; justify-content:center; padding:34px 56px 28px}
+  .sess-inner{display:flex; gap:88px; width:100%; max-width:1560px}
+  .sess-rail{width:520px; flex:none}
+  .sess-content{flex:1; min-width:0}
+  @media (max-width:1160px){.sess-inner{flex-direction:column; gap:28px} .sess-rail{width:100%; max-width:560px}}
+
+  .sec-kicker{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent)}
+  .sec-title{font-size:30px; font-weight:650; letter-spacing:-.02em; margin:6px 0 6px; line-height:1.15}
+  .sec-context{font-size:15.5px; color:var(--muted); margin:0 0 26px; max-width:58ch; line-height:1.5}
+
+  .qb{border-top:1px solid var(--line); padding:15px 2px; display:flex; gap:16px; align-items:baseline; cursor:pointer}
+  .qb:last-of-type{border-bottom:1px solid var(--line)}
+  .qb .qn{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:11px; color:var(--accent); flex:none; width:22px}
+  .qb .qt{font-size:17.5px; font-weight:520; line-height:1.4}
+  .qb.asked .qt{color:var(--faint); font-weight:400; text-decoration:line-through; text-decoration-color:var(--line-strong)}
+  .qb.asked .qn{color:var(--faint)}
+  .qb-hint{font-size:11.5px; color:var(--faint); margin-top:8px}
+
+  .exwrap{margin-top:26px}
+  .exwrap .microlab{display:block; margin-bottom:6px}
+  .exwrap .fact{font-size:14px; padding:10px 0}
+  .savednote{display:inline-flex; align-items:center; gap:8px; margin-top:14px; font-size:13px; font-weight:600; color:var(--green)}
+
+  /* minimap rail v3 — big enough that labels never clip */
+  .mm3 .bmc-grid{grid-template-rows:96px 96px 68px; gap:6px}
+  .mm3 .bmc-cell{font-size:12px; padding:10px 11px; line-height:1.25}
+  .mm3 .bmc-cell{position:relative}
+  .mm3 .bmc-cell .d{font-size:11px; bottom:6px; right:8px}
+  .mm3-prog{margin-top:14px; font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10px; letter-spacing:.08em; color:var(--faint)}
+  .mm3-bar{height:3px; background:var(--raised); margin-top:6px}
+  .mm3-bar i{display:block; height:3px; background:var(--green); transition:width .4s ease}
+
+  /* capture bar — a chat composer, full-width, docked at the bottom */
+  .capbar{flex:none; position:sticky; bottom:0; z-index:5; background:var(--paper); padding:14px 0 18px}
+  .cb-input{display:flex; align-items:center; gap:16px; width:92%; margin:0 auto; border:1px solid var(--line-strong); background:var(--surface); border-radius:16px; padding:16px 14px 16px 22px; box-shadow:var(--shadow); min-height:64px}
+  .cb-rec{display:inline-flex; align-items:center; gap:7px; font-size:12.5px; font-weight:600; color:var(--muted); border:1px solid var(--line-strong); border-radius:10px; padding:8px 14px; background:var(--paper)}
+  .cb-rec i{width:9px; height:9px; border-radius:50%; background:var(--red); font-style:normal}
+  .cb-rec.on{color:var(--red); border-color:var(--red)}
+  .capbar .cb-stat{flex:none; display:flex; align-items:center; gap:8px; font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10px; letter-spacing:.1em; color:var(--muted); text-transform:uppercase}
+  .capbar .cb-dot{width:8px; height:8px; border-radius:50%; background:var(--red)}
+  @media (prefers-reduced-motion:no-preference){.capbar .cb-dot{animation:cbp 1.6s ease infinite} @keyframes cbp{50%{opacity:.3}}}
+  .capbar .cb-txt{flex:1; min-width:0; font-size:14px; color:var(--muted); line-height:1.5; max-height:48px; overflow:hidden; outline:none}
+  .capbar .cursor{display:inline-block; width:7px; height:13px; background:var(--accent); vertical-align:text-bottom}
+  @media (prefers-reduced-motion:no-preference){.capbar .cursor{animation:blink 1.1s step-end infinite} @keyframes blink{50%{opacity:0}}}
+  .capbar .cb-acts{flex:none; display:flex; align-items:center; gap:10px}
+  .capbar .cb-acts .btn.primary{border-radius:10px}
+  .capbar .cb-alt{font-size:10.5px; color:var(--faint); max-width:18ch; line-height:1.3}
+  .capbar.saved .cb-input{border-color:var(--green); background:var(--green-soft)}
+  .capbar.saved .cb-stat{color:var(--green)}
+
+  /* chain band v3 — wider, taller chevrons */
+  .chain3-band{padding:26px 48px 8px; background:var(--surface); border-bottom:1px solid var(--line)}
+  .chain3-band .vcx-flow{margin:0}
+  .chain3-band .vcx-step{min-width:180px; padding:17px 20px 15px 34px}
+  .chain3-band .vcx-step .nm{font-size:14.5px}
+  .chain3-band .vcx-step small{font-size:11.5px; margin-top:4px}
+  .chain3-band .microlab{display:block; margin:0 0 14px}
+  .measure3{display:inline-flex; align-items:baseline; gap:10px; border:1px solid var(--amber-mark); background:var(--amber-soft); padding:8px 16px; margin:0 0 22px}
+  .measure3 b{font-size:24px; font-weight:650; color:var(--amber); font-variant-numeric:tabular-nums}
+  .measure3 span{font-size:12px; color:var(--amber)}
+
+  /* org v3 */
+  .org3-band{padding:26px 44px 10px; background:var(--surface); border-bottom:1px solid var(--line); text-align:center}
+  .org3-band svg{width:min(880px,100%); height:auto}
+  .org3-band .microlab{display:block; text-align:left; max-width:1220px; margin:0 auto 10px}
+  .org3-rail{justify-content:center; background:var(--paper); border-bottom:1px solid var(--line)}
+  .conflict3{border:1px solid var(--amber-mark); background:var(--amber-soft); padding:12px 16px; margin-top:18px; font-size:13.5px}
+  .conflict3 b{color:var(--amber)}
+
+  /* governance / signet embed */
+  .gov3{display:flex; flex-direction:column; height:100%; min-height:640px}
+  .gov3-head{display:flex; align-items:center; gap:16px; padding:10px 22px; border-bottom:1px solid var(--line); background:var(--surface)}
+  .gov3-head .microlab{flex:1}
+  .gov3 iframe{flex:1; width:100%; border:0; min-height:600px; background:#151514}
+</style>
+<script>
+"use strict";
+/* ===== v3 session — hand-built, single view ===== */
+(function(){
+
+  /* ---------- shared capture bar ---------- */
+  function capBar(ctx, key, unit){
+    var st = ctx.S.session;
+    var phase = st.saved[key] ? "saved" : st.captured[key] ? "extracted" : "raw";
+    function wrap(cls, inner){ return '<div class="capbar '+cls+'" data-cb="'+key+'"><div class="cb-input">'+inner+'</div></div>'; }
+    if(phase==="raw"){
+      return wrap("",
+          '<span class="cb-stat"><span class="cb-dot"></span>Listening</span>'
+        + '<div class="cb-txt" contenteditable="true" spellcheck="false">'+ctx.esc(unit.cap||"")+' <span class="cursor"></span></div>'
+        + '<div class="cb-acts"><button class="cb-rec on" data-record><i></i>Recording</button>'
+        + '<button class="btn primary" data-extract>Extract facts</button>'
+        + '<span class="cb-alt">or extract from the transcript after the call</span></div>');
+    }
+    if(phase==="extracted"){
+      return wrap("",
+          '<span class="cb-stat">Extracted · review above</span>'
+        + '<div class="cb-txt">facts carry their section tag — that’s how one conversation fills every box</div>'
+        + '<div class="cb-acts"><button class="btn primary" data-save>Save to model ✓</button></div>');
+    }
+    return wrap("saved",
+        '<span class="cb-stat">✓ Saved to the company model</span>'
+      + '<div class="cb-txt"></div>'
+      + '<div class="cb-acts"><button class="btn" data-nextunit>Next ›</button></div>');
+  }
+  function wireCapBar(root, ctx, key, unit, onNext){
+    var bar = root.querySelector('[data-cb="'+key+'"]'); if(!bar) return;
+    var b;
+    if((b=bar.querySelector("[data-extract]"))) b.addEventListener("click", function(){
+      ctx.setS(function(s){ s.session.captured[key]=true;
+        (unit.ex||[]).forEach(function(f){ if(f[1]==="hot"){ var id=key.split(":")[1]; s.session.signals[id]=true; } });
+      });
+    });
+    if((b=bar.querySelector("[data-save]"))) b.addEventListener("click", function(){ ctx.setS(function(s){ s.session.saved[key]=true; }); });
+    if((b=bar.querySelector("[data-nextunit]"))) b.addEventListener("click", onNext);
+  }
+  function bullets(ctx, key, tps){
+    var asked = ctx.S.session.askedTp[key]||[];
+    return tps.map(function(q,i){
+      return '<div class="qb '+(asked.indexOf(i)>=0?"asked":"")+'" data-qb="'+i+'"><span class="qn">Q'+(i+1)+'</span><span class="qt">'+ctx.esc(q)+'</span></div>';
+    }).join("") + '<div class="qb-hint">click a question once you’ve asked it — then just listen</div>';
+  }
+  function wireBullets(root, ctx, key){
+    root.querySelectorAll("[data-qb]").forEach(function(el){
+      el.addEventListener("click", function(){
+        ctx.setS(function(s){ var a=s.session.askedTp[key]=(s.session.askedTp[key]||[]); var i=+el.dataset.qb;
+          var ix=a.indexOf(i); if(ix>=0)a.splice(ix,1); else a.push(i); });
+      });
+    });
+  }
+  function extractedBlock(ctx, key, unit){
+    var st = ctx.S.session;
+    if(!st.captured[key]) return "";
+    var rows = (unit.ex||[]).map(function(f){
+      var cls = f[1]==="hot"?"v":f[1];
+      var sig = f[1]==="hot"?' <span class="pill a">constraint signal</span>':'';
+      return '<div class="fact"><span class="fstat '+cls+'">'+(f[1]==="u"?"unverified":"verified")+'</span><span class="txt">'+ctx.esc(f[0])+'</span>'+sig+'</div>';
+    }).join("");
+    var saved = st.saved[key] ? '<span class="savednote">✓ In the model — section-tagged</span>' : "";
+    return '<div class="exwrap"><span class="microlab">Extracted from this conversation</span>'+rows+saved+'</div>';
+  }
+
+  /* ---------- canvas tab ---------- */
+  var CTXLINE = {
+    kp:"Who they lean on and don’t control — the dependencies behind the coffee.",
+    ka:"What the business actually does in a week, and who can do it.",
+    kr:"What would have to be replaced if it disappeared overnight.",
+    vp:"The promise the customer is buying — and whether it holds.",
+    cr:"How each relationship stays alive once it exists.",
+    ch:"How customers find them, and how the order gets placed.",
+    cs:"Who this is really for — the avatar behind the averages.",
+    co:"The shape of the spend, and which line grows with growth.",
+    rv:"Where the money comes from — and how reliably it repeats."
+  };
+  function nextUnsaved(ctx, curId){
+    var ids = ctx.D.canvas.map(function(c){return c.id;});
+    for(var off=1; off<=ids.length; off++){
+      var id = ids[(ids.indexOf(curId)+off)%ids.length];
+      if(!ctx.S.session.saved["canvas:"+id]) return id;
+    }
+    return curId;
+  }
+  registerTab("canvas", {
+    label:"Business Model Canvas",
+    notes:{advisor:[
+      "All nine boxes are live — click wherever the conversation goes; there is no forced order.",
+      "Each section is a couple of questions, not a script. Segments is the avatar conversation; Costs is the shape of the spend.",
+      "The bar at the bottom is the only machinery: it listens, you extract, it saves. Everything else is the conversation.",
+      "Amber dots on the minimap are constraint signals accumulating. Nothing is decided until Run Audit."
+    ]},
+    render:function(ctx){
+      var id = ctx.S.session.section, s = ctx.D.canvas.filter(function(c){return c.id===id;})[0];
+      var savedN = ctx.D.canvas.filter(function(c){return ctx.S.session.saved["canvas:"+c.id];}).length;
+      var cells = ctx.D.canvas.map(function(c){
+        var k="canvas:"+c.id, cls="bmc-cell "+c.a+(c.id===id?" lit":"")+(ctx.S.session.saved[k]?" done":"");
+        var d = ctx.S.session.saved[k]?"✓":(c.id===id?"·":"–");
+        var sig = ctx.S.session.signals[c.id]?'<span class="sigdot"></span>':"";
+        return '<button class="'+cls+'" data-sect="'+c.id+'" style="text-align:left">'+sig+ctx.esc(c.nm)+'<span class="d">'+d+'</span></button>';
+      }).join("");
+      var variant = "";
+      if(s.cards){
+        variant += '<span class="microlab" style="display:block; margin-bottom:10px; color:var(--accent)">What the best in their class do · inferred from research</span>'
+          + '<div class="icp" style="margin:0 0 24px">'+s.cards.map(function(x){
+          return '<div class="card"><b>'+ctx.esc(x.b)+'</b><span>'+ctx.esc(x.s)+'</span></div>';}).join("")+'</div>';
+      }
+      if(s.bars){
+        var mx = Math.max.apply(null, s.bars.map(function(b){return b[1];}));
+        variant += '<span class="microlab" style="display:block; margin-bottom:8px">Their actual spend · from the call</span>'
+          + '<div class="costbars" style="margin:0 0 24px; max-width:100%">'+s.bars.map(function(b){
+          return '<div class="costbar"><span class="lbl">'+ctx.esc(b[0])+'</span><span class="bar" style="width:'+Math.round(b[1]/mx*72)+'%"></span><span class="pc">'+b[1]+'%</span></div>';}).join("")+'</div>';
+      }
+      return '<div class="sess"><div class="sess-scroll"><div class="sess-main"><div class="sess-inner">'
+        + '<div class="sess-rail mm3"><span class="microlab" style="display:block; margin-bottom:10px">Business Model Canvas</span>'
+        +   '<div class="bmc-grid">'+cells+'</div>'
+        +   '<div class="mm3-prog">'+savedN+' OF 9 SAVED<div class="mm3-bar"><i style="width:'+(savedN/9*100)+'%"></i></div></div></div>'
+        + '<div class="sess-content">'
+        +   '<span class="sec-kicker">Section '+(ctx.D.canvas.indexOf(s)+1)+' of 9</span>'
+        +   '<h2 class="sec-title">'+ctx.esc(s.nm==="Value Prop"?"Value Proposition":s.nm==="Revenue"?"Revenue Streams":s.nm)+'</h2>'
+        +   '<p class="sec-context">'+ctx.esc(CTXLINE[s.id]||"")+'</p>'
+        +   variant + bullets(ctx, "canvas:"+id, s.tps||[]) + extractedBlock(ctx, "canvas:"+id, s)
+        + '</div></div></div></div>'
+        + capBar(ctx, "canvas:"+id, s) + '</div>';
+    },
+    wire:function(root, ctx){
+      var id = ctx.S.session.section, s = ctx.D.canvas.filter(function(c){return c.id===id;})[0];
+      root.querySelectorAll("[data-sect]").forEach(function(el){
+        el.addEventListener("click", function(){ ctx.setS(function(st){ st.session.section=el.dataset.sect; }); });
+      });
+      wireBullets(root, ctx, "canvas:"+id);
+      wireCapBar(root, ctx, "canvas:"+id, s, function(){ ctx.setS(function(st){ st.session.section=nextUnsaved(ctx,id); }); });
+    }
+  });
+
+  /* ---------- chain tab ---------- */
+  registerTab("chain", {
+    label:"Value Chain",
+    notes:{advisor:[
+      "The chain reads left to right — same six steps every business has, in their words.",
+      "Click any step; the longest wait wears the amber, sitting in front of the highest-margin channel.",
+      "Questions in the middle, capture at the bottom — same grammar as the canvas. The bottleneck flag is a signal; Run Audit ranks it."
+    ]},
+    render:function(ctx){
+      var stId = ctx.S.session.chainStep || "wholesale";
+      var st = ctx.D.chain.filter(function(c){return c.id===stId;})[0] || ctx.D.chain[4];
+      var chev = ctx.D.chain.map(function(c){
+        var k="chain:"+c.id;
+        var cls="vcx-step"+(ctx.S.session.saved[k]?" done":"")+(c.id===stId?" lit":"")+(c.hot?" hotstep":"");
+        return '<button class="'+cls+'" data-step="'+c.id+'" style="text-align:left"><span class="nm">'+ctx.esc(c.nm)+'</span><small>'+ctx.esc(c.stat)+'</small></button>';
+      }).join("");
+      var unit = { cap:st.cap, ex: st.ex || (st.id==="wholesale" ? [
+        ["Sample-to-quote averages 9.2 days across the last 12 café leads","v"],
+        ["Quotes are one-off emails — no template, no price sheet","v"],
+        ["Maya roasts every sample herself — key-person risk","hot"]] : []) };
+      var measure = st.id==="wholesale" ? '<div class="measure3"><b>9.2d</b><span>sample → quote · target 48h · longest wait in the chain — <b style="font-size:12px">bottleneck candidate</b></span></div>' : "";
+      return '<div class="sess">'
+        + '<div class="chain3-band"><span class="microlab">Value chain · how value moves through Driftline</span><div class="vcx-flow">'+chev+'</div><div class="qb-hint" style="max-width:1220px; margin:8px auto 14px">click a step to work it · the amber step is the longest wait</div></div>'
+        + '<div class="sess-scroll"><div class="sess-main"><div class="sess-inner" style="max-width:840px"><div class="sess-content" style="max-width:100%">'
+        +   '<span class="sec-kicker">Step '+(ctx.D.chain.indexOf(st)+1)+' of 6</span>'
+        +   '<h2 class="sec-title">'+ctx.esc(st.nm)+'</h2>'
+        +   measure
+        +   bullets(ctx, "chain:"+st.id, st.tps||[]) + extractedBlock(ctx, "chain:"+st.id, unit)
+        + '</div></div></div></div>'
+        + capBar(ctx, "chain:"+st.id, unit) + '</div>';
+    },
+    wire:function(root, ctx){
+      var stId = ctx.S.session.chainStep || "wholesale";
+      var st = ctx.D.chain.filter(function(c){return c.id===stId;})[0] || ctx.D.chain[4];
+      var unit = { cap:st.cap, ex: st.ex || (st.id==="wholesale" ? [
+        ["Sample-to-quote averages 9.2 days across the last 12 café leads","v"],
+        ["Quotes are one-off emails — no template, no price sheet","v"],
+        ["Maya roasts every sample herself — key-person risk","hot"]] : []) };
+      root.querySelectorAll("[data-step]").forEach(function(el){
+        el.addEventListener("click", function(){ ctx.setS(function(s){ s.session.chainStep=el.dataset.step; }); });
+      });
+      wireBullets(root, ctx, "chain:"+stId);
+      wireCapBar(root, ctx, "chain:"+stId, unit, function(){
+        var ids = ctx.D.chain.map(function(c){return c.id;});
+        var nx = ids[(ids.indexOf(stId)+1)%ids.length];
+        ctx.setS(function(s){ s.session.chainStep=nx; });
+      });
+    }
+  });
+
+  /* ---------- org tab ---------- */
+  var ORGSVG = '<svg viewBox="0 0 760 240" role="img" aria-label="Org chart">'
+    +'<g stroke="var(--line-strong)" stroke-width="1"><path d="M380,52 v20 M380,72 h-240 M380,72 h240 M140,72 v20 M380,72 v20 M620,72 v20" fill="none"/>'
+    +'<path d="M140,128 v16 M140,144 h-70 M140,144 h70 M70,144 v16 M210,144 v16" fill="none"/>'
+    +'<path d="M620,128 v16 M620,144 h-70 M620,144 h70 M550,144 v16 M690,144 v16" fill="none"/></g>'
+    +'<g font-family="-apple-system,BlinkMacSystemFont,sans-serif">'
+    +'<g><rect x="310" y="16" width="140" height="36" fill="var(--surface)" stroke="var(--line-strong)"/><text x="380" y="31" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ink)">Maya T. · Founder</text><text x="380" y="44" text-anchor="middle" font-size="9" fill="var(--muted)">approves: all spend</text></g>'
+    +'<g><rect x="70" y="92" width="140" height="36" fill="var(--surface)" stroke="var(--line-strong)"/><text x="140" y="107" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ink)">Jonah K. · Head Roaster</text><text x="140" y="120" text-anchor="middle" font-size="9" fill="var(--muted)">3 responsibilities</text></g>'
+    +'<g><rect x="310" y="92" width="140" height="36" fill="var(--surface)" stroke="var(--amber-mark)" stroke-width="1.5"/><text x="380" y="107" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ink)">Wholesale</text><text x="380" y="120" text-anchor="middle" font-size="9" fill="var(--amber)">⚑ responsibility unowned</text></g>'
+    +'<g><rect x="550" y="92" width="140" height="36" fill="var(--surface)" stroke="var(--line-strong)"/><text x="620" y="107" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ink)">Priya S. · Ops &amp; Fulfillment</text><text x="620" y="120" text-anchor="middle" font-size="9" fill="var(--muted)">5 responsibilities</text></g>'
+    +'<g><rect x="10" y="160" width="120" height="32" fill="var(--paper)" stroke="var(--line)"/><text x="70" y="180" text-anchor="middle" font-size="10" fill="var(--muted)">Asst. Roaster · Deb</text></g>'
+    +'<g><rect x="150" y="160" width="120" height="32" fill="var(--paper)" stroke="var(--line)"/><text x="210" y="180" text-anchor="middle" font-size="10" fill="var(--muted)">Marketing · Rae</text></g>'
+    +'<g><rect x="490" y="160" width="120" height="32" fill="var(--paper)" stroke="var(--line)"/><text x="550" y="180" text-anchor="middle" font-size="10" fill="var(--muted)">Packers ×2</text></g>'
+    +'<g><rect x="630" y="160" width="120" height="32" fill="var(--paper)" stroke="var(--line)"/><text x="690" y="180" text-anchor="middle" font-size="10" fill="var(--muted)">CX · Sam</text></g>'
+    +'<text x="380" y="226" text-anchor="middle" font-size="10" font-family="ui-monospace,Menlo,monospace" fill="var(--faint)" letter-spacing="1">ROSTER RECEIVED PRE-CALL · 8 PEOPLE · 1 UNOWNED RESPONSIBILITY</text></g></svg>';
+
+  registerTab("org", {
+    label:"Org & Responsibilities",
+    notes:{advisor:[
+      "The chart was drawn before the call from the roster email — the call is for what the chart can’t know.",
+      "Top-down: founder first, then each report. Same three questions every time.",
+      "When two interviews disagree — Maya says shared, Jonah says hers — the contradiction is a finding, and it books the follow-up itself.",
+      "The unowned Wholesale box is the org echo of the constraint. Two lenses, one story."
+    ]},
+    render:function(ctx){
+      var p = ctx.S.org.current || "jonah";
+      var oc = ctx.D.orgCapture[p] || {};
+      var cascade = [["maya","Maya · Founder/CEO"],["jonah","Jonah · Head Roaster"],["priya","Priya · Ops & Fulfillment"],["deb","Deb · Asst. Roaster"]].map(function(x){
+        var cls = "lvl" + (x[0]==="maya"||ctx.S.session.saved["org:"+x[0]] ? " done" : x[0]===p ? " now" : "");
+        var tick = (x[0]==="maya"||ctx.S.session.saved["org:"+x[0]]) ? " ✓" : "";
+        return '<button class="'+cls+'" data-person="'+x[0]+'">'+x[1]+tick+'</button>';
+      }).join('<span class="arr">→</span>');
+      var content;
+      if(p==="maya"){
+        content = '<span class="sec-kicker">Interview 1 of 4 · complete</span><h2 class="sec-title">Maya T. · Founder</h2>'
+          + '<p class="sec-context">Confirmed at the interview open — the founder’s world, in her words.</p>'
+          + '<div class="exwrap">'+(ctx.D.orgCapture.maya.ex||[]).map(function(f){return '<div class="fact"><span class="fstat v">verified</span><span class="txt">'+ctx.esc(f[0])+'</span></div>';}).join("")+'</div>';
+      } else if(p==="jonah"){
+        var unit = ctx.D.orgCapture.jonah;
+        content = '<span class="sec-kicker">Interview 2 of 4 · now</span><h2 class="sec-title">Jonah K. · Head Roaster</h2>'
+          + '<p class="sec-context">Same three questions as Maya. Fire one, then go quiet.</p>'
+          + bullets(ctx, "org:jonah", unit.tps||[]) + extractedBlock(ctx, "org:jonah", unit)
+          + (ctx.S.session.saved["org:jonah"] ? '<div class="conflict3"><b>⚑ Contradiction logged:</b> Maya said sample roasting was "shared" — Jonah’s calendar says it’s hers. A follow-up with both is booked automatically.</div>' : "");
+      } else {
+        var nm = p==="priya" ? "Priya S. · Ops & Fulfillment" : "Deb · Assistant Roaster";
+        content = '<span class="sec-kicker">Not yet interviewed</span><h2 class="sec-title">'+nm+'</h2>'
+          + '<p class="sec-context">Questions are ready — this interview happens after Jonah’s, or as a scheduled follow-up.</p>';
+      }
+      var unit2 = (p==="jonah") ? ctx.D.orgCapture.jonah : null;
+      return '<div class="sess">'
+        + '<div class="org3-band"><span class="microlab">Org chart · drawn from the roster you emailed before the call</span>'+ORGSVG+'</div>'
+        + '<div class="ivrail org3-rail"><span class="microlab" style="margin-right:4px">Interview cascade</span>'+cascade+'</div>'
+        + '<div class="sess-scroll"><div class="sess-main"><div class="sess-inner" style="max-width:840px"><div class="sess-content" style="max-width:100%">'+content+'</div></div></div></div>'
+        + (unit2 ? capBar(ctx, "org:jonah", unit2) : "") + '</div>';
+    },
+    wire:function(root, ctx){
+      root.querySelectorAll("[data-person]").forEach(function(el){
+        el.addEventListener("click", function(){ ctx.setS(function(s){ s.org.current=el.dataset.person; }); });
+      });
+      var p = ctx.S.org.current || "jonah";
+      if(p==="jonah"){
+        wireBullets(root, ctx, "org:jonah");
+        wireCapBar(root, ctx, "org:jonah", ctx.D.orgCapture.jonah, function(){ ctx.setS(function(s){ s.org.current="priya"; }); });
+      }
+    }
+  });
+
+  /* ---------- session screen: single view ---------- */
+  registerScreen("session", {
+    title:"Diagnostic Session", crumb:"diagnostic/session", live:true,
+    views:["advisor"],
+    get notes(){ var t = TABS[S.session.tab]; return (t && t.notes) || {advisor:[]}; },
+    render:function(ctx){
+      var t = TABS[ctx.S.session.tab];
+      function tabProgress(id){
+        var sv = ctx.S.session.saved;
+        if(id==="canvas"){ var n=ctx.D.canvas.filter(function(c){return sv["canvas:"+c.id];}).length; return {n:n, of:9}; }
+        if(id==="chain"){ var n2=ctx.D.chain.filter(function(c){return sv["chain:"+c.id];}).length; return {n:n2, of:6}; }
+        if(id==="org"){ var n3=1+(sv["org:jonah"]?1:0); return {n:n3, of:4}; }
+        return {n: sv["sys"]?1:0, of:1};
+      }
+      var tabs = ["canvas","chain","org","systems"].map(function(id, i){
+        var d = TABS[id]; if(!d) return "";
+        var pr = tabProgress(id), done = pr.n>=pr.of;
+        var hasSig = id==="canvas" && Object.keys(ctx.S.session.signals).length>0;
+        var mark = done ? '<span class="stnum done">✓</span>' : '<span class="stnum">'+(i+1)+'</span>';
+        var frac = done ? '' : (pr.n>0 || id===ctx.S.session.tab) ? '<span class="stfrac">'+pr.n+'/'+pr.of+'</span>' : '';
+        return '<button class="subtab '+(id===ctx.S.session.tab?"on":"")+'" data-tab="'+id+'">'+mark+d.label+frac+(hasSig?'<span class="sig"></span>':'')+'</button>';
+      }).join("");
+      return '<div style="padding:6px 22px; font-size:11px; color:var(--faint); background:var(--surface); border-bottom:1px solid var(--line)">'+ctx.esc(D.session.consent)+' · One screen for everyone — capture is visible by design.</div>'
+        + '<div class="subtabs">'+tabs+'</div>' + (t ? t.render(ctx) : "");
+    },
+    wire:function(root, ctx){
+      root.querySelectorAll("[data-tab]").forEach(function(b){ b.addEventListener("click", function(){ ctx.setS(function(s){ s.session.tab=b.dataset.tab; }); }); });
+      var t = TABS[ctx.S.session.tab]; if(t && t.wire) t.wire(root, ctx);
+    }
+  });
+
+  /* ---------- governance: the real Signet Notary, embedded ---------- */
+  registerScreen("governance", {
+    title:"Governance · Notary", crumb:"governance/notary",
+    views:["advisor"],
+    notes:{advisor:[
+      "This is the working Signet Notary flow — not a mock of it. Dana asks for an agent in plain language; the AI compiles a manifest with every scope cited to a rule.",
+      "Switch to Ray — the notary — to rule per scope: keep, narrow, deny. Banking fields are blocked from single-approver grants by rule R-2.3.",
+      "The issued manifest records what was removed and why, signed against a hash. Refused actions come back as receipts.",
+      "In Instinct, the rule pack and every step of this trail live in the company model — compliance documents in the brain."
+    ]},
+    render:function(){
+      return '<div class="gov3">'
+        + '<div class="gov3-head"><span class="microlab">Signet Notary · the working approval flow — request → compile → rule per scope → sign → receipts</span>'
+        + '<a class="btn" href="https://claude.ai/code/artifact/4ecbc807-98b4-4900-a5fe-166bae6df6e1" target="_blank" rel="noopener">Open full screen ↗</a></div>'
+        + '<iframe id="signetframe" title="Signet Notary demo"></iframe></div>';
+    },
+    wire:function(root){
+      var f = root.querySelector("#signetframe");
+      if(f && window.SIGNET_B64 && !f.srcdoc){
+        try { f.srcdoc = decodeURIComponent(escape(atob(window.SIGNET_B64))); }
+        catch(e){ f.outerHTML = '<div class="empty"><b>Embedded view unavailable here</b>Use "Open full screen" above — the full working demo lives there.</div>'; }
+      }
+    }
+  });
+
+  /* expose for later modules */
+  window.capBarPub = capBar;
+  window.wireCapBarPub = wireCapBar;
+  window.extractedBlockPub = extractedBlock;
+  window.ORGSVG = ORGSVG;
+})();
+</script>

@@ -1,0 +1,21 @@
+#!/usr/bin/env python3
+"""Assemble docs/demo/instinct-demo.html from the source layers.
+Run from docs/demo/src/:  python3 assemble.py
+Layers (order matters): shell-head (CSS) -> shell-app (runtime + DATA + state)
+-> shell-v2 (journey v2, per-unit content, TABS registry) -> kept run-1 agent
+modules -> v2 agent modules (intake, reveal) -> Signet payload -> shell-v3
+(hand-built session tabs + governance embed) -> shell-v4 (BIC cards, systems
+tab, Company Model deliverable) -> shell-v5 (Priorities ToC simulation).
+Later registerScreen/registerTab calls override earlier ones by id.
+"""
+import json, base64
+run1 = json.load(open("modules.json")); v2 = json.load(open("modules-v2.json"))
+signet = open("../signet-dark.html").read()
+b64 = base64.b64encode(signet.encode()).decode()
+parts = [open("shell-head.html").read(), open("shell-app.html").read(), open("shell-v2.html").read()]
+for k in ['research','model','systems','priorities,agents','governance,evidence','review,home']: parts.append(run1[k])
+for k in ['intake','reveal']: parts.append(v2[k])
+parts.append("<script>window.SIGNET_B64=" + json.dumps(b64) + ";</script>")
+for f in ['shell-v3.html','shell-v4.html','shell-v5.html']: parts.append(open(f).read())
+open("../instinct-demo.html","w").write("\n".join(parts))
+print("assembled ../instinct-demo.html")

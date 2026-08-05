@@ -1,0 +1,127 @@
+# Instinct clickable demo
+
+The full end-to-end clickable prototype of Instinct: a single-file SPA that walks the entire
+product story — intake → research → diagnostic session → constraint reveal → company model →
+systems → priorities → agents → governance → evidence → weekly review → home — with seed data for
+the fictional demo company **Driftline Coffee Roasters** ([demo-company spec](../specs/demo-company.md)).
+
+Built for carrying a colleague or prospect through the product on a call: every screen has an
+advisor/client **view switcher** and advisor-only **presenter notes**. This directory is a design
+artifact of the docs-only repo ([ADR-0008](../adr/0008-instinct-repo-is-docs-only.md)) — it is the
+reference for what gets built in `advisor-os`, not product code itself.
+
+## Files
+
+| File | What it is |
+|---|---|
+| [`instinct-demo.html`](instinct-demo.html) | **The demo.** Assembled single file (~1.1 MB). Open in any browser; fully offline. |
+| [`design-direction.html`](design-direction.html) | The design-direction document that preceded the demo: palette, type, layout principles, annotated screens. |
+| [`signet-dark.html`](signet-dark.html) | Matt's real Signet Notary working demo, reskinned to the Instinct dark palette. Embedded in the demo's Governance stop via base64 iframe. |
+| [`src/`](src/) | The demo's source layers + assembly script. Edit here, then reassemble. |
+
+## Live artifact URLs
+
+Published as Claude artifacts (same links stay live across republish):
+
+- **Demo:** https://claude.ai/code/artifact/83557a93-ea57-4eaf-9040-6ce662a7dd80
+- **Design direction:** https://claude.ai/code/artifact/77e48c00-9bb7-4825-b80a-9f10930abe90
+- **Signet dark (full screen):** https://claude.ai/code/artifact/4ecbc807-98b4-4900-a5fe-166bae6df6e1
+
+> **Republishing from a new Claude session:** you MUST pass the artifact's existing URL as the
+> `url` parameter of the Artifact tool, or a new URL gets minted and the shared links go stale.
+> Same-session republish with the same file path reuses the URL automatically.
+
+## Architecture
+
+Single HTML file assembled from ordered layers. Later `registerScreen(id, …)` calls **override
+earlier ones by id** — that's how v3/v4/v5 refined screens without touching earlier layers.
+
+Assembly order (see [`src/assemble.py`](src/assemble.py)):
+
+1. `shell-head.html` — design tokens (both themes via CSS custom properties), base CSS
+2. `shell-app.html` — runtime (`registerScreen`, `registerTab`, `render()`, chrome: rail nav,
+   view switcher, presenter notesbar, journeybar) + the `DATA` object `D` (all Driftline seed
+   data) + state `S` + the 12-stop `JOURNEY`
+3. `shell-v2.html` — early refinements
+4. run-1 agent modules from `modules.json` — research, model, systems, priorities, agents,
+   governance, evidence, review, home
+5. v2 modules from `modules-v2.json` — intake, reveal
+6. `SIGNET_B64` script tag — base64 of `../signet-dark.html`, regenerated on every assembly
+7. `shell-v3.html` — the session screen (canvas/chain/org tabs, chat-composer capture bar,
+   BIC talking-point bullets, tab progress marks), governance = Signet iframe embed
+8. `shell-v4.html` — BIC prompt cards for all nine canvas sections (`CARDS`), Systems session
+   tab with memory-jogger category rail, Company Model payoff page with **Markdown export**
+   (the first lowest-tier deliverable)
+9. `shell-v5.html` — Priorities as the interactive theory-of-constraints simulation
+
+### Key contracts
+
+- `registerScreen(id, {title, crumb, live, views, notes, render(ctx), wire(root, ctx)})`
+- `registerTab(id, tab)` — session sub-tabs (canvas / chain / org / systems)
+- `ctx = {D, S, view, go, setS, esc, pill, spark}` — `setS(fn)` mutates state and re-renders
+- `shell-v3` exposes `window.capBarPub / wireCapBarPub / extractedBlockPub / ORGSVG` so later
+  layers can reuse the capture bar
+- **Amber is reserved exclusively for the constraint.** Green/grey/red = fact lifecycle.
+- Capture grammar: BIC prompt cards → talking-point bullets (click to cross off) →
+  bottom-docked chat composer (type or Record) → "Extract facts" → section-tagged facts →
+  Save to model. Spec: [`docs/specs/diagnostic.md`](../specs/diagnostic.md).
+
+## Rebuild
+
+```sh
+cd docs/demo/src
+python3 assemble.py     # regenerates SIGNET_B64 from ../signet-dark.html, writes ../instinct-demo.html
+```
+
+Verify with Playwright (chromium is pre-installed in the Claude remote env at
+`/opt/pw-browsers/chromium`; pass it as `executablePath`).
+
+## Version history
+
+| Version | What changed |
+|---|---|
+| v1.0 | Agent-fleet first pass — 10 screens, seed data, view switching |
+| v2.0 | Intake stop zero, constraint reveal, session sub-tabs (rejected on layout — rebuilt by hand) |
+| v3.x | Session rebuilt: real BMC quadrant composition, chat-composer capture, Signet embed, tab progress marks |
+| v3.5 | BIC prompt cards on all nine sections, Systems memory-jogger rail, Company Model payoff + Markdown export |
+| v3.6 | Priorities theory-of-constraints interactive simulation (current) |
+
+---
+
+## Next session — pick up here
+
+Matt's directions at the end of the 2026-08-05 session, in his words:
+
+1. **Rename the "Governance · Notary" stop → "Agent Builder"** (or similar). *"The agents would
+   be our catalog of agents that we have built for the team."* So: the Signet-embed stop becomes
+   **Agent Builder** — where agents get built and governed via the Notary flow — and the
+   **Agents** stop becomes the **catalog of built agents** for the team. Touch points:
+   `JOURNEY` in `src/shell-app.html`, the governance screen registration in `src/shell-v3.html`,
+   and the agents screen in `src/modules.json`.
+2. **Redesign Home as an advisor portfolio.** *"For an advisor to switch through companies that
+   they are currently advising… see the status of all the clients that they have on retainer."*
+   Needs a `D.portfolio` seed (several companies beyond Driftline, each with constraint status,
+   retainer health, next review date) + a company switcher + a new home screen. Matt said he'd
+   work on this tab with you.
+
+Also queued (documented, not started):
+
+- Retarget the Signet seed data (`signet-dark.html`) from its original demo content to Driftline.
+- Notary-setup step (appoint notary + attach governance corpus) — see "Setup prerequisites" in
+  [`docs/components/signet.md`](../components/signet.md). Deferred to next phase by decision.
+- Open Phase 1 tickets: [#14](https://github.com/mattrob333/instinct/issues/14),
+  [#15](https://github.com/mattrob333/instinct/issues/15),
+  [#9](https://github.com/mattrob333/instinct/issues/9),
+  [#16](https://github.com/mattrob333/instinct/issues/16),
+  [#17](https://github.com/mattrob333/instinct/issues/17) on
+  [map #12](https://github.com/mattrob333/instinct/issues/12).
+
+Standing constraints to preserve:
+
+- **Fictional-company rule** — never attach invented facts or weaknesses to a real business in
+  demo material. Driftline is deliberately fictional.
+- **Docs-only repo** (ADR-0008) — product code unifies in `advisor-os`; this demo is a design
+  artifact.
+- Amber = constraint only. Both themes must keep working (`prefers-color-scheme` +
+  `:root[data-theme]`).
+- Republish artifacts **with the `url` parameter** from a new session (URLs above).

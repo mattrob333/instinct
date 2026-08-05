@@ -1,0 +1,125 @@
+<style>
+  /* ===== Priorities: the constraint queue, told as a flow ===== */
+  .toc{max-width:1280px; margin:0 auto; padding:38px 48px 60px}
+  .toc-hero h1{font-size:28px; font-weight:650; letter-spacing:-.02em; margin:6px 0 10px}
+  .toc-hero .thesis{font-size:15.5px; color:var(--muted); max-width:70ch; margin:0; line-height:1.55}
+  .toc-hero .thesis b{color:var(--ink)}
+
+  .pipewrap{border:1px solid var(--line); background:var(--surface); margin-top:28px; padding:24px 28px 20px}
+  .pipehead{display:flex; align-items:baseline; gap:16px; flex-wrap:wrap}
+  .pipehead .microlab{flex:1}
+  .chainspeed{font-size:14px; color:var(--muted)}
+  .chainspeed b{color:var(--amber); font-weight:650}
+  .pipe{display:flex; align-items:flex-end; gap:12px; height:210px; margin-top:22px}
+  .pseg{flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end}
+  .pseg .bar{width:100%; max-width:120px; background:var(--raised); border:1px solid var(--line); border-bottom-width:3px; position:relative; transition:height .9s cubic-bezier(.2,.8,.2,1), background .4s, border-color .4s}
+  .pseg .cap{position:absolute; top:6px; left:0; right:0; text-align:center; font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10px; color:var(--faint); transition:color .4s}
+  .pseg.bind .bar{background:var(--amber-soft); border-color:var(--amber-mark)}
+  .pseg.bind .cap{color:var(--amber); font-weight:600}
+  .pseg.relieved .bar{background:var(--green-soft); border-color:var(--green)}
+  .pseg.relieved .cap{color:var(--green)}
+  .pseg .nm{font-size:12px; font-weight:600; margin-top:10px; white-space:nowrap}
+  .pseg .ms{font-size:10.5px; color:var(--faint); margin-top:2px; white-space:nowrap; text-align:center}
+  .pseg.bind .nm{color:var(--amber)}
+  .pipefoot{display:flex; align-items:center; gap:18px; margin-top:20px; border-top:1px dashed var(--line); padding-top:16px; flex-wrap:wrap}
+  .pipefoot .simnote{font-size:11px; color:var(--faint); font-family:ui-monospace,"SF Mono",Menlo,monospace; letter-spacing:.06em}
+  .pipefoot .stagemsg{font-size:13.5px; color:var(--muted); flex:1; min-width:240px}
+  .pipefoot .stagemsg b{color:var(--ink)}
+
+  .toc-queue{margin-top:30px}
+  .toc-queue .microlab{display:block; margin-bottom:12px}
+  .qrow .surfaces{font-size:10.5px; font-family:ui-monospace,"SF Mono",Menlo,monospace; color:var(--faint); letter-spacing:.05em}
+  .qrow.newly{animation:surface .8s ease}
+  @keyframes surface{from{background:var(--amber-soft)} to{}}
+  @media (prefers-reduced-motion:reduce){ .pseg .bar{transition:none} .qrow.newly{animation:none} }
+</style>
+<script>
+"use strict";
+(function(){
+  /* segments: capacity per stage of relief. cap = relative flow capacity (illustrative) */
+  var SEGS = [
+    {id:"source", nm:"Source", cap:[88,88,88], ms:["spot buys, holds","",""]},
+    {id:"roast", nm:"Roast", cap:[62,62,90], ms:["84% utilized","84% utilized — now binding","2nd shift added ✓"]},
+    {id:"pack", nm:"Pack & Ship", cap:[92,92,92], ms:["inside 48h ✓ (retired last quarter)","",""]},
+    {id:"subs", nm:"Subscriptions", cap:[85,85,85], ms:["410 subs, steady","",""]},
+    {id:"wholesale", nm:"Wholesale", cap:[34,95,95], ms:["9.2d sample → quote","48h workflow ✓","48h workflow ✓"]},
+    {id:"retain", nm:"Retain", cap:[70,70,70], ms:["churn untracked","churn untracked","churn untracked — now binding"]}
+  ];
+  var STAGE = [
+    { bind:"wholesale", speed:"Wholesale — 9.2 days from sample to quote",
+      msg:"<b>Right now the whole company moves at the speed of one text thread.</b> Every other stage has room — it doesn't matter, because the narrowest point sets the pace.",
+      btn:"Relieve it — 48-hour sample workflow →" },
+    { bind:"roast", speed:"Roast capacity — 60kg × 2 runs caps growth ~$2.4M",
+      msg:"<b>Wholesale opened up — and the pace didn't jump to infinity.</b> It moved to the next narrowest point: the roaster. Already found on the diagnostic, already measured, waiting its turn.",
+      btn:"Relieve it — add a second roast shift →" },
+    { bind:"retain", speed:"Retention — churn nobody can see",
+      msg:"<b>And again.</b> Now the queue's third item is the binding one — you can't manage what isn't measured. This is the whole model: there is always exactly one constraint, and the system always knows the next.",
+      btn:"↺ Reset the simulation" }
+  ];
+  var QUEUE = [
+    {id:"wholesale", b:"Wholesale sample-to-quote lag", s:"founder roasts every sample · quotes are one-off emails · 2 interventions active", m:"9.2d → 48h"},
+    {id:"roast", b:"Roast capacity ceiling", s:"60kg × 2 runs/wk caps growth ~$2.4M", m:"84% utilized"},
+    {id:"retain", b:"Subscription churn is untracked", s:"can't manage what isn't measured — measure intervention queued", m:"churn: —"}
+  ];
+
+  registerScreen("priorities", {
+    title:"Priorities", crumb:"priorities",
+    views:["advisor","client"],
+    notes:{advisor:[
+      "This page is the theory of constraints, working. Say the one law: a business moves at the speed of its narrowest point.",
+      "Hit the button and let them watch: relieve the bottleneck, and the pace doesn't become infinite — it moves to the next narrowest point. Already found, already measured.",
+      "That's why the retainer renews itself: the queue is never empty, and the next answer is always already on it.",
+      "The simulation is illustrative — the real queue re-ranks from weekly review data, never from a button."
+    ]},
+    render:function(ctx){
+      var st = ctx.S.toc||0;
+      var stage = STAGE[st];
+      var pipe = SEGS.map(function(g){
+        var cap = g.cap[st], bind = g.id===stage.bind;
+        var relieved = (st>=1 && g.id==="wholesale") || (st>=2 && g.id==="roast") || g.id==="pack";
+        var ms = g.ms[st] || g.ms[0];
+        return '<div class="pseg '+(bind?"bind":relieved?"relieved":"")+'">'
+          + '<div class="bar" data-cap="'+cap+'" style="height:8%"><span class="cap">'+cap+'%</span></div>'
+          + '<span class="nm">'+ctx.esc(g.nm)+'</span><span class="ms">'+ctx.esc(ms)+'</span></div>';
+      }).join("");
+      var order = QUEUE.slice(st).concat(QUEUE.slice(0,st));
+      var rows = order.map(function(q,i){
+        var isNow = q.id===stage.bind;
+        var done = (st>=1&&q.id==="wholesale")||(st>=2&&q.id==="roast");
+        var rank = done?"✓":isNow?"NOW":i===1&&!done?"NEXT":String(i+1);
+        var cls = "qrow"+(isNow?" now":done?" retired":" next")+(isNow&&st>0?" newly":"");
+        var m = done ? "relieved" : q.m;
+        var sur = (!isNow&&!done) ? '<span class="surfaces">surfaces when NOW retires</span>' : "";
+        return '<div class="'+cls+'"><span class="rank">'+rank+'</span>'
+          + '<div class="what"><b>'+ctx.esc(q.b)+'</b><span>'+ctx.esc(q.s)+'</span> '+sur+'</div>'
+          + '<span class="m"'+(isNow?' style="color:var(--amber)"':done?' style="color:var(--green)"':'')+'>'+ctx.esc(m)+'</span></div>';
+      }).join("")
+      + '<div class="qrow retired"><span class="rank">✓</span><div class="what"><b>Fulfillment backlog</b><span>retired last quarter — pack/ship now inside the 48h promise</span></div><span class="m">resolved</span></div>';
+      return '<div class="toc">'
+        + '<div class="toc-hero"><span class="microlab" style="color:var(--accent)">Priorities · the constraint queue</span>'
+        + '<h1>One bottleneck at a time.</h1>'
+        + '<p class="thesis">A business moves at the speed of its <b>narrowest point</b> — nothing else matters until that point widens. And the theory of constraints makes one promise worth demonstrating: <b>relieve the bottleneck, and the next one surfaces.</b> Instinct already knows where.</p></div>'
+        + '<div class="pipewrap"><div class="pipehead"><span class="microlab">Flow through Driftline · bar height = how much each stage can carry</span>'
+        + '<span class="chainspeed">Chain speed set by: <b>'+ctx.esc(stage.speed)+'</b></span></div>'
+        + '<div class="pipe">'+pipe+'</div>'
+        + '<div class="pipefoot"><p class="stagemsg">'+stage.msg+'</p>'
+        + '<button class="btn primary" data-toc>'+ctx.esc(stage.btn)+'</button>'
+        + '<span class="simnote">SIMULATION · ILLUSTRATIVE — THE REAL QUEUE RE-RANKS FROM WEEKLY REVIEW DATA</span></div></div>'
+        + '<div class="toc-queue"><span class="microlab">The queue · every bottleneck found on the diagnostic, ranked by throughput impact</span>'+rows+'</div>'
+        + '<div class="card" style="margin-top:26px"><h5>Interventions in flight · against NOW</h5>'
+        + ctx.D.interventions.map(function(iv){ return '<div class="rowline"><span><span class="prio-num">'+iv.p+'</span>'+ctx.esc(iv.b)+'</span><span class="who">'+ctx.esc(iv.type)+'</span>'+ctx.pill(iv.pill, iv.st)+'</div>'; }).join("")
+        + '</div></div>';
+    },
+    wire:function(root, ctx){
+      /* animate bars to their capacity heights */
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){
+        root.querySelectorAll(".pseg .bar").forEach(function(b){ b.style.height = (b.dataset.cap*0.9) + "%"; });
+      });});
+      var btn = root.querySelector("[data-toc]");
+      if(btn) btn.addEventListener("click", function(){
+        ctx.setS(function(s){ s.toc = ((s.toc||0)+1) % 3; });
+      });
+    }
+  });
+})();
+</script>

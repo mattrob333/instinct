@@ -40,6 +40,14 @@ by #13 — plus #14 (scene revision) and #17 (capture-surface scope, added 2026-
 design-direction review settled the capture *model*: live transcription primary, one-tap
 judgment, post-call backstop).
 
+**Prototype status (2026-08-05):** the clickable demo now exists ahead of the ticketed build —
+a full 12-stop single-file prototype in [docs/demo/](../demo/README.md) (v3.6), with Driftline
+seed data, the diagnostic capture surface, the theory-of-constraints Priorities page, and the
+Signet governance embed. It substantially advances #9 (canvas prototype) and #15 (seed dataset)
+and gives #16 (test protocol) its test object; those tickets should be re-scoped against it
+rather than started from zero. Next demo work is listed in the demo README's
+"Next session — pick up here" section.
+
 ## Shape
 
 One root — the demo-company decision — with three dependents, plus one free-standing spec task.

@@ -1,0 +1,1193 @@
+<title>Instinct — Design Direction</title>
+<style>
+  :root{
+    --paper:#FAF9F6; --surface:#FFFFFF; --raised:#F0EFEA;
+    --ink:#1B1B18; --muted:#605F58; --faint:#8E8D84;
+    --line:#E6E4DD; --line-strong:#CFCDC3;
+    --accent:#3D5AC2; --accent-soft:#EAEDF8;
+    --amber:#B26E00; --amber-soft:#FBF2E0; --amber-mark:#EBA33C;
+    --green:#1E8A4F; --green-soft:#E7F3EB;
+    --red:#BC4434; --red-soft:#F9EAE6;
+    --shadow:0 1px 2px rgba(27,27,24,.05), 0 8px 28px rgba(27,27,24,.07);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#151514; --surface:#1D1D1B; --raised:#262624;
+      --ink:#ECEBE6; --muted:#A6A49B; --faint:#73726B;
+      --line:#2F2F2C; --line-strong:#43423C;
+      --accent:#8FA5E8; --accent-soft:#272A35;
+      --amber:#E8A845; --amber-soft:#2C2314; --amber-mark:#E8A845;
+      --green:#4CBD86; --green-soft:#17271E;
+      --red:#DE705C; --red-soft:#2C1915;
+      --shadow:0 1px 2px rgba(0,0,0,.45), 0 10px 32px rgba(0,0,0,.5);
+    }
+  }
+  :root[data-theme="light"]{
+    --paper:#FAF9F6; --surface:#FFFFFF; --raised:#F0EFEA;
+    --ink:#1B1B18; --muted:#605F58; --faint:#8E8D84;
+    --line:#E6E4DD; --line-strong:#CFCDC3;
+    --accent:#3D5AC2; --accent-soft:#EAEDF8;
+    --amber:#B26E00; --amber-soft:#FBF2E0; --amber-mark:#EBA33C;
+    --green:#1E8A4F; --green-soft:#E7F3EB;
+    --red:#BC4434; --red-soft:#F9EAE6;
+    --shadow:0 1px 2px rgba(27,27,24,.05), 0 8px 28px rgba(27,27,24,.07);
+  }
+  :root[data-theme="dark"]{
+    --paper:#151514; --surface:#1D1D1B; --raised:#262624;
+    --ink:#ECEBE6; --muted:#A6A49B; --faint:#73726B;
+    --line:#2F2F2C; --line-strong:#43423C;
+    --accent:#8FA5E8; --accent-soft:#272A35;
+    --amber:#E8A845; --amber-soft:#2C2314; --amber-mark:#E8A845;
+    --green:#4CBD86; --green-soft:#17271E;
+    --red:#DE705C; --red-soft:#2C1915;
+    --shadow:0 1px 2px rgba(0,0,0,.45), 0 10px 32px rgba(0,0,0,.5);
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:16px; line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px; margin:0 auto; padding:0 28px 120px}
+  section{padding:72px 0 8px}
+  hr.sep{border:0; border-top:1px solid var(--line); margin:64px 0 0}
+
+  .eyebrow{
+    font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:11px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--accent); margin:0 0 14px;
+  }
+  h1,h2,h3{margin:0; text-wrap:balance; letter-spacing:-.015em}
+  h1{font-size:clamp(34px,5.5vw,52px); line-height:1.08; font-weight:650}
+  h2{font-size:clamp(24px,3.4vw,32px); line-height:1.18; font-weight:640}
+  h3{font-size:17px; font-weight:620}
+  .lede{font-size:19px; line-height:1.55; color:var(--muted); max-width:62ch; margin:20px 0 0}
+  p{max-width:68ch}
+  .note{color:var(--muted); font-size:14.5px; max-width:68ch}
+  .k{color:var(--ink); font-weight:600}
+  em.constraint{
+    font-style:normal; font-weight:640;
+    box-shadow:inset 0 -0.45em var(--amber-soft);
+    border-bottom:2px solid var(--amber-mark);
+  }
+  a{color:var(--accent); text-decoration:none}
+  a:hover{text-decoration:underline}
+  :focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:2px}
+
+  /* ---------- header ---------- */
+  header.hero{padding:96px 0 24px}
+  .brandline{display:flex; align-items:baseline; gap:14px; margin-bottom:34px}
+  .brandline .word{font-weight:700; letter-spacing:-.02em; font-size:15px}
+  .brandline .rule{flex:1; border-top:1px solid var(--line)}
+  .brandline .tag{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:11px; color:var(--faint); letter-spacing:.1em; text-transform:uppercase}
+
+  /* ---------- principles ---------- */
+  .principles{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1px; background:var(--line); border:1px solid var(--line); margin-top:36px}
+  .principle{background:var(--surface); padding:26px 26px 28px}
+  .principle h3{margin-bottom:8px}
+  .principle p{font-size:14.5px; color:var(--muted); margin:0}
+
+  /* ---------- tokens ---------- */
+  .tokens{display:grid; grid-template-columns:1.1fr .9fr; gap:40px; margin-top:36px}
+  @media (max-width:840px){.tokens{grid-template-columns:1fr}}
+  .swatches{display:grid; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:10px}
+  .swatch{border:1px solid var(--line); background:var(--surface)}
+  .swatch .chip{height:56px}
+  .swatch .meta{padding:8px 10px; font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10.5px; line-height:1.5; color:var(--muted)}
+  .swatch .meta b{display:block; color:var(--ink); font-weight:600}
+  .typespec{border:1px solid var(--line); background:var(--surface); padding:24px 26px; display:flex; flex-direction:column; gap:18px}
+  .typespec .row{display:flex; align-items:baseline; justify-content:space-between; gap:16px; border-bottom:1px dashed var(--line); padding-bottom:14px}
+  .typespec .row:last-child{border-bottom:0; padding-bottom:0}
+  .typespec .lab{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10.5px; color:var(--faint); letter-spacing:.08em; text-transform:uppercase; white-space:nowrap}
+  .t-display{font-size:30px; font-weight:650; letter-spacing:-.02em}
+  .t-title{font-size:17px; font-weight:620}
+  .t-body{font-size:15px; color:var(--muted)}
+  .t-label{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent)}
+  .t-num{font-size:26px; font-weight:640; font-variant-numeric:tabular-nums}
+
+  /* ---------- flow ---------- */
+  .flowscroll{overflow-x:auto; margin-top:36px; padding-bottom:10px}
+  .flow{display:flex; align-items:stretch; min-width:1180px}
+  .stage{
+    flex:1; min-width:130px; border:1px solid var(--line); background:var(--surface);
+    padding:16px 14px 14px; position:relative; margin-right:26px;
+  }
+  .stage:last-child{margin-right:0}
+  .stage::after{
+    content:""; position:absolute; top:50%; right:-27px; width:26px; height:1px;
+    background:var(--line-strong);
+  }
+  .stage:last-child::after{display:none}
+  .stage .n{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10px; color:var(--faint); letter-spacing:.1em}
+  .stage .nm{font-weight:640; font-size:14.5px; margin:4px 0 6px; letter-spacing:-.01em}
+  .stage .out{font-size:12px; color:var(--muted); line-height:1.45}
+  .stage.hot{border-color:var(--amber-mark); box-shadow:inset 0 3px 0 var(--amber-mark)}
+  .stage.loop{border-style:dashed}
+  .loopnote{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:11px; color:var(--faint); margin-top:10px; letter-spacing:.06em}
+
+  .sessionloop{display:flex; flex-wrap:wrap; gap:8px; margin-top:22px; align-items:center}
+  .beat{border:1px solid var(--line); background:var(--raised); padding:7px 13px; font-size:13px; font-weight:560; white-space:nowrap}
+  .beat small{display:block; font-size:10.5px; font-weight:400; color:var(--muted)}
+  .sessionloop .arr{color:var(--faint); font-size:13px}
+  .beat.score{border-color:var(--amber-mark)}
+
+  /* ---------- epics ---------- */
+  .epics{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; margin-top:36px}
+  .epic{border:1px solid var(--line); background:var(--surface); padding:22px 24px}
+  .epic .id{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:11px; color:var(--accent); letter-spacing:.1em}
+  .epic h3{margin:6px 0 10px}
+  .epic ul{margin:0 0 12px; padding-left:18px; font-size:14px; color:var(--muted)}
+  .epic li{margin:3px 0}
+  .epic .proves{font-size:12.5px; color:var(--faint); border-top:1px dashed var(--line); padding-top:10px}
+  .epic .proves b{color:var(--muted); font-weight:600}
+  .adr{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10.5px; color:var(--amber); background:var(--amber-soft); padding:1px 6px; white-space:nowrap}
+
+  /* ---------- screen frames ---------- */
+  .framewrap{margin-top:36px}
+  .frame{border:1px solid var(--line-strong); background:var(--surface); box-shadow:var(--shadow)}
+  .chromebar{display:flex; align-items:center; gap:8px; padding:10px 14px; border-bottom:1px solid var(--line); background:var(--raised)}
+  .dot{width:10px; height:10px; border-radius:50%; background:var(--line-strong)}
+  .urlpill{margin-left:10px; font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:11px; color:var(--faint); background:var(--surface); border:1px solid var(--line); padding:3px 12px; border-radius:99px}
+  .viewport{overflow-x:auto}
+  .screen{min-width:960px; background:var(--paper)}
+  .cap{font-size:13.5px; color:var(--muted); margin-top:14px; max-width:70ch}
+  .cap b{color:var(--ink); font-weight:600}
+
+  /* ---------- mock ui shared ---------- */
+  .mock-top{display:flex; align-items:center; gap:22px; padding:14px 26px; border-bottom:1px solid var(--line); background:var(--surface)}
+  .mock-logo{font-weight:700; letter-spacing:-.02em; font-size:15px}
+  .mock-nav{display:flex; gap:2px; margin-left:8px}
+  .mock-nav span{font-size:13px; color:var(--muted); padding:5px 11px; border-radius:6px}
+  .mock-nav span.on{color:var(--ink); background:var(--raised); font-weight:600}
+  .mock-right{margin-left:auto; display:flex; align-items:center; gap:14px}
+  .chip-review{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10.5px; color:var(--muted); border:1px solid var(--line); padding:3px 9px; border-radius:99px}
+  .avatar{width:26px; height:26px; border-radius:50%; background:var(--accent-soft); color:var(--accent); font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center}
+
+  .microlab{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--faint)}
+  .pill{display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:600; padding:2px 9px; border-radius:99px}
+  .pill::before{content:""; width:6px; height:6px; border-radius:50%}
+  .pill.v{color:var(--green); background:var(--green-soft)} .pill.v::before{background:var(--green)}
+  .pill.u{color:var(--muted); background:var(--raised)} .pill.u::before{background:var(--faint)}
+  .pill.r{color:var(--red); background:var(--red-soft)} .pill.r::before{background:var(--red)}
+  .pill.a{color:var(--amber); background:var(--amber-soft)} .pill.a::before{background:var(--amber-mark)}
+
+  /* ---------- home mock ---------- */
+  .home-grid{display:grid; grid-template-columns:1.35fr 1fr 1fr; gap:18px; padding:24px 26px 30px}
+  .card{background:var(--surface); border:1px solid var(--line); padding:18px 20px}
+  .constraint-card{grid-column:1 / -1; border-left:3px solid var(--amber-mark); display:flex; gap:28px; align-items:flex-start; flex-wrap:wrap}
+  .constraint-card .body{flex:1; min-width:280px}
+  .constraint-card h4{margin:6px 0 6px; font-size:21px; font-weight:640; letter-spacing:-.015em}
+  .constraint-card p{margin:0; font-size:13.5px; color:var(--muted); max-width:56ch}
+  .kpi{min-width:190px}
+  .kpi .num{font-size:32px; font-weight:650; font-variant-numeric:tabular-nums; letter-spacing:-.02em}
+  .kpi .num small{font-size:14px; font-weight:500; color:var(--green)}
+  .kpi .sub{font-size:11.5px; color:var(--faint)}
+  .spark{margin-top:6px}
+  .card h5{margin:0 0 12px; font-size:12px; font-weight:640; letter-spacing:.02em; color:var(--muted); text-transform:uppercase}
+  .rowline{display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); font-size:13.5px}
+  .rowline:last-child{border-bottom:0}
+  .rowline .who{color:var(--faint); font-size:12px; white-space:nowrap}
+  .prio-num{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:11px; color:var(--accent); margin-right:8px}
+  .btn{display:inline-block; font-size:12.5px; font-weight:600; padding:6px 14px; border-radius:7px; border:1px solid var(--line-strong); color:var(--ink); background:var(--surface); white-space:nowrap}
+  .btn.primary{background:var(--accent); border-color:var(--accent); color:#fff}
+  :root[data-theme="dark"] .btn.primary, .btn.primary{color:#fff}
+
+  /* ---------- diagnostic mock ---------- */
+  .diag{display:flex; flex-direction:column}
+  .diag-body{display:grid; grid-template-columns:320px 1fr}
+  .bmc{padding:20px 20px 18px; border-right:1px solid var(--line); background:var(--surface)}
+  .bmc .microlab{margin-bottom:12px; display:block}
+  .bmc-grid{
+    display:grid; gap:4px;
+    grid-template-columns:repeat(10,1fr);
+    grid-template-rows:56px 56px 44px;
+    grid-template-areas:
+      "kp kp ka ka vp vp cr cr cs cs"
+      "kp kp kr kr vp vp ch ch cs cs"
+      "co co co co co rv rv rv rv rv";
+  }
+  .bmc-cell{border:1px solid var(--line); background:var(--paper); padding:6px 7px; font-size:10px; font-weight:580; color:var(--muted); line-height:1.2; position:relative; cursor:pointer}
+  .a-kp{grid-area:kp} .a-ka{grid-area:ka} .a-kr{grid-area:kr} .a-vp{grid-area:vp}
+  .a-cr{grid-area:cr} .a-ch{grid-area:ch} .a-cs{grid-area:cs} .a-co{grid-area:co} .a-rv{grid-area:rv}
+  .bmc-cell .d{position:absolute; bottom:4px; right:6px; font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:9.5px; color:var(--faint); font-variant-numeric:tabular-nums}
+  .bmc-cell.done{color:var(--ink)}
+  .bmc-cell.done .d{color:var(--green)}
+  .bmc-cell.lit{border-color:var(--accent); background:var(--accent-soft); color:var(--accent); box-shadow:inset 0 2px 0 var(--accent)}
+  .bmc-progress{margin-top:12px; font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10px; color:var(--faint); letter-spacing:.06em}
+  .bmc-bar{height:3px; background:var(--raised); margin-top:6px}
+  .bmc-bar i{display:block; height:3px; width:44%; background:var(--accent)}
+  .bmc-focus{margin-top:16px; border-top:1px dashed var(--line); padding-top:12px}
+  .bmc-focus .now{font-size:15px; font-weight:640; letter-spacing:-.01em}
+  .bmc-focus .nxt{font-size:11px; color:var(--faint); margin-top:2px}
+
+  /* capture rail */
+  .listenbar{display:flex; align-items:center; gap:10px; padding:9px 24px; border-bottom:1px solid var(--line); background:var(--raised); font-size:12px; color:var(--muted)}
+  .live-dot{width:8px; height:8px; border-radius:50%; background:var(--red)}
+  @media (prefers-reduced-motion:no-preference){ .live-dot{animation:pulse 1.6s ease infinite} @keyframes pulse{50%{opacity:.35}} }
+  .listenbar .hint{margin-left:auto; color:var(--accent); font-weight:600; font-size:12px}
+  .fact.sugg{background:var(--accent-soft); border:1px dashed var(--accent); border-radius:6px; padding:9px 12px; margin-top:6px}
+  .fact.sugg .pill.s{color:var(--accent); background:transparent; padding-left:0}
+  .fact.sugg .pill.s::before{background:var(--accent)}
+
+  /* benchmark: hero statement + demoted north star */
+  .rung-quote{font-size:19px; line-height:1.5; margin:10px 0 0; max-width:56ch; font-weight:440}
+  .rung-quote .k{font-weight:640}
+  .northstar{margin-top:16px; font-size:12.5px; color:var(--faint); max-width:70ch; line-height:1.5}
+  .northstar b{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--faint); font-weight:500; margin-right:8px}
+
+  /* value chain — full page */
+  .vcx{padding:22px 26px 20px; background:var(--surface); border-bottom:1px solid var(--line)}
+  .vcx-flow{display:flex; overflow-x:auto; margin-top:14px; padding:2px 0}
+  .vcx-step{
+    position:relative; flex:1; min-width:148px; padding:13px 16px 11px 28px; margin-right:5px;
+    background:var(--raised); cursor:pointer;
+    clip-path:polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%, 16px 50%);
+  }
+  .vcx-step:first-child{padding-left:18px; clip-path:polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%)}
+  .vcx-step:last-child{margin-right:0}
+  .vcx-step .nm{font-size:13px; font-weight:620; letter-spacing:-.01em; color:var(--ink); white-space:nowrap}
+  .vcx-step small{display:block; color:var(--muted); font-size:10.5px; margin-top:3px; font-variant-numeric:tabular-nums; white-space:nowrap}
+  .vcx-step.done .nm{color:var(--muted)}
+  .vcx-step.done small{color:var(--green)}
+  .vcx-step.lit{background:var(--accent-soft)}
+  .vcx-step.lit .nm{color:var(--accent)}
+  .vcx-step.hotstep{background:var(--amber-soft)}
+  .vcx-step.hotstep .nm{color:var(--amber)}
+  .vcx-step.hotstep small{color:var(--amber)}
+  .vcx-progress{margin-top:12px; font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10px; color:var(--faint); letter-spacing:.08em}
+
+  /* talking points */
+  .tps{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px}
+  .tp{border:1px solid var(--line-strong); background:var(--surface); border-radius:99px; padding:6px 14px; font-size:12.5px; color:var(--muted); cursor:pointer}
+  .tp.asked{color:var(--faint); border-color:var(--line); text-decoration:line-through}
+  .stepstat{display:flex; align-items:center; gap:20px}
+  .stepstat .big{font-size:26px; font-weight:650; font-variant-numeric:tabular-nums; letter-spacing:-.02em; color:var(--amber)}
+  .stepstat .lbl{font-size:11px; color:var(--faint)}
+
+  /* org chart mock */
+  .org{padding:26px 24px 30px; background:var(--paper); overflow-x:auto}
+  .org-svg{min-width:760px; display:block; margin:0 auto}
+  .orgnote{display:flex; gap:10px; align-items:center; padding:10px 24px; border-top:1px solid var(--line); background:var(--raised); font-size:12.5px; color:var(--muted)}
+  .orgnote .microlab{color:var(--accent)}
+
+  /* capture options */
+  .capopts{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; margin-top:32px}
+  .capopt{border:1px solid var(--line); background:var(--surface); padding:20px 22px}
+  .capopt h3{margin-bottom:8px}
+  .capopt p{font-size:13.5px; color:var(--muted); margin:0 0 10px}
+  .capopt .verdict{font-size:12px; font-weight:600; border-top:1px dashed var(--line); padding-top:10px}
+  .capopt .verdict.keep{color:var(--green)} .capopt .verdict.role{color:var(--accent)} .capopt .verdict.no{color:var(--red)}
+  .capopt.rec{border-color:var(--accent); box-shadow:inset 0 3px 0 var(--accent)}
+
+  .lanes{display:flex; flex-direction:column}
+  .lane{padding:20px 28px; border-bottom:1px solid var(--line)}
+  .lane:last-child{border-bottom:0}
+  .lane .microlab{font-size:10px}
+  .lane.bic{background:var(--surface); padding:26px 28px 24px}
+  .lane.bic .microlab{color:var(--accent)}
+  .lane.them{background:var(--paper); flex:1; padding-top:16px}
+
+  /* the one actionable card */
+  .fact.sugg{display:flex; align-items:center; gap:14px; background:var(--accent-soft); border:1px solid var(--accent); border-radius:8px; padding:12px 16px; margin:2px 0 14px; font-size:14px}
+  .fact.sugg .tag{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--accent); white-space:nowrap}
+  .fact.sugg .vk{margin-left:auto; display:flex; gap:8px}
+  .vbtn{width:28px; height:28px; border-radius:7px; font-size:13px; line-height:26px; text-align:center}
+  .fact.sugg .vbtn.yes{background:var(--accent); border:1px solid var(--accent); color:#fff}
+  .fact.sugg .vbtn.no{background:var(--surface); border:1px solid var(--line-strong); color:var(--muted)}
+
+  /* the quiet ledger */
+  .fact{display:flex; align-items:center; gap:12px; padding:8px 0; border-bottom:1px dashed var(--line); font-size:13.5px; color:var(--muted)}
+  .fact:last-child{border-bottom:0}
+  .fact .txt{color:var(--ink)}
+  .fstat{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:9.5px; letter-spacing:.08em; text-transform:uppercase; display:inline-flex; align-items:center; gap:6px; min-width:86px}
+  .fstat::before{content:""; width:6px; height:6px; border-radius:50%}
+  .fstat.v{color:var(--green)} .fstat.v::before{background:var(--green)}
+  .fstat.u{color:var(--faint)} .fstat.u::before{background:var(--faint)}
+  .fact .src{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10px; color:var(--faint); margin-left:auto; white-space:nowrap}
+  .fact .vk{display:flex; gap:6px}
+  .fact .vbtn{width:22px; height:22px; border-radius:6px; border:1px solid var(--line); background:transparent; font-size:11px; line-height:20px; color:var(--faint)}
+
+  /* compact scoring */
+  .lane.delta{background:var(--surface); padding:14px 28px}
+  .delta-row{display:flex; align-items:center; gap:20px; flex-wrap:wrap}
+  .delta-row .microlab{white-space:nowrap}
+  .scorepick{display:flex; gap:6px}
+  .score{width:34px; height:34px; border:1px solid var(--line); background:var(--paper); display:flex; align-items:center; justify-content:center; font-weight:640; font-size:13px; font-variant-numeric:tabular-nums; color:var(--muted)}
+  .score.on{border-color:var(--amber-mark); background:var(--amber-soft); color:var(--amber)}
+  .tlink{font-size:12px; color:var(--faint); max-width:46ch; line-height:1.45; margin:0}
+  .tlink b{color:var(--amber); font-weight:600}
+  .flag{margin-left:auto; display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); white-space:nowrap}
+  .switch{width:34px; height:20px; border-radius:99px; background:var(--amber-mark); position:relative}
+  .switch::after{content:""; position:absolute; top:2px; right:2px; width:16px; height:16px; border-radius:50%; background:#fff}
+
+  /* ---------- session timeline ---------- */
+  .phases{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; margin-top:32px}
+  .phase{border:1px solid var(--line); background:var(--surface); padding:22px 24px}
+  .phase .ph{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent)}
+  .phase h3{margin:6px 0 10px}
+  .phase p{font-size:13.5px; color:var(--muted); margin:0 0 8px}
+  .phase .parse{border-top:1px dashed var(--line); padding-top:10px; font-size:12px; color:var(--faint)}
+  .phase .parse b{color:var(--muted)}
+
+  /* present mode */
+  .present{padding:34px 40px 38px; background:var(--paper)}
+  .present .microlab{display:block; margin-bottom:6px}
+  .present .stmt{font-size:21px; line-height:1.45; font-weight:450; max-width:52ch; margin:8px 0 22px}
+  .present .stmt .k{font-weight:650}
+  .qbig{display:flex; flex-direction:column; gap:0; max-width:60ch}
+  .qbig .q{display:flex; gap:14px; align-items:baseline; padding:13px 0; border-top:1px solid var(--line); font-size:17px; font-weight:520}
+  .qbig .q:last-child{border-bottom:1px solid var(--line)}
+  .qbig .q .qn{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:11px; color:var(--accent)}
+  .qbig .q.asked{color:var(--faint); font-weight:400}
+  .qbig .q.asked .qn{color:var(--faint)}
+  .present .quiet{margin-top:20px; font-size:12px; color:var(--faint); display:flex; align-items:center; gap:8px}
+  .present .quiet .cnt{border:1px solid var(--line-strong); border-radius:99px; padding:2px 10px; font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10.5px}
+
+  /* org audit interview rail */
+  .ivrail{display:flex; align-items:center; gap:10px; padding:14px 24px; border-bottom:1px solid var(--line); background:var(--raised); font-size:13px; overflow-x:auto}
+  .ivrail .lvl{white-space:nowrap; color:var(--muted); padding:5px 12px; border:1px solid var(--line); border-radius:99px; background:var(--surface)}
+  .ivrail .lvl.done{color:var(--green); border-color:var(--green)}
+  .ivrail .lvl.now{color:var(--accent); border-color:var(--accent); font-weight:620}
+  .ivrail .arr{color:var(--faint)}
+  .respmap{display:grid; grid-template-columns:1.1fr 1fr; gap:0}
+  @media (max-width:820px){.respmap{grid-template-columns:1fr}}
+  .respcol{padding:20px 24px; border-right:1px solid var(--line)}
+  .respcol:last-child{border-right:0}
+  .resp{border:1px solid var(--line); background:var(--surface); padding:11px 14px; margin-bottom:8px; font-size:13.5px}
+  .resp .who{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:9.5px; color:var(--faint); letter-spacing:.08em; text-transform:uppercase}
+  .resp .r{font-weight:600; margin:2px 0 6px}
+  .resp .tasks{display:flex; flex-wrap:wrap; gap:6px}
+  .resp .task{font-size:11px; color:var(--muted); border:1px solid var(--line); border-radius:99px; padding:2px 9px}
+  .resp.gap{border-color:var(--amber-mark); background:var(--amber-soft)}
+  .resp.gap .r{color:var(--amber)}
+
+  /* company model canvas w/ content */
+  .cm-grid{
+    display:grid; gap:8px; padding:24px 26px;
+    grid-template-columns:repeat(10,1fr);
+    grid-template-rows:120px 120px 84px;
+    grid-template-areas:
+      "kp kp ka ka vp vp cr cr cs cs"
+      "kp kp kr kr vp vp ch ch cs cs"
+      "co co co co co rv rv rv rv rv";
+  }
+  .cm-cell{border:1px solid var(--line); background:var(--surface); padding:10px 12px; overflow:hidden}
+  .cm-cell .t{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:9px; letter-spacing:.1em; text-transform:uppercase; color:var(--faint); display:flex; justify-content:space-between}
+  .cm-cell ul{margin:8px 0 0; padding:0; list-style:none}
+  .cm-cell li{font-size:11.5px; color:var(--ink); margin:4px 0; padding-left:12px; position:relative; line-height:1.35}
+  .cm-cell li::before{content:""; position:absolute; left:0; top:6px; width:5px; height:5px; border-radius:50%; background:var(--green)}
+  .cm-cell li.u::before{background:var(--faint)}
+  .cm-cell li.hot::before{background:var(--amber-mark)}
+
+  /* priorities queue */
+  .queue{padding:24px 26px}
+  .qrow{display:flex; align-items:center; gap:18px; border:1px solid var(--line); background:var(--surface); padding:16px 20px; margin-bottom:10px}
+  .qrow .rank{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:12px; color:var(--faint); width:60px}
+  .qrow .what{flex:1; min-width:200px}
+  .qrow .what b{display:block; font-size:15px; font-weight:630; letter-spacing:-.01em}
+  .qrow .what span{font-size:12px; color:var(--muted)}
+  .qrow .m{font-variant-numeric:tabular-nums; font-weight:640; font-size:15px; white-space:nowrap}
+  .qrow.now{border-left:3px solid var(--amber-mark)}
+  .qrow.now .rank{color:var(--amber)}
+  .qrow.next{opacity:.85}
+  .qrow.retired{opacity:.6}
+  .qrow.retired .m{color:var(--green)}
+  .qnote{font-size:12px; color:var(--faint); margin:14px 2px 0; max-width:70ch}
+
+  /* agents & governance */
+  .agrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px; padding:24px 26px}
+  .acard{border:1px solid var(--line); background:var(--surface); padding:16px 18px}
+  .acard .st{float:right}
+  .acard h6{margin:0 0 2px; font-size:14.5px; font-weight:630}
+  .acard .own{font-size:11.5px; color:var(--faint); margin-bottom:10px}
+  .scopes{display:flex; flex-wrap:wrap; gap:5px}
+  .scope{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10px; color:var(--muted); border:1px solid var(--line); padding:2px 8px; border-radius:4px}
+  .acard.rec{border-style:dashed}
+  .manifest{display:grid; grid-template-columns:1.2fr .8fr; gap:0}
+  @media (max-width:820px){.manifest{grid-template-columns:1fr}}
+  .mandoc{padding:22px 26px; border-right:1px solid var(--line)}
+  .mandoc h6{margin:0 0 2px; font-size:16px; font-weight:640}
+  .mandoc .own{font-size:12px; color:var(--faint); margin-bottom:14px}
+  .mrow{display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px dashed var(--line); font-size:13px}
+  .mrow .box{width:16px; height:16px; border:1.5px solid var(--line-strong); border-radius:4px; display:inline-flex; align-items:center; justify-content:center; font-size:11px; color:var(--accent)}
+  .mrow.on .box{border-color:var(--accent); background:var(--accent-soft)}
+  .mrow.off{color:var(--faint); text-decoration:line-through}
+  .mrow .why{margin-left:auto; font-size:10.5px; color:var(--faint); font-family:ui-monospace,"SF Mono",Menlo,monospace}
+  .proh{margin-top:14px; font-size:12.5px; color:var(--red); background:var(--red-soft); padding:10px 14px}
+  .signpane{padding:22px 26px; display:flex; flex-direction:column; gap:14px}
+  .signpane .lab{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--faint)}
+  .ledger{border-top:1px solid var(--line); padding:14px 26px 22px}
+  .lrow{display:flex; align-items:center; gap:12px; padding:8px 0; border-bottom:1px dashed var(--line); font-size:12.5px}
+  .lrow:last-child{border-bottom:0}
+  .lrow .hash{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10.5px; color:var(--faint)}
+  .lrow .act{margin-left:auto}
+
+  /* ---------- process ---------- */
+  .steps{counter-reset:s; margin-top:32px; display:flex; flex-direction:column; gap:0}
+  .step{display:grid; grid-template-columns:56px 1fr; gap:20px; padding:22px 0; border-top:1px solid var(--line)}
+  .step:last-child{border-bottom:1px solid var(--line)}
+  .step .no{counter-increment:s; font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:13px; color:var(--accent); padding-top:3px}
+  .step .no::before{content:counter(s,decimal-leading-zero)}
+  .step h3{margin-bottom:6px}
+  .step p{margin:0; font-size:14.5px; color:var(--muted); max-width:68ch}
+
+  .decide{border:1px solid var(--line-strong); border-left:3px solid var(--accent); background:var(--surface); padding:24px 28px; margin-top:48px}
+  .decide h3{margin-bottom:10px}
+  .decide ul{margin:0; padding-left:18px; font-size:14.5px; color:var(--muted)}
+  .decide li{margin:6px 0}
+
+  @media (prefers-reduced-motion:no-preference){
+    .btn, .bmc-cell, .score{transition:transform .12s ease}
+  }
+</style>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div class="brandline">
+      <span class="word">INSTINCT</span>
+      <span class="rule"></span>
+      <span class="tag">Design Direction · v0.1 · a proposal to react to</span>
+    </div>
+    <p class="eyebrow">Flows · Epics · Screens</p>
+    <h1>An instrument, not a dashboard.</h1>
+    <p class="lede">Instinct is used live, on calls, in front of clients. The interface has one
+    job: make the operator look sharp and the <em class="constraint">constraint</em> impossible to
+    miss. This page proposes the design language, shows the user flows and Phase&#8209;1 epics, and
+    mocks two real screens in that language — so you can react to something concrete instead of
+    imagining it.</p>
+  </header>
+
+  <hr class="sep">
+
+  <section id="principles">
+    <p class="eyebrow">01 · Principles</p>
+    <h2>Six rules that make it feel like Apple built it</h2>
+    <p class="note" style="margin-top:14px">Polish isn't a coat of paint at the end — it's these
+    rules enforced at every review. Anything that violates one gets redesigned, no matter how
+    finished it looks.</p>
+    <div class="principles">
+      <div class="principle"><h3>The constraint is the hero</h3><p>Every screen answers "what matters
+        now?" One primary thing per view; everything else visually recedes. If two things compete
+        for attention, one of them is wrong.</p></div>
+      <div class="principle"><h3>Calm authority</h3><p>No dashboard noise. A number appears only if
+        it changes a decision. Whitespace is a feature, not waste — it's what makes the important
+        thing important.</p></div>
+      <div class="principle"><h3>Evidence wears its provenance</h3><p>Verified, unverified, and
+        rejected facts are distinguishable at a glance, always. Trust is a UI property — the
+        interface is the argument that the model can be believed.</p></div>
+      <div class="principle"><h3>The advisor is on stage</h3><p>Screens are shared live with clients
+        over compressed video. Big type, generous spacing, zero clutter — legible at a glance on a
+        bad screen share is the bar, and the interface must make a trained salesperson look like a
+        veteran strategist.</p></div>
+      <div class="principle"><h3>Depth from hierarchy, not decoration</h3><p>Structure comes from
+        type scale, spacing, and hairlines — not gradients, glows, or chrome. One accent color;
+        amber is reserved for the constraint and never spent on anything else.</p></div>
+      <div class="principle"><h3>Motion means something</h3><p>A state change animates — a fact
+        verifying, a section scoring, a manifest signing. Nothing else moves. Every animation is a
+        sentence, not a decoration.</p></div>
+    </div>
+  </section>
+
+  <hr class="sep">
+
+  <section id="language">
+    <p class="eyebrow">02 · Design language</p>
+    <h2>Tokens: one accent, three verdicts, one warning</h2>
+    <p class="note" style="margin-top:14px">The palette is deliberately narrow, on <span class="k">matte
+    neutral grounds</span> — warm charcoal in the dark, warm paper in the light; no blue cast in
+    either. A single muted ultramarine is the only brand color. Green, grey, and red belong to
+    fact lifecycle (verified / unverified / rejected) and are never used decoratively. Amber
+    belongs to the constraint alone — so when something is amber, it <span class="k">is</span> the
+    constraint.</p>
+    <div class="tokens">
+      <div>
+        <div class="swatches">
+          <div class="swatch"><div class="chip" style="background:var(--accent)"></div><div class="meta"><b>Accent</b>ultramarine<br>actions · focus</div></div>
+          <div class="swatch"><div class="chip" style="background:var(--amber-mark)"></div><div class="meta"><b>Constraint</b>amber<br>reserved</div></div>
+          <div class="swatch"><div class="chip" style="background:var(--green)"></div><div class="meta"><b>Verified</b>fact lifecycle</div></div>
+          <div class="swatch"><div class="chip" style="background:var(--faint)"></div><div class="meta"><b>Unverified</b>fact lifecycle</div></div>
+          <div class="swatch"><div class="chip" style="background:var(--red)"></div><div class="meta"><b>Rejected</b>fact lifecycle</div></div>
+          <div class="swatch"><div class="chip" style="background:var(--paper); border-bottom:1px solid var(--line)"></div><div class="meta"><b>Ground</b>warm paper / matte charcoal</div></div>
+        </div>
+        <p class="note" style="margin-top:18px">Both themes are first-class: cool paper-white for
+        daylight calls, ink blue-black for the exec reading at night. Same hierarchy, same rules.</p>
+      </div>
+      <div class="typespec">
+        <div class="row"><span class="t-display">The constraint</span><span class="lab">Display · 650</span></div>
+        <div class="row"><span class="t-title">Quote turnaround</span><span class="lab">Title · 620</span></div>
+        <div class="row"><span class="t-body">Facts read at conversational size, never squint-size.</span><span class="lab">Body · 400</span></div>
+        <div class="row"><span class="t-label">Revenue Streams</span><span class="lab">Label · mono</span></div>
+        <div class="row"><span class="t-num">41.2h</span><span class="lab">Data · tabular</span></div>
+      </div>
+    </div>
+    <p class="note" style="margin-top:18px">Typeface: the system stack (SF Pro on Apple devices) for
+    now — it is literally the Apple face, free, and fast. Licensing a distinctive face (e.g.
+    Söhne, Untitled Sans) is an open decision for later; nothing above depends on it.</p>
+  </section>
+
+  <hr class="sep">
+
+  <section id="flows">
+    <p class="eyebrow">03 · User flows</p>
+    <h2>The golden path, end to end</h2>
+    <p class="note" style="margin-top:14px">One engagement, eight stages. Stages 1–5 must be
+    runnable by a trained salesperson — the product carries the expertise. Amber marks where the
+    constraint work happens. Scroll sideways →</p>
+    <div class="flowscroll"><div class="flow">
+      <div class="stage"><span class="n">1</span><div class="nm">Intake</div><div class="out">Company, URL, contact → a workspace</div></div>
+      <div class="stage"><span class="n">2</span><div class="nm">Research</div><div class="out">Draft canvas · peers &amp; best-in-class · call questions</div></div>
+      <div class="stage"><span class="n">3</span><div class="nm">Diagnostic Session</div><div class="out">Facts verified live · deltas scored · value chain captured</div></div>
+      <div class="stage"><span class="n">4</span><div class="nm">Org Audit</div><div class="out">Org chart → roles → responsibilities → tasks</div></div>
+      <div class="stage hot"><span class="n">5</span><div class="nm">Constraint &amp; Prescription</div><div class="out">The agreed constraint · intervention plan</div></div>
+      <div class="stage"><span class="n">6</span><div class="nm">Agent Build</div><div class="out">Personas · scopes · signed approvals</div></div>
+      <div class="stage"><span class="n">7</span><div class="nm">Deploy</div><div class="out">Manifests exported to the client's runtime</div></div>
+      <div class="stage loop"><span class="n">8</span><div class="nm">Operate &amp; Improve</div><div class="out">Weekly review · Strategist · Home metrics</div></div>
+    </div></div>
+    <p class="loopnote">Stage 8 loops back to stage 5 — every weekly review re-confirms or replaces the constraint.</p>
+
+    <h3 style="margin-top:44px">Inside the session: the 5-minute loop, ×9 sections</h3>
+    <div class="sessionloop">
+      <span class="beat">Show best-in-class<small>the benchmark is the gift</small></span><span class="arr">→</span>
+      <span class="beat">Ask the delta questions<small>generated pre-call</small></span><span class="arr">→</span>
+      <span class="beat">Capture answers<small>each one becomes a fact</small></span><span class="arr">→</span>
+      <span class="beat">Confirm / reject research<small>✓ promotes · ✗ is kept</small></span><span class="arr">→</span>
+      <span class="beat score">Score the delta 0–3<small>flag if it smells like the constraint</small></span>
+    </div>
+  </section>
+
+  <hr class="sep">
+
+  <section id="epics">
+    <p class="eyebrow">04 · Phase-1 epics</p>
+    <h2>Seven epics build the clickable prototype</h2>
+    <p class="note" style="margin-top:14px">Numbered in build order, per the roadmap's 30-day
+    sequence. Everything runs on the demo company's seed data — no backend. Two epics carry
+    binding decisions from ADRs.</p>
+    <div class="epics">
+      <div class="epic"><span class="id">E1</span><h3>Shell &amp; Home</h3>
+        <ul><li>App frame, ten-area navigation</li><li>Executive Home: constraint, throughput, priorities, approvals</li></ul>
+        <div class="proves"><b>Proves:</b> the "what matters now" thesis on one screen</div></div>
+      <div class="epic"><span class="id">E2</span><h3>Research Brief</h3>
+        <ul><li>Pre-call brief: sourced facts, confidence, peer set</li><li>Suggested call questions</li><li>Roster-request email → org chart rendered before the call</li></ul>
+        <div class="proves"><b>Proves:</b> the salesperson walks in prepared, visibly</div></div>
+      <div class="epic"><span class="id">E3</span><h3>Diagnostic Workspace</h3>
+        <ul><li>True-shape canvas, clickable, one section lit · three lanes</li><li>Ambient capture: live transcription → drafted facts → one-tap ✓/✗ and scoring</li><li>Value-chain graphic + org beats <span class="adr">ADR-0002</span></li></ul>
+        <div class="proves"><b>Proves:</b> an advisor can facilitate from the interface</div></div>
+      <div class="epic"><span class="id">E4</span><h3>Constraint Reveal</h3>
+        <ul><li>Delta bar chart across 9 sections</li><li>Throughput-link narrative → agreed constraint</li><li>The first decision record</li></ul>
+        <div class="proves"><b>Proves:</b> the diagnosis is computed, not vibes</div></div>
+      <div class="epic"><span class="id">E5</span><h3>Model &amp; Priorities</h3>
+        <ul><li>Company Model updated from the session</li><li>Priorities: constraint → intervention plan</li></ul>
+        <div class="proves"><b>Proves:</b> the call produced a living model, not notes</div></div>
+      <div class="epic"><span class="id">E6</span><h3>Agents &amp; Governance</h3>
+        <ul><li>Draft manifest from task + authority + scopes</li><li>Approval trim-and-sign moment</li><li>Export to the client's runtime <span class="adr">ADR-0003</span></li></ul>
+        <div class="proves"><b>Proves:</b> a skeptical owner would sign this</div></div>
+      <div class="epic"><span class="id">E7</span><h3>Workroom &amp; Weekly Review</h3>
+        <ul><li>One initiative workroom, humans + agent</li><li>Weekly operating review: changes, throughput, re-confirmed constraint</li></ul>
+        <div class="proves"><b>Proves:</b> recurring value — why the retainer renews</div></div>
+    </div>
+  </section>
+
+  <hr class="sep">
+
+  <section id="time">
+    <p class="eyebrow">05 · How a screen unfolds in time</p>
+    <h2>Every surface has three states: Prepared, Live, Reconcile</h2>
+    <p class="note" style="margin-top:14px">A mockup shows one moment; the product moves through
+    time. The rule across the whole app: <span class="k">before</span> the call a page holds what
+    research produced (all of it marked unverified); <span class="k">during</span> the call it
+    shows only what leads the conversation; <span class="k">after</span> the call it reconciles
+    and publishes. And there is no single "Parse" button — parsing happens three times, each pass
+    cheaper to trust than the last.</p>
+    <div class="phases">
+      <div class="phase"><span class="ph">Before · Prepared</span><h3>Research fills the room</h3>
+        <p>The workspace opens on the <span class="k">Diagnostic</span>, not Home: the research
+        brief, the canvas pre-shaded with unverified counts per section, 2–3 generated questions
+        waiting behind each section, the org chart already rendered from the roster email.</p>
+        <p><span class="k">Home barely exists yet</span> — a skeleton showing "diagnostic scheduled,
+        41 facts awaiting verification." Home is the operator's view, and it only earns its
+        content once a constraint has been agreed.</p>
+        <div class="parse"><b>Parse pass 0:</b> public research → unverified facts, before anyone talks.</div></div>
+      <div class="phase"><span class="ph">During · Live</span><h3>Present mode leads the talk</h3>
+        <p>On the screen share the client sees <span class="k">Present mode</span>: the section's
+        best-in-class statement and its 2–3 questions, big type, nothing else. No transcript
+        scrolling, no machinery — the transcription runs silently and drafted facts pile up in a
+        quiet counter.</p>
+        <p>At each section close the advisor takes ten seconds in <span class="k">Work mode</span>
+        (the three-lane view below): confirm or kill the drafts, score 0–3 with the client
+        watching, flag the constraint signal, next section.</p>
+        <div class="parse"><b>Pass 1:</b> continuous — audio → draft cards. <b>Pass 2:</b> section
+        close — a sweep of that section's transcript catches what pass 1 missed.</div></div>
+      <div class="phase"><span class="ph">After · Reconcile</span><h3>The model gets published</h3>
+        <p>The full transcript is parsed once more against every section — the backstop. It
+        proposes enrichments and catches anything both live passes missed; the advisor reviews in
+        Work mode, resolves the last unverified facts, and publishes.</p>
+        <p>Only then do the report and follow-up generate, and <span class="k">Home lights up</span>:
+        constraint, measure, priorities. If transcription failed mid-call, the session still
+        worked — this pass carries the whole load.</p>
+        <div class="parse"><b>Pass 3:</b> post-call — full transcript → enrichments → advisor
+        approves → model published.</div></div>
+    </div>
+  </section>
+
+  <hr class="sep">
+
+  <section id="screens">
+    <p class="eyebrow">06 · Screens in the language</p>
+    <h2>The screen set, built with the exact tokens above</h2>
+    <p class="note" style="margin-top:14px">Content shows <span class="k">Driftline Coffee
+    Roasters</span> — the demo company, now decided (fictional by design; 8 people, ~$1.8M,
+    subscriptions + wholesale; full narrative in <span class="k">docs/specs/demo-company.md</span>).
+    Numbers are illustrative until the seed dataset lands (#15). React to the
+    <span class="k">feel</span>: hierarchy, restraint, whether the constraint reads as the hero —
+    and whether every screen would survive a compressed video screen share.</p>
+
+    <div class="framewrap">
+      <div class="frame">
+        <div class="chromebar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="urlpill">instinct.app / driftline-coffee / home</span></div>
+        <div class="viewport"><div class="screen">
+          <div class="mock-top">
+            <span class="mock-logo">Instinct</span>
+            <nav class="mock-nav"><span class="on">Home</span><span>Diagnostic</span><span>Company Model</span><span>People</span><span>Priorities</span><span>Agents</span><span>Governance</span></nav>
+            <div class="mock-right"><span class="chip-review">Review in 3 days</span><div class="avatar">MR</div></div>
+          </div>
+          <div class="home-grid">
+            <div class="card constraint-card">
+              <div class="body">
+                <span class="microlab" style="color:var(--amber)">Current constraint · agreed on the diagnostic call</span>
+                <h4>Wholesale growth is capped by sample-to-quote lag</h4>
+                <p>New café leads wait a mean of 9 days between asking for samples and seeing a
+                quote — and every sample batch is roasted personally by the founder.
+                Best-in-class roasters turn samples in 48 hours. Two interventions are active.</p>
+              </div>
+              <div class="kpi">
+                <span class="microlab">Throughput measure · sample → first order</span>
+                <div class="num">9.2d <small>▾ 2.1d this month</small></div>
+                <svg class="spark" width="180" height="44" viewBox="0 0 180 44" role="img" aria-label="Sample-to-order lag trending down">
+                  <polyline points="0,10 30,12 60,9 90,16 120,22 150,28 176,32" fill="none" stroke="var(--amber-mark)" stroke-width="2"/>
+                  <polygon points="0,10 30,12 60,9 90,16 120,22 150,28 176,32 176,44 0,44" fill="var(--amber-soft)"/>
+                  <circle cx="176" cy="32" r="3" fill="var(--amber-mark)"/>
+                </svg>
+                <div class="sub">target: 48 hours · 10 weeks of data</div>
+              </div>
+            </div>
+            <div class="card">
+              <h5>Top priorities</h5>
+              <div class="rowline"><span><span class="prio-num">P1</span>48-hour sample workflow</span><span class="pill a">on track</span></div>
+              <div class="rowline"><span><span class="prio-num">P2</span>Wholesale-desk agent rollout</span><span class="pill u">awaiting approval</span></div>
+              <div class="rowline"><span><span class="prio-num">P3</span>Standing-order conversions</span><span class="pill v">ahead</span></div>
+            </div>
+            <div class="card">
+              <h5>Open approvals</h5>
+              <div class="rowline"><span>Wholesale-desk agent manifest</span><span class="who">needs: Maya T.</span></div>
+              <div class="rowline"><span>Shopify read scope · +2 fields</span><span class="who">needs: you</span></div>
+              <div class="rowline" style="border-bottom:0; padding-top:12px"><a class="btn primary" href="#screens" aria-label="Review and sign approvals">Review &amp; sign</a></div>
+            </div>
+            <div class="card">
+              <h5>Since last review</h5>
+              <div class="rowline"><span>14 facts verified on Tuesday's call</span><span class="pill v">verified</span></div>
+              <div class="rowline"><span>2 facts conflict on the wholesale price sheet</span><span class="pill r">conflict</span></div>
+              <div class="rowline"><span>Org: wholesale ownership unassigned</span><span class="pill u">stale</span></div>
+            </div>
+          </div>
+        </div></div>
+      </div>
+      <p class="cap"><b>Home — the executive view.</b> One amber object on the whole screen: the
+      constraint. The throughput number and its trend sit inside the constraint card because they
+      are the same story. Everything else is a quiet queue.</p>
+    </div>
+
+    <div class="framewrap">
+      <div class="frame">
+        <div class="chromebar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="urlpill">instinct.app / driftline-coffee / diagnostic / session</span></div>
+        <div class="viewport"><div class="screen">
+          <div class="mock-top">
+            <span class="mock-logo">Instinct</span>
+            <nav class="mock-nav"><span>Home</span><span class="on">Diagnostic</span><span>Company Model</span></nav>
+            <div class="mock-right"><span class="chip-review">Live session · 22:41</span><div class="avatar">MR</div></div>
+          </div>
+          <div class="diag">
+            <div class="listenbar">
+              <span class="live-dot" role="img" aria-label="recording"></span>
+              Listening · live transcription on · facts draft themselves, you confirm
+              <span class="hint">Next: "When a wholesale account wants to reorder, what do they actually do?"</span>
+            </div>
+            <div class="diag-body">
+            <div class="bmc">
+              <span class="microlab">Business Model Canvas</span>
+              <div class="bmc-grid">
+                <div class="bmc-cell done a-kp">Partners<span class="d">2</span></div>
+                <div class="bmc-cell done a-ka">Activities<span class="d">1</span></div>
+                <div class="bmc-cell a-kr">Resources<span class="d">–</span></div>
+                <div class="bmc-cell done a-vp">Value Prop<span class="d">2</span></div>
+                <div class="bmc-cell done a-cr">Relationships<span class="d">3</span></div>
+                <div class="bmc-cell a-ch">Channels<span class="d">–</span></div>
+                <div class="bmc-cell a-cs">Segments<span class="d">–</span></div>
+                <div class="bmc-cell a-co">Costs<span class="d">–</span></div>
+                <div class="bmc-cell lit a-rv">Revenue<span class="d">·</span></div>
+              </div>
+              <div class="bmc-progress">SECTION 5 OF 9 · 4 SCORED<div class="bmc-bar"><i></i></div></div>
+              <div class="bmc-focus">
+                <div class="now">Revenue Streams</div>
+                <div class="nxt">up next: Customer Segments</div>
+              </div>
+            </div>
+            <div class="lanes">
+              <div class="lane bic">
+                <span class="microlab">What the best do · sized for a $1–3M roaster</span>
+                <p class="rung-quote">Put your <span class="k">top 20 wholesale accounts on
+                standing weekly orders</span> — recurring revenue without a single new sale, one
+                standing price sheet, reorders that never touch a text thread.</p>
+                <p class="northstar"><b>North star</b>Top-decile roasters run 50%+ recurring
+                across subscriptions and standing wholesale, churn under 5% — that's the summit;
+                the ask above is the reachable step.</p>
+              </div>
+              <div class="lane them">
+                <div class="fact sugg">
+                  <span class="tag">From the audio</span>
+                  <span>"Wholesale accounts reorder by texting Maya directly" — capture?</span>
+                  <span class="vk"><span class="vbtn yes">✓</span><span class="vbtn no">✕</span></span>
+                </div>
+                <div class="fact"><span class="fstat v">verified</span><span class="txt">Subscriptions ≈ 38% of revenue · 410 active</span><span class="src">stated on call · 22:38</span></div>
+                <div class="fact"><span class="fstat u">unverified</span><span class="txt">"Shipped within 48 hours of roasting" promise on site</span><span class="src">site · high conf</span><span class="vk"><span class="vbtn">✓</span><span class="vbtn">✕</span></span></div>
+              </div>
+              <div class="lane delta">
+                <div class="delta-row">
+                  <span class="microlab">Score this section</span>
+                  <div class="scorepick">
+                    <span class="score">0</span><span class="score on">1</span><span class="score">2</span><span class="score">3</span>
+                  </div>
+                  <p class="tlink">1 = ad hoc. Reorders living in one founder's text thread is a
+                  <b>sales constraint</b> and a key-person risk — constraint candidate.</p>
+                  <div class="flag">Constraint signal <span class="switch" role="img" aria-label="flagged on"></span></div>
+                </div>
+              </div>
+            </div>
+            </div>
+          </div>
+        </div></div>
+      </div>
+      <p class="cap"><b>Diagnostic Session, Work mode — the advisor's section-close view.</b> Ten
+      seconds per section, not the whole call (see the three states above). The minimap rail is
+      the true canvas shape: instantly recognizable, clickable, one section lit, deltas on scored
+      cells. On the right, four levels of volume, loudest to quietest: the <b>benchmark
+      statement</b> being presented; the <b>one card asking for judgment</b> (drafted from the
+      audio, ✓/✕); the <b>settled ledger</b> (quiet rows); and a <b>one-line scoring strip</b>
+      whose only color is the selected score's amber. If your eye doesn't know where to go, the
+      screen is wrong — that's the review test for every screen in E3.</p>
+    </div>
+
+    <div class="framewrap">
+      <div class="frame">
+        <div class="chromebar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="urlpill">instinct.app / driftline-coffee / diagnostic / session · present mode</span></div>
+        <div class="viewport"><div class="screen">
+          <div class="present">
+            <span class="microlab" style="color:var(--accent)">Revenue Streams · 5 of 9 · what the best do, sized for a $1–3M roaster</span>
+            <p class="stmt">Put your <span class="k">top 20 wholesale accounts on standing weekly
+            orders</span> — recurring revenue without a single new sale.</p>
+            <div class="qbig">
+              <div class="q asked"><span class="qn">Q1</span>What % of last year's revenue renewed on its own — subs, standing orders, anything?</div>
+              <div class="q"><span class="qn">Q2</span>When a wholesale account wants to reorder, what do they actually do?</div>
+              <div class="q"><span class="qn">Q3</span>Who decides what a café pays — and where is that written down?</div>
+            </div>
+            <div class="quiet"><span class="cnt">3 drafted</span> facts captured quietly — reviewed at section close, not on screen</div>
+          </div>
+        </div></div>
+      </div>
+      <p class="cap"><b>The same moment in Present mode — what the client actually watches.</b>
+      The best-in-class statement and three questions, big enough to read over a bad screen
+      share; the advisor just talks. Capture happens silently (the counter is the only trace),
+      and Work mode is one keystroke away at section close. This is your "two or three bullet
+      points that lead the client to begin talking" — the transcript never scrolls on screen,
+      because a wall of raw text on a share reads as machinery, not mastery.</p>
+    </div>
+
+    <div class="framewrap">
+      <div class="frame">
+        <div class="chromebar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="urlpill">instinct.app / driftline-coffee / diagnostic / value-chain</span></div>
+        <div class="viewport"><div class="screen">
+          <div class="mock-top">
+            <span class="mock-logo">Instinct</span>
+            <nav class="mock-nav"><span>Home</span><span class="on">Diagnostic</span><span>Company Model</span></nav>
+            <div class="mock-right"><span class="chip-review">Live session · 38:12</span><div class="avatar">MR</div></div>
+          </div>
+          <div class="vcx">
+            <span class="microlab">Value chain · how value moves through Driftline</span>
+            <div class="vcx-flow">
+              <div class="vcx-step done"><span class="nm">Source</span><small>2 importers · spot buys</small></div>
+              <div class="vcx-step done"><span class="nm">Roast</span><small>2×/wk · 60kg cap</small></div>
+              <div class="vcx-step done"><span class="nm">Pack &amp; Ship</span><small>48h of roast</small></div>
+              <div class="vcx-step done"><span class="nm">Subscriptions</span><small>410 subs · 38% rev</small></div>
+              <div class="vcx-step lit hotstep"><span class="nm">Wholesale</span><small>9.2d sample → quote</small></div>
+              <div class="vcx-step"><span class="nm">Retain</span><small>churn untracked</small></div>
+            </div>
+            <div class="vcx-progress">STEP 5 OF 6 · CLICK A STEP TO WORK IT · LONGEST WAIT IN THE CHAIN SHOWS AMBER</div>
+          </div>
+          <div class="lanes">
+            <div class="lane bic">
+              <span class="microlab">Wholesale · what the best do, sized for a $1–3M roaster</span>
+              <p class="rung-quote">Samples ship <span class="k">within 48 hours</span> with the
+              price sheet in the box, and the follow-up call is booked before the box does.</p>
+              <div class="tps">
+                <span class="tp asked">Who roasts the sample batches today?</span>
+                <span class="tp">What happens after a café tastes one?</span>
+                <span class="tp">Where do quotes live right now?</span>
+                <span class="tp">Who owns a wholesale account after it signs?</span>
+              </div>
+            </div>
+            <div class="lane them">
+              <div class="fact sugg">
+                <span class="tag">From the audio</span>
+                <span>"Maya roasts every sample herself, between production runs" — capture as key-person risk?</span>
+                <span class="vk"><span class="vbtn yes">✓</span><span class="vbtn no">✕</span></span>
+              </div>
+              <div class="fact"><span class="fstat v">verified</span><span class="txt">Sample-to-quote averages 9.2 days across the last 12 café leads</span><span class="src">stated on call · 38:04</span></div>
+              <div class="fact"><span class="fstat v">verified</span><span class="txt">Quotes are one-off emails — no template, no price sheet</span><span class="src">stated on call · 37:41</span></div>
+            </div>
+            <div class="lane delta">
+              <div class="delta-row">
+                <div class="stepstat"><span class="big">9.2d</span><span class="lbl">sample → quote<br>target: 48h</span></div>
+                <p class="tlink">Longest wait in the chain, and it sits in front of the
+                highest-margin channel — <b>bottleneck candidate</b>.</p>
+                <div class="flag">Bottleneck candidate <span class="switch" role="img" aria-label="flagged on"></span></div>
+              </div>
+            </div>
+          </div>
+        </div></div>
+      </div>
+      <p class="cap"><b>Value Chain — a full working surface, same grammar as the canvas.</b> The
+      chain reads left to right in real arrows; each step carries its live number, and the longest
+      wait wears the amber. Click a step and the lanes below switch to it: the calibrated
+      best-in-class statement on top, <b>talking-point chips</b> the advisor can fire to get the
+      client narrating (asked ones cross off), ambient capture in the middle, and the step's
+      measure with the bottleneck flag at the bottom. One interaction grammar across canvas and
+      chain means the advisor learns it once.</p>
+    </div>
+
+    <div class="framewrap">
+      <div class="frame">
+        <div class="chromebar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="urlpill">instinct.app / driftline-coffee / people / org</span></div>
+        <div class="viewport"><div class="screen">
+          <div class="org">
+            <svg class="org-svg" width="760" height="240" viewBox="0 0 760 240" role="img" aria-label="Org chart with an unowned responsibility flagged">
+              <g stroke="var(--line-strong)" stroke-width="1">
+                <path d="M380,52 v20 M380,72 h-240 M380,72 h240 M140,72 v20 M380,72 v20 M620,72 v20" fill="none"/>
+                <path d="M140,128 v16 M140,144 h-70 M140,144 h70 M70,144 v16 M210,144 v16" fill="none"/>
+                <path d="M620,128 v16 M620,144 h-70 M620,144 h70 M550,144 v16 M690,144 v16" fill="none"/>
+              </g>
+              <g font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif">
+                <g><rect x="310" y="16" width="140" height="36" fill="var(--surface)" stroke="var(--line-strong)"/><text x="380" y="31" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ink)">Maya T. · Founder</text><text x="380" y="44" text-anchor="middle" font-size="9" fill="var(--muted)">approves: all spend</text></g>
+                <g><rect x="70" y="92" width="140" height="36" fill="var(--surface)" stroke="var(--line-strong)"/><text x="140" y="107" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ink)">Jonah K. · Head Roaster</text><text x="140" y="120" text-anchor="middle" font-size="9" fill="var(--muted)">3 responsibilities</text></g>
+                <g><rect x="310" y="92" width="140" height="36" fill="var(--surface)" stroke="var(--amber-mark)" stroke-width="1.5"/><text x="380" y="107" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ink)">Wholesale</text><text x="380" y="120" text-anchor="middle" font-size="9" fill="var(--amber)">⚑ responsibility unowned</text></g>
+                <g><rect x="550" y="92" width="140" height="36" fill="var(--surface)" stroke="var(--line-strong)"/><text x="620" y="107" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ink)">Priya S. · Ops &amp; Fulfillment</text><text x="620" y="120" text-anchor="middle" font-size="9" fill="var(--muted)">5 responsibilities</text></g>
+                <g><rect x="10" y="160" width="120" height="32" fill="var(--paper)" stroke="var(--line)"/><text x="70" y="180" text-anchor="middle" font-size="10" fill="var(--muted)">Asst. Roaster · Deb</text></g>
+                <g><rect x="150" y="160" width="120" height="32" fill="var(--paper)" stroke="var(--line)"/><text x="210" y="180" text-anchor="middle" font-size="10" fill="var(--muted)">Marketing · Rae</text></g>
+                <g><rect x="490" y="160" width="120" height="32" fill="var(--paper)" stroke="var(--line)"/><text x="550" y="180" text-anchor="middle" font-size="10" fill="var(--muted)">Packers ×2</text></g>
+                <g><rect x="630" y="160" width="120" height="32" fill="var(--paper)" stroke="var(--line)"/><text x="690" y="180" text-anchor="middle" font-size="10" fill="var(--muted)">CX · Sam</text></g>
+                <text x="380" y="224" text-anchor="middle" font-size="10" font-family="ui-monospace,Menlo,monospace" fill="var(--faint)" letter-spacing="1">ROSTER RECEIVED PRE-CALL · 8 PEOPLE · 1 UNOWNED RESPONSIBILITY</text>
+              </g>
+            </svg>
+          </div>
+          <div class="ivrail">
+            <span class="microlab" style="margin-right:6px">Interview cascade</span>
+            <span class="lvl done">Maya · Founder ✓</span><span class="arr">→</span>
+            <span class="lvl now">Jonah · Head Roaster</span><span class="arr">→</span>
+            <span class="lvl">Priya · Ops</span><span class="arr">→</span>
+            <span class="lvl">Deb · Asst. Roaster</span><span class="arr">→</span>
+            <span class="lvl">follow-ups from gaps</span>
+          </div>
+          <div class="respmap">
+            <div class="respcol">
+              <span class="microlab" style="display:block; margin-bottom:12px">Jonah's responsibilities · confirmed live</span>
+              <div class="resp"><span class="who">Responsibility 1 of 3</span>
+                <div class="r">Production roasting</div>
+                <div class="tasks"><span class="task">weekly roast plan</span><span class="task">60kg batch runs ×2/wk</span><span class="task">QC cupping</span></div>
+              </div>
+              <div class="resp"><span class="who">Responsibility 2 of 3</span>
+                <div class="r">Green sourcing</div>
+                <div class="tasks"><span class="task">importer relationships</span><span class="task">spot buys</span><span class="task">inventory floor</span></div>
+              </div>
+              <div class="resp gap"><span class="who">Surfaced this interview</span>
+                <div class="r">⚑ Sample roasting — Jonah says it's Maya's; Maya said it was "shared"</div>
+                <div class="tasks"><span class="task">conflict → review queue</span><span class="task">books follow-up: Maya + Jonah</span></div>
+              </div>
+            </div>
+            <div class="respcol">
+              <span class="microlab" style="display:block; margin-bottom:12px">Asking Jonah now</span>
+              <div class="qbig" style="max-width:none">
+                <div class="q asked"><span class="qn">Q1</span>Walk me through what you own end to end — where does your job start and stop?</div>
+                <div class="q"><span class="qn">Q2</span>What lands on your bench that you think belongs to someone else?</div>
+                <div class="q"><span class="qn">Q3</span>If you were out for two weeks, what breaks first?</div>
+              </div>
+              <div class="quiet" style="margin-top:16px"><span class="cnt">2 drafted</span> responsibilities drafting from audio — confirm at interview close</div>
+            </div>
+          </div>
+          <div class="orgnote"><span class="microlab">Pre-call</span> Roster request emailed at
+          intake → chart renders before the session → the cascade walks the hierarchy top-down,
+          and every flagged gap or conflict books the next meeting with the right person.</div>
+        </div></div>
+      </div>
+      <p class="cap"><b>Org Audit — the chart on top, the interview below, the hierarchy walked in
+      order.</b> The react-flow chart (MiniPedigree lineage) renders pre-call from the roster
+      email; the cascade rail shows exactly where you are in the walk — CEO first, then each
+      report, the same three questions every time. Confirmed responsibilities stack on the left
+      with their tasks; contradictions between interviews (Maya says shared, Jonah says Maya's)
+      get flagged amber and book the follow-up automatically. Same grammar as everything else:
+      questions lead, capture is ambient, judgment is one tap.</p>
+    </div>
+
+    <div class="framewrap">
+      <div class="frame">
+        <div class="chromebar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="urlpill">instinct.app / driftline-coffee / company-model</span></div>
+        <div class="viewport"><div class="screen">
+          <div class="mock-top">
+            <span class="mock-logo">Instinct</span>
+            <nav class="mock-nav"><span>Home</span><span>Diagnostic</span><span class="on">Company Model</span><span>People</span><span>Priorities</span></nav>
+            <div class="mock-right"><span class="chip-review">Model 74% complete</span><div class="avatar">MR</div></div>
+          </div>
+          <div class="cm-grid">
+            <div class="cm-cell" style="grid-area:kp"><span class="t">Key Partners<span>2</span></span>
+              <ul><li>2 green importers (SF, Houston)</li><li class="u">3PL for subs beyond 600 — unverified</li></ul></div>
+            <div class="cm-cell" style="grid-area:ka"><span class="t">Key Activities<span>3</span></span>
+              <ul><li>Roasting 2×/wk, 60kg cap</li><li class="hot">Sample roasting — founder-bound</li></ul></div>
+            <div class="cm-cell" style="grid-area:kr"><span class="t">Key Resources<span>2</span></span>
+              <ul><li>Roaster + cupping lab</li><li>410-name subscriber list</li></ul></div>
+            <div class="cm-cell" style="grid-area:vp"><span class="t">Value Proposition<span>3</span></span>
+              <ul><li>"48h from roast" freshness promise</li><li>Single-origin rotation monthly</li><li class="u">Café training program — stated, unverified</li></ul></div>
+            <div class="cm-cell" style="grid-area:cr"><span class="t">Relationships<span>3</span></span>
+              <ul><li>Subs: email + insert cards</li><li class="hot">Wholesale: founder's text thread</li></ul></div>
+            <div class="cm-cell" style="grid-area:ch"><span class="t">Channels<span>2</span></span>
+              <ul><li>Shopify DTC · farmers mkt</li><li>Inbound café referrals</li></ul></div>
+            <div class="cm-cell" style="grid-area:cs"><span class="t">Segments<span>2</span></span>
+              <ul><li>Home enthusiasts (subs)</li><li>Indie cafés, 26 accounts</li></ul></div>
+            <div class="cm-cell" style="grid-area:co"><span class="t">Cost Structure<span>2</span></span>
+              <ul><li>Green 31% · labor 28% · ship 14%</li></ul></div>
+            <div class="cm-cell" style="grid-area:rv"><span class="t">Revenue Streams<span>1 · constraint</span></span>
+              <ul><li>Subs 38% · wholesale 45% · events 17%</li><li class="hot">Wholesale reorders ad hoc — the constraint lives here</li></ul></div>
+          </div>
+        </div></div>
+      </div>
+      <p class="cap"><b>Company Model — the same canvas, now full-size with the content in the
+      cells.</b> This tab is not a stray: it's the living reference the client logs into between
+      reviews — the session's minimap grown up. Every line is a fact with provenance (green dot
+      verified, grey unverified, amber touching the constraint); section delta scores ride in the
+      corners; the Frameworks library and value-chain view live here as sibling tabs. The
+      Diagnostic <i>writes</i> this page; Company Model is where you <i>read</i> it.</p>
+    </div>
+
+    <div class="framewrap">
+      <div class="frame">
+        <div class="chromebar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="urlpill">instinct.app / driftline-coffee / priorities</span></div>
+        <div class="viewport"><div class="screen">
+          <div class="mock-top">
+            <span class="mock-logo">Instinct</span>
+            <nav class="mock-nav"><span>Home</span><span>Company Model</span><span class="on">Priorities</span><span>Agents</span></nav>
+            <div class="mock-right"><span class="chip-review">Review in 3 days</span><div class="avatar">MR</div></div>
+          </div>
+          <div class="queue">
+            <span class="microlab" style="display:block; margin-bottom:14px">The constraint queue · every bottleneck found, ranked by throughput impact</span>
+            <div class="qrow now"><span class="rank">NOW</span>
+              <div class="what"><b>Wholesale sample-to-quote lag</b><span>founder roasts every sample · quotes are one-off emails · 2 interventions active</span></div>
+              <span class="m" style="color:var(--amber)">9.2d → 48h</span></div>
+            <div class="qrow next"><span class="rank">NEXT</span>
+              <div class="what"><b>Roast capacity ceiling</b><span>60kg × 2 runs/wk caps growth ~$2.4M — surfaces the moment wholesale unblocks</span></div>
+              <span class="m">84% utilized</span></div>
+            <div class="qrow next"><span class="rank">3</span>
+              <div class="what"><b>Subscription churn is untracked</b><span>can't manage what isn't measured — measure intervention queued</span></div>
+              <span class="m">churn: —</span></div>
+            <div class="qrow retired"><span class="rank">✓</span>
+              <div class="what"><b>Fulfillment backlog</b><span>retired last quarter — pack/ship now inside the 48h promise</span></div>
+              <span class="m">resolved</span></div>
+            <p class="qnote">Theory of constraints, as a page: one bottleneck is <b>NOW</b> (the
+            only amber in the app), the rest wait their turn ranked by throughput impact, and
+            retiring one promotes the next. Home shows only the NOW row; this page holds the
+            whole queue and its history.</p>
+          </div>
+        </div></div>
+      </div>
+      <p class="cap"><b>Priorities — the constraint queue.</b> Exactly the logic you named: the
+      system hunts bottlenecks, ranks them by what they cost in throughput, and works them one at
+      a time. Alleviate the constraint and the next one surfaces — already known, already
+      measured, no new diagnosis needed. This page is the Gap service's face, and the reason the
+      weekly review always has an answer to "what's next?"</p>
+    </div>
+
+    <div class="framewrap">
+      <div class="frame">
+        <div class="chromebar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="urlpill">instinct.app / driftline-coffee / agents</span></div>
+        <div class="viewport"><div class="screen">
+          <div class="mock-top">
+            <span class="mock-logo">Instinct</span>
+            <nav class="mock-nav"><span>Home</span><span>Priorities</span><span class="on">Agents</span><span>Governance</span></nav>
+            <div class="mock-right"><span class="chip-review">1 awaiting approval</span><div class="avatar">MR</div></div>
+          </div>
+          <div class="agrid">
+            <div class="acard"><span class="st pill v">active</span><h6>Wholesale Desk</h6>
+              <div class="own">owner: Maya T. · runs in Slack · issued Aug 12</div>
+              <div class="scopes"><span class="scope">shopify:read</span><span class="scope">price-sheet:read</span><span class="scope">slack:#wholesale</span></div></div>
+            <div class="acard"><span class="st pill u">draft · awaiting Maya</span><h6>Sample Tracker</h6>
+              <div class="own">owner: Sam · proposed from P1 workflow</div>
+              <div class="scopes"><span class="scope">sheet:samples:rw</span><span class="scope">slack:#production</span></div></div>
+            <div class="acard rec"><span class="st pill a">recommended</span><h6>Churn Watch</h6>
+              <div class="own">no owner yet · surfaced by constraint queue #3</div>
+              <div class="scopes"><span class="scope">shopify:subs:read</span></div></div>
+            <div class="acard" style="opacity:.55"><span class="st pill u">retired</span><h6>Inbox Triage (pilot)</h6>
+              <div class="own">retired Jul 30 · evidence packet archived</div>
+              <div class="scopes"><span class="scope">gmail:read</span></div></div>
+          </div>
+        </div></div>
+      </div>
+      <p class="cap"><b>Agents — the governed catalog, not a chat list.</b> Four lifecycle states,
+      one card grammar: every agent shows its human owner, its runtime, and its exact scopes as
+      chips — nothing vague. <i>Recommended</i> cards are born from the constraint queue (agents
+      are prescribed, never browsed); drafts name who they're waiting on; retired agents keep
+      their evidence packets. Requesting an agent is a <b>conversation with the Notary AI</b> —
+      any team member asks in plain language, the AI compiles the proposal from their role,
+      tasks, and holdings in the Company Model — and the request finishes in Governance.</p>
+    </div>
+
+    <div class="framewrap">
+      <div class="frame">
+        <div class="chromebar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="urlpill">instinct.app / driftline-coffee / governance</span></div>
+        <div class="viewport"><div class="screen">
+          <div class="mock-top">
+            <span class="mock-logo">Instinct</span>
+            <nav class="mock-nav"><span>Agents</span><span class="on">Governance</span><span>Memory</span></nav>
+            <div class="mock-right"><span class="chip-review">Signing as Maya T.</span><div class="avatar">MT</div></div>
+          </div>
+          <div class="manifest">
+            <div class="mandoc">
+              <h6>Sample Tracker — compiled proposal</h6>
+              <div class="own">requested by Sam in #agent-requests · compiled from Sam's role, tasks &amp; holdings · runtime: Slack</div>
+              <div class="mrow on"><span class="box">✓</span>Read the sample log sheet<span class="why">cites: Sam / resp. 2 / task "chase samples"</span></div>
+              <div class="mrow on"><span class="box">✓</span>Post reminders in #production<span class="why">inherited · Sam holds it</span></div>
+              <div class="mrow on"><span class="box">✓</span>Read price sheet <b style="color:var(--accent)">▲</b><span class="why">escalated · rule P-2.3 needs Maya</span></div>
+              <div class="mrow off"><span class="box"></span>Update Shopify orders<span class="why">auto-trimmed · not held by Sam</span></div>
+              <div class="mrow on"><span class="box">✓</span>Sample sheet — <i>narrowed:</i> batch, roast date, status only<span class="why">narrowed by Maya</span></div>
+              <div class="proh">Prohibited, always: quoting prices · promising ship dates · contacting anyone outside the workspace.</div>
+            </div>
+            <div class="signpane">
+              <span class="lab">Approval · binds to manifest hash a91f…c2</span>
+              <p class="note" style="font-size:13px; margin:0">You are authorizing exactly what is
+              checked — nothing else, per scope: keep, narrow, or deny. If the price sheet, Sam's
+              role, or the rule pack changes, this approval goes stale and returns to you.</p>
+              <a class="btn primary" href="#screens" style="text-align:center">Sign as Maya T.</a>
+              <span class="lab" style="margin-top:8px">Evidence ledger</span>
+              <div class="lrow"><span class="pill v">current</span>Wholesale Desk · issued<span class="hash">#f27b…9e</span></div>
+              <div class="lrow"><span class="pill u">stale</span>Inbox Triage · rule pack updated<span class="hash">#c414…77</span><a class="btn act" href="#screens">Re-approve</a></div>
+              <div class="lrow"><span class="pill r">blocked</span>Wholesale Desk tried to DM a café · refused under P-4.1<span class="hash">#f27b…9e</span></div>
+            </div>
+          </div>
+        </div></div>
+      </div>
+      <p class="cap"><b>Governance — the Notary flow, harmonized from Matt's Signet prototype.</b>
+      The request began as a chat with the Notary AI, which <i>compiled</i> this proposal from
+      the Company Model — and every line shows its citation (Sam's responsibility, Sam's
+      holdings, the rule pack). Four mechanics from the prototype, visible here: a scope Sam
+      doesn't hold was <b>auto-trimmed</b> before the notary ever saw it (the requester's
+      entitlements are the ceiling); the price-sheet scope is <b>▲ escalated</b> because rule
+      P-2.3 demands Maya; the sample-sheet scope was <b>narrowed to a field subset</b>; and the
+      ledger's last row is a <b>blocked-action receipt</b> — the agent tried something outside
+      its manifest at runtime and the refusal traces to the attestation and rule. Rule packs and
+      compliance documents live in the Company Model, kept fresh by Memory — which is why the
+      stale row exists: the rule pack changed, so the approval returned to its human.</p>
+    </div>
+  </section>
+
+  <hr class="sep">
+
+  <section id="capture">
+    <p class="eyebrow">07 · The capture question</p>
+    <h2>How client answers get into the system</h2>
+    <p class="note" style="margin-top:14px">Your instinct is right: natural language carries the
+    full context, and buttons can't. The design conclusion is that these three aren't competing
+    options — they're <span class="k">layers</span> of one surface, each doing the only job it's
+    good at.</p>
+    <div class="capopts">
+      <div class="capopt rec">
+        <h3>Live transcription — the ambient layer</h3>
+        <p>Real-time speech-to-text runs through the whole session. An AI listener drafts fact
+        cards from the stream (dashed blue in the mock), tags the speaker, and keeps the
+        next-question hint current. Nobody types during the call.</p>
+        <div class="verdict role">THE PRIMARY CAPTURE · facts arrive as drafts, never as truth</div>
+      </div>
+      <div class="capopt rec">
+        <h3>One-tap controls — the judgment layer</h3>
+        <p>The advisor's hands do only what requires human judgment: ✓ promote a fact, ✕ reject
+        it, set the 0–3 score, flag the constraint signal. Three tap targets, big enough to hit
+        while talking.</p>
+        <div class="verdict role">THE VERIFICATION · a human decides what becomes true</div>
+      </div>
+      <div class="capopt">
+        <h3>Post-call transcript — the backstop layer</h3>
+        <p>The full recording (Fireflies or the live session's own transcript) is parsed after the
+        call against the canvas sections — catching what the live pass missed and enriching thin
+        facts. Already in the spec as the post-call step.</p>
+        <div class="verdict keep">THE SAFETY NET · nothing said on the call is ever lost</div>
+      </div>
+    </div>
+    <p class="note" style="margin-top:22px">What this buys: the advisor never breaks eye contact
+    to type, the client's own words become the provenance record, and a failed transcription
+    mid-call degrades gracefully — the session continues, the backstop layer fills the gaps.
+    Open engineering questions (which transcription API, latency, consent language, cost per
+    session) are now a decision ticket on the Phase-1 map.</p>
+  </section>
+
+  <hr class="sep">
+
+  <section id="process">
+    <p class="eyebrow">08 · How this gets built well</p>
+    <h2>The professional loop, adapted to you</h2>
+    <p class="note" style="margin-top:14px">Studios get the Apple feel through sequence, not
+    genius: principles → flows → system → mockups → clickable prototype → user tests. You're
+    running the same loop, with one twist — the mockups are HTML, so what you approve is what
+    ships. No Figma-to-code translation loss, and your agent teams can build against it directly.</p>
+    <div class="steps">
+      <div class="step"><span class="no"></span><div><h3>React to this direction</h3><p>Approve,
+        redirect, or kill pieces of this page — the principles, the palette, the two screens.
+        Cheap now, expensive after seven epics are built on it.</p></div></div>
+      <div class="step"><span class="no"></span><div><h3>Codify the language</h3><p>The approved
+        version becomes <span class="k">docs/specs/design-language.md</span> plus a tokens file in
+        the advisor-os shell. Every future screen inherits it — consistency is enforced by the
+        system, not by memory. Reconcile with the "Cascade Mechanical" screens already in the
+        shell: keep what fits, retire what doesn't.</p></div></div>
+      <div class="step"><span class="no"></span><div><h3>Demo company — decided ✓</h3><p>Driftline
+        Coffee Roasters (fictional, 8 people, ~$1.8M): constraint = wholesale sample-to-quote lag,
+        with the founder as the key person. Every screen above tells this one story. Next build
+        step: the seed dataset (#15).</p></div></div>
+      <div class="step"><span class="no"></span><div><h3>Build the seven epics</h3><p>In the shell,
+        on seed data, in this language — E1 through E7, following the roadmap's week-by-week
+        sequence. Review each epic against the six principles before it counts as done.</p></div></div>
+      <div class="step"><span class="no"></span><div><h3>Test with strangers (#16)</h3><p>5–10
+        people who've never seen it. If they can't explain the loop, or can't tell verified from
+        unverified, the design failed regardless of how pretty it is. Findings become tickets;
+        the loop repeats.</p></div></div>
+    </div>
+
+    <div class="decide">
+      <h3>What I need from you</h3>
+      <ul>
+        <li><span class="k">Direction approved (v0.1)</span> — your reactions are now in this v0.2:
+        true canvas shape, next-rung calibration, ambient capture, value-chain graphic, pre-call
+        org chart. Anything here still feel wrong?</li>
+        <li><span class="k">The capture layers:</span> live transcription + one-tap judgment +
+        post-call backstop — sign off on the model, and the engineering choices (which API,
+        consent, cost) become a scoped ticket.</li>
+        <li><span class="k">The neutral grounds (v0.5):</span> blue-black is gone — matte warm
+        charcoal dark, warm paper light. Does the dark mode now sit where you wanted it?</li>
+        <li><span class="k">The amber rule:</span> one color reserved exclusively for the
+        constraint — keep it?</li>
+        <li><span class="k">Dark or light first?</span> Both ship, but the client demo leads with
+        one.</li>
+        <li><span class="k">Driftline:</span> demo company decided and recorded — if the coffee
+        story doesn't feel right for your advisor audience, say so now, before the seed dataset
+        (#15) bakes it in.</li>
+      </ul>
+    </div>
+  </section>
+
+</div>
