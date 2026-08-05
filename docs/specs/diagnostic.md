@@ -57,6 +57,13 @@
 >   ICP/avatar, Costs and Partners may carry their own layouts. This supersedes the earlier
 >   three-lane-per-section ceremony where it conflicts: fewer moving parts on screen, same
 >   provenance underneath.
+> - **Every section leads with BIC prompt cards** (Matt, 2026-08): 2–3 compact cards per unit —
+>   "what the best in their class do," inferred by the Research pass and calibrated to the
+>   client's size band — shown above the questions. They educate, spark the "we don't have that"
+>   response, and give a shy client something concrete to react to; a client's reaction to a card
+>   is itself signal (surfaced in the transcript, feeds Run Audit). The Systems tab additionally
+>   carries a **category memory-jogger** rail (commerce/CRM, accounting, comms, files, marketing,
+>   ops, AI tools, logins & keys) for clients who go quiet when put on the spot.
 > - **Systems is captured during the diagnostic, not after:** the stack conversation (the tool
 >   walk order-to-cash, single-person logins, what's still on paper) is a session sub-tab. What
 >   it captures catalogs into the Systems page; API and MCP-server documentation drafts
