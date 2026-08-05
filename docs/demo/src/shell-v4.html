@@ -19,6 +19,26 @@
   .cm4-chaindesc.hot b{color:var(--amber)}
   .cm4-chaindesc p{margin:0; font-size:13px; color:var(--muted); line-height:1.55; max-width:88ch}
   .cm4-chainhint{font-size:11.5px; color:var(--faint); margin:8px 2px 0}
+  .cm4-person{border:1px solid var(--line); border-top:0; background:var(--surface); padding:16px 20px}
+  .cm4-person.gapsel{border-left:3px solid var(--amber-mark)}
+  .cm4-person .ph{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  .cm4-person .ph b{font-size:15px; font-weight:650}
+  .cm4-person.gapsel .ph b{color:var(--amber)}
+  .cm4-person .ph .rl{font-size:12px; color:var(--faint)}
+  .cm4-person .pd{margin:7px 0 12px; font-size:13px; color:var(--muted); line-height:1.55; max-width:88ch}
+  .cm4-person .plab{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--faint); display:block; margin:10px 0 6px}
+  .cm4-person .chips{display:flex; flex-wrap:wrap; gap:6px}
+  .cm4-person .chip{font-size:11.5px; color:var(--muted); border:1px solid var(--line-strong); padding:2px 10px}
+  .cm4-person .chip.resp{color:var(--ink); font-weight:560}
+  .cm4-corpus .crow{display:flex; align-items:baseline; gap:14px; padding:10px 14px; border:1px solid var(--line); border-bottom:0; background:var(--surface); font-size:13px}
+  .cm4-corpus .crow:last-of-type{border-bottom:1px solid var(--line)}
+  .cm4-corpus .crow b{font-weight:600; min-width:220px}
+  .cm4-corpus .ctype{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); border:1px solid var(--line); padding:1px 8px; flex:none}
+  .cm4-corpus .cst{color:var(--muted); font-size:12.5px; flex:1}
+  .cm4-corpus .cst.miss{color:var(--faint)}
+  .cm4-corpushead{display:flex; align-items:center; gap:14px; margin-bottom:12px}
+  .cm4-corpushead .btn{margin-left:auto}
+  .cm4-corpusnote{font-size:12.5px; color:var(--muted); margin:14px 0 0; max-width:84ch; line-height:1.55}
   .cm4-org{text-align:center; border:1px solid var(--line); background:var(--surface); padding:26px 20px}
   .cm4-org svg{width:min(880px,100%); height:auto}
   .cm4-foot{margin-top:56px; border-top:1px solid var(--line); padding-top:16px; font-size:12.5px; color:var(--faint); display:flex; gap:24px; flex-wrap:wrap}
@@ -26,7 +46,7 @@
   .cm4-systbl th{text-align:left; font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--faint); font-weight:600; padding:10px 14px; border-bottom:1px solid var(--line)}
   .cm4-systbl td{padding:11px 14px; border-bottom:1px solid var(--line); vertical-align:top}
   .cm4-systbl tr:last-child td{border-bottom:0}
-  .cm4-systbl .app{font-weight:640}
+  .cm4-systbl .appnm{font-weight:640}
   .cm4-systbl .cls{display:block; font-size:11px; color:var(--faint); margin-top:2px}
   .cm4-systbl .mono{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:11px; color:var(--muted)}
   .cm4-systbl .amb{color:var(--amber)}
@@ -145,6 +165,8 @@
     L.push("- ⚑ Unowned responsibility: "+D.orgGap.area+" — "+D.orgGap.note);
     L.push(""); L.push("## Systems");
     D.systems.forEach(function(s){ L.push("- **"+s.app+"** · owner: "+s.owner+" · "+s.data+" · scopes: "+s.scopes); });
+    L.push(""); L.push("## Corpus");
+    D.corpus.forEach(function(c){ L.push("- **"+c.nm+"** ("+c.type+") — "+c.st); });
     L.push(""); L.push("_Fictional demo company. Exported from the Instinct clickable demo._");
     return L.join("\n");
   }
@@ -156,6 +178,8 @@
       "This page is the payoff — scroll it slowly. Canvas, then the chain, then the people, then the machines. This is their company, legible, for the first time.",
       "Every line wears its provenance dot; the amber lines all point at the same story.",
       "The Systems table is the reach ceiling: an agent can never be granted a scope that isn't a row here. The two amber rows are why ownership gets fixed before anything is connected.",
+      "Click through the chain steps and the org chart — every step and every person explains itself. This page is the client's context file, readable end to end.",
+      "The Corpus section closes the loop: documents in, provenance on, and the Agent Builder compiles from what lives here. One document is honestly missing — that's an intervention, not a gap to hide.",
       "Export gives them the whole model as Markdown — the take-home deliverable, and the seed for any agent they'll ever build."
     ]},
     render:function(ctx){
@@ -191,14 +215,28 @@
         + '<div class="cm4-sec"><span class="sk">02 · The flow</span><h2>Value Chain</h2>'
         + '<p class="sd">How value moves, left to right. The amber step is the longest wait — and it sits in front of the highest-margin channel.</p>'+chain+'</div>'
         + '<div class="cm4-sec"><span class="sk">03 · The people</span><h2>Org &amp; Responsibilities</h2>'
-        + '<p class="sd">Eight people, mapped to what they actually own. One responsibility has no owner — the org echo of the constraint.</p>'
-        + '<div class="cm4-org">'+ORGSVG+'</div></div>'
+        + '<p class="sd">Eight people, mapped to what they actually own. One responsibility has no owner — the org echo of the constraint. Click anyone on the chart.</p>'
+        + '<div class="cm4-org">'+ORGSVG+'</div>'
+        + (function(){
+            var pid = ctx.S.mPerson || "maya";
+            if(pid === "gap"){
+              return '<div class="cm4-person gapsel"><div class="ph"><b>Wholesale — responsibility unowned</b><span class="rl">⚑ the org echo of the constraint</span></div>'
+                + '<p class="pd">'+ctx.esc(Dd.orgGap.note)+'. Nobody is accountable for leads, samples, quotes, or reorders — the whole channel runs on the founder’s goodwill and her text thread. Assigning this responsibility is intervention P3, and Sam has since accepted it (recert in 90 days).</p></div>';
+            }
+            var pp = Dd.people.filter(function(x){ return x.id===pid; })[0] || Dd.people[0];
+            return '<div class="cm4-person"><div class="ph"><b>'+ctx.esc(pp.name)+'</b><span class="rl">'+ctx.esc(pp.role)+(pp.reports?' · reports to '+ctx.esc((Dd.people.filter(function(x){return x.id===pp.reports;})[0]||{}).name||''):' · top of chart')+(pp.approves?' · approves: '+ctx.esc(pp.approves):'')+'</span></div>'
+              + '<p class="pd">'+ctx.esc(pp.def||"")+'</p>'
+              + '<span class="plab">Responsibilities</span><div class="chips">'+(pp.resp||[]).map(function(r){ return '<span class="chip resp">'+ctx.esc(r)+'</span>'; }).join("")+'</div>'
+              + '<span class="plab">Tasks</span><div class="chips">'+(pp.tasks||[]).map(function(t){ return '<span class="chip">'+ctx.esc(t)+'</span>'; }).join("")+'</div>'
+              + '</div>';
+          })()
+        + '</div>'
         + '<div class="cm4-sec"><span class="sk">04 · The machines</span><h2>Systems</h2>'
         + '<p class="sd">Every application, who owns it, what it holds, and what could be reached. The two amber rows are findings, not inventory.</p>'
         + '<table class="cm4-systbl"><thead><tr><th>App</th><th>Owner</th><th>Data</th><th>Scopes available</th><th>Note</th></tr></thead><tbody>'
         + Dd.systems.map(function(r){
             var flag = r.note.indexOf("⚑")>-1, unowned = r.owner.indexOf("unowned")>-1;
-            return '<tr><td><span class="app">'+ctx.esc(r.app)+'</span></td>'
+            return '<tr><td><span class="appnm">'+ctx.esc(r.app)+'</span></td>'
               + '<td class="'+(unowned?"amb":"")+'">'+ctx.esc(r.owner)+'</td>'
               + '<td>'+ctx.esc(r.data)+'<span class="cls">'+ctx.esc(r.cls)+'</span></td>'
               + '<td class="mono">'+ctx.esc(r.scopes)+'</td>'
@@ -206,6 +244,14 @@
           }).join("")
         + '</tbody></table>'
         + '<p class="cm4-sysnote">An agent can never be granted reach that isn’t a row on this table — what an agent may touch is built from the job it was asked to do, what its requester already holds, and what these systems actually offer.</p></div>'
+        + '<div class="cm4-sec cm4-corpus"><span class="sk">05 · The paper</span>'
+        + '<div class="cm4-corpushead"><h2 style="margin:0">Corpus</h2><button class="btn" data-upload>Upload documents +</button></div>'
+        + '<p class="sd">The documents behind the model — policies, SOPs, rule packs, scope definitions — ingested with provenance. This is where the Agent Builder looks: rules cite documents, and no corpus means no issuance.</p>'
+        + Dd.corpus.map(function(c){
+            return '<div class="crow"><span class="ctype">'+ctx.esc(c.type)+'</span><b>'+ctx.esc(c.nm)+'</b><span class="cst'+(c.pill==="u"?" miss":"")+'">'+ctx.esc(c.st)+'</span></div>';
+          }).join("")
+        + (ctx.S.corpusNew ? '<div class="crow"><span class="ctype">upload</span><b>Q4 wholesale contract.pdf</b><span class="cst">queued for ingestion — facts will draft with provenance, unverified until reviewed</span></div>' : '')
+        + '<p class="cm4-corpusnote">Everything uploaded here becomes context the whole system can cite: the diagnostic drafts facts from it, the rule pack compiles from it, and agents are built against it. One document is honestly missing — the roast profiles live in Jonah’s head, and writing them down is already on the intervention list.</p></div>'
         + '<div class="cm4-foot"><span>Generated from the diagnostic session · every line carries provenance in the live model</span><span>Everything exports — the model is the client’s asset, not our lock-in</span></div>'
         + '</div>';
     },
@@ -216,6 +262,10 @@
         el.addEventListener("click", pick);
         el.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pick(); } });
       });
+      root.querySelectorAll(".cm4-org [data-p]").forEach(function(el){
+        el.addEventListener("click", function(){ ctx.setS(function(s){ s.mPerson = el.dataset.p; }); });
+      });
+      if((b=root.querySelector("[data-upload]"))) b.addEventListener("click", function(){ ctx.setS(function(s){ s.corpusNew = true; }); });
       if((b=root.querySelector("[data-export]"))) b.addEventListener("click", function(){ ctx.setS(function(s){ s.modelExport=true; }); });
       if((b=root.querySelector("[data-closeex]"))) b.addEventListener("click", function(){ ctx.setS(function(s){ s.modelExport=false; }); });
       if((b=root.querySelector("[data-dl]"))) b.addEventListener("click", function(){

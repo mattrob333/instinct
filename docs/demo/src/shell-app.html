@@ -9,13 +9,27 @@ const D = {
   company:{ name:"Driftline Coffee Roasters", slug:"driftline-coffee", size:"8 people", rev:"$1.8M",
     mix:"subs 38% · wholesale 45% · events 17%", note:"FICTIONAL DEMO COMPANY" },
   people:[
-    {id:"maya", name:"Maya T.", role:"Founder/CEO", reports:null, resp:["Company direction","Wholesale (informal)","Sample roasting (informal)"], approves:"all spend"},
-    {id:"jonah", name:"Jonah K.", role:"Head Roaster", reports:"maya", resp:["Production roasting","Green sourcing","QC & cupping"]},
-    {id:"priya", name:"Priya S.", role:"Ops & Fulfillment", reports:"maya", resp:["Pack & ship","Inventory","Subscriptions ops","Shipping vendors","Returns"]},
-    {id:"deb", name:"Deb", role:"Assistant Roaster", reports:"jonah", resp:["Batch prep","Roast log"]},
-    {id:"rae", name:"Rae", role:"Marketing", reports:"maya", resp:["Email & social","Farmers market"]},
-    {id:"sam", name:"Sam", role:"Customer Experience", reports:"priya", resp:["Subscriber support","Café inquiries (ad hoc)"]},
-    {id:"pk1", name:"Packers ×2", role:"Fulfillment", reports:"priya", resp:["Pack lines"]}
+    {id:"maya", name:"Maya T.", role:"Founder/CEO", reports:null, resp:["Company direction","Wholesale (informal)","Sample roasting (informal)"], approves:"all spend",
+      def:"Sets direction and approves all spend. Two of her three responsibilities are informal — every wholesale relationship and every sample batch runs through her personally, which is exactly where the constraint lives.",
+      tasks:["approve spend","price decisions","roast sample batches","café relationships","weekly review"]},
+    {id:"jonah", name:"Jonah K.", role:"Head Roaster", reports:"maya", resp:["Production roasting","Green sourcing","QC & cupping"],
+      def:"Owns production end to end: the roast schedule, buying green, and quality. The roast profiles live in his head — documented profiles are a queued intervention.",
+      tasks:["roast plan 2×/wk","green orders","cupping & QC","roast-log oversight"]},
+    {id:"priya", name:"Priya S.", role:"Ops & Fulfillment", reports:"maya", resp:["Pack & ship","Inventory","Subscriptions ops","Shipping vendors","Returns"],
+      def:"Owns everything after roast: pack lines, carriers, inventory, and the subscription machine. Her stage is the strongest link — fulfillment retired as a constraint last quarter.",
+      tasks:["pack schedule","carrier handoffs","inventory counts","subs exceptions","returns"]},
+    {id:"deb", name:"Deb", role:"Assistant Roaster", reports:"jonah", resp:["Batch prep","Roast log"],
+      def:"Second pair of hands at the roaster; keeps the paper roast log — the record the 48-hour freshness promise depends on, and one of the two flagged systems.",
+      tasks:["batch prep","roast log entries"]},
+    {id:"rae", name:"Rae", role:"Marketing", reports:"maya", resp:["Email & social","Farmers market"],
+      def:"Owns the brand voice: the subscriber email, social, and the farmers-market booth that still seeds most retail discovery.",
+      tasks:["weekly email","social calendar","market booth"]},
+    {id:"sam", name:"Sam", role:"Customer Experience", reports:"priya", resp:["Subscriber support","Café inquiries (ad hoc)"],
+      def:"First voice a customer hears. Catches café inquiries ad hoc — which is how wholesale leads end up in a text thread instead of a pipeline.",
+      tasks:["subscriber support","café inquiry triage","sample follow-ups (informal)"]},
+    {id:"pk1", name:"Packers ×2", role:"Fulfillment", reports:"priya", resp:["Pack lines"],
+      def:"Two packers on the line, reporting to Priya. Their throughput is why pack & ship runs inside the 48-hour promise.",
+      tasks:["pack lines","box QC"]}
   ],
   orgGap:{ area:"Wholesale", note:"leads, samples, quotes, reorders all route through Maya informally" },
   brief:{ // pre-call research facts (lifecycle: unverified)
@@ -99,6 +113,14 @@ const D = {
     {app:"Roast log", owner:"Jonah", data:"production record", cls:"operational", scopes:"paper — not connected", note:"⚑ paper only; drives the 48h promise"}
   ],
   sysGaps:["No CRM — wholesale relationships live in texts and Gmail", "Price sheet is link-shared with edit rights for everyone", "Roast log is paper — the freshness promise can't be verified from data"],
+  corpus:[
+    {nm:"Wholesale pricing policy", type:"policy", st:"ingested · cited by rule P-2.3", pill:"v"},
+    {nm:"Ops SOPs — pack, ship, returns", type:"SOP", st:"ingested · 14 facts drafted with provenance", pill:"v"},
+    {nm:"Driftline Base rule pack v1.2", type:"rule pack", st:"compiled from this corpus · governs the Agent Builder", pill:"v"},
+    {nm:"Shopify & Slack scope definitions", type:"system docs", st:"ingested · feeds the System Catalog", pill:"v"},
+    {nm:"Roast profiles", type:"SOP", st:"missing — lives in Jonah's head · queued intervention", pill:"u"},
+    {nm:"Employee handbook", type:"policy", st:"ingested · role definitions cross-checked on the org walk", pill:"v"}
+  ],
   queue:[
     {rank:"NOW", now:true, b:"Wholesale sample-to-quote lag", s:"founder roasts every sample · quotes are one-off emails · 2 interventions active", m:"9.2d → 48h", amber:true},
     {rank:"NEXT", b:"Roast capacity ceiling", s:"60kg × 2 runs/wk caps growth ~$2.4M — surfaces the moment wholesale unblocks", m:"84% utilized"},
@@ -219,6 +241,10 @@ function setS(fn){ fn(S); render(); }
 function render(){
   const scr = SCREENS[S.route];
   const app = document.getElementById("app");
+  /* same-screen re-renders (toggles, selections) must not reset scroll */
+  const prevStage = app.querySelector(".stage-area");
+  const keepScroll = (prevStage && render._route === S.route) ? prevStage.scrollTop : null;
+  render._route = S.route;
   const idx = JOURNEY.indexOf(S.route);
   const views = scr.views || ["advisor"];
   const view = views.includes(S.view) ? S.view : views[0];
@@ -263,6 +289,10 @@ function render(){
     </div>
   </div>`;
 
+  if(keepScroll != null){
+    const stage = app.querySelector(".stage-area");
+    if(stage) stage.scrollTop = keepScroll;
+  }
   app.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>b.dataset.go&&go(b.dataset.go)));
   app.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>{ if(!b.disabled){S.view=b.dataset.view; render();} }));
   app.querySelector("[data-notes]").addEventListener("click",()=>{S.notes=!S.notes; render();});

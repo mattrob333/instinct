@@ -102,7 +102,8 @@ Verify with Playwright (chromium is pre-installed in the Claude remote env at
 | v4.1 | Agent Builder moved **above** Agents (Matt): queue prescribes → Builder signs → Agents is the inventory of what was issued |
 | v5.0 | Systems folded into the Company Model page (journey → 11 stops); per-agent **detail pages** off the inventory (prompt, model, MCP, skills, scopes, oversight); evidence stop rebuilt as the **Agent Audit Register** per ADR-0010 |
 | v5.1 | **Signet recast to Driftline** (seed module + inline strings: Sam Delgado requester, Maya Torres notary, sample-tracker agent, Driftline Base v1.2 rules P-2.3/P-4.1/P-6.0); **activation strip** on the Agent Builder (notary + corpus + gate, per ADR-0011); Agent Builder client view = requester lens |
-| v5.2 | **Home moved to stop 1** (demo opens on the portfolio; "Enter workspace" → Intake); Agents → **Agent Roster**; value-chain steps on the Company Model are **clickable** with a description panel; Priorities gains the ⚠ marker on the binding bar, subtle left-to-right flow arrows, and **expandable queue rows** (constraint story + relief plan, agents described); redundant Agent Builder header row removed (current) |
+| v5.2 | **Home moved to stop 1** (demo opens on the portfolio; "Enter workspace" → Intake); Agents → **Agent Roster**; value-chain steps on the Company Model are **clickable** with a description panel; Priorities gains the ⚠ marker on the binding bar, subtle left-to-right flow arrows, and **expandable queue rows** (constraint story + relief plan, agents described); redundant Agent Builder header row removed |
+| v5.3 | Constraint Reveal gate is now the **order form**: base-audit deliverables (canvas, chain, systems, org) + selectable add-on workflows (Watering Holes Map, Content OS, Positioning Sprint) and a Run All button, with queued add-ons shown after the verdict; **scroll preserved on same-screen re-renders** (chain clicks no longer jump to top — fixed in `render()`); **org chart people are clickable** with role/responsibility/task panels; **Corpus section (05)** on the Company Model with mock upload — the documents the Agent Builder compiles from; systems-table row-height bug fixed (`.app` class collision) (current) |
 
 ---
 
@@ -120,9 +121,14 @@ the recast script pattern is in this session's history; the seed module itself i
 documented retarget seam). The Agent Builder stop carries the activation strip and a client
 (requester-lens) view.
 
-**Matt has reviewed** the Agent Builder area (v5.2 incorporates his notes). **Not yet
-reviewed:** the portfolio Home, the agent detail pages, and the Audit Register — expect
-critique rounds; his bar is Apple-grade.
+**Matt has reviewed** the Agent Builder area, Constraint Reveal, and Company Model (v5.2/v5.3
+incorporate his notes). **Not yet reviewed:** the portfolio Home, the agent detail pages, and
+the Audit Register — expect critique rounds; his bar is Apple-grade.
+
+**Matt's stated direction (2026-08-05): "You may need one more pass, and then we'll start
+working on defining the backend."** So: one more front-end polish pass on his review, then the
+backend definition phase begins (data objects, services, ADR-0008 says product code lands in
+`advisor-os`).
 
 **Wesco design-partner track:** the ranked build list for the enterprise demo lives in
 [`docs/partners/wesco-design-partner-brief.md`](../partners/wesco-design-partner-brief.md) —
