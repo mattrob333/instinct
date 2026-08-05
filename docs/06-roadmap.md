@@ -197,7 +197,7 @@ Prove the authority-to-agent chain before broad execution.
 - authority grants
 - draft agent manifests
 - approval gates
-- attestations
+- attestations, hash-bound, with staleness invalidation ([ADR-0009](adr/0009-adopt-waveforge-patterns.md))
 - evidence packets
 - agent lifecycle states
 - the first runtime export adapter — manifests are runtime-agnostic and deploy to the client's existing stack ([ADR-0003](adr/0003-runtime-agnostic-agent-manifests.md))

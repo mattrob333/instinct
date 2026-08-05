@@ -39,6 +39,18 @@ On-theme repos found in the account; each needs a keep / harvest / ignore call:
 The Buzz fork was not found under this account — locate or note where it lives before the
 Collaboration harvest.
 
+## Pattern sources (ideas, not code)
+
+Projects reviewed for mechanics worth adopting; nothing merges from them, and they stay their own
+products.
+
+| Source | What it is | What was taken |
+|---|---|---|
+| **Waveforge** (Matt's meta-builder; specs + `product-forge` skill, no repo in this account — lives in Matt's files) | A governed spec factory: idea → staffed personas → critique waves → ruled objections → hash-bound approvals → PR | Five patterns, adopted in [ADR-0009](adr/0009-adopt-waveforge-patterns.md): approval staleness invalidation (→ Governance, [signet.md](components/signet.md)); the four-layer build-spec method for Phase 2+; the plain-language surface rule; the listener contract (one question per turn, never answer for the human); never invent a number. Its wave machinery and critic roster were deliberately **not** adopted. |
+
+If Waveforge becomes a build dependency rather than a pattern source, bring its repo into this
+table properly with a URL and harvest plan.
+
 ## Harvest rules
 
 1. **Nothing moves in bulk.** A harvest is a named piece (a schema, a flow, an engine) landing in

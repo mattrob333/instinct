@@ -96,6 +96,9 @@ Data principles (full record standard in [specs/company-model.md](specs/company-
   seed store when a phase requires it, not before ([ADR-0007](adr/0007-prototype-before-infrastructure.md)).
 - **Runtimes are adapter targets, never the foundation**
   ([ADR-0003](adr/0003-runtime-agnostic-agent-manifests.md)).
+- **Phase-2+ build specs follow the four-layer method** — Surface → Orchestration → Harness →
+  Model, latency budget on every AI call, evals per job class
+  ([ADR-0009](adr/0009-adopt-waveforge-patterns.md)).
 
 ## Open architecture questions
 

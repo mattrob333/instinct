@@ -29,6 +29,9 @@
 >   ✕ reject, 0–3 score, constraint flag; (3) the post-call transcript parse (already below) is
 >   the backstop so nothing said is lost and a mid-call transcription failure degrades
 >   gracefully. Engineering choices (API, latency, consent, cost) are a Phase-1 map ticket.
+>   The listener obeys the **listener contract** ([ADR-0009](../adr/0009-adopt-waveforge-patterns.md),
+>   item 4): one question per turn, and it never answers on the client's behalf — a drafted fact
+>   is a *proposal*, never auto-promoted; a guessed answer that looks correct is the failure mode.
 > - **Salesperson-runnable** is a hard design constraint: a trained non-expert drives the session;
 >   the template, generated questions, and computed constraint hypothesis carry the expertise.
 
