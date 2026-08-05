@@ -106,7 +106,7 @@ const D = {
   ],
   agents:[
     {id:"wd", nm:"Wholesale Desk", st:"active", pill:"v", own:"owner: Maya T. · runs in Slack · issued Aug 12", scopes:["shopify:read","price-sheet:read","slack:#wholesale"]},
-    {id:"st", nm:"Sample Tracker", st:"draft · awaiting Maya", pill:"u", own:"owner: Sam · proposed from P1 workflow", scopes:["sheet:samples:rw","slack:#production"]},
+    {id:"st", nm:"Sample Tracker", st:"draft · awaiting Maya", pill:"u", own:"owner: Sam · proposed from P1 workflow", scopes:["read:sample_log","write:sample_status","slack:#production"]},
     {id:"cw", nm:"Churn Watch", st:"recommended", pill:"a", own:"no owner yet · surfaced by constraint queue #3", scopes:["shopify:subs:read"], rec:true},
     {id:"it", nm:"Inbox Triage (pilot)", st:"retired", pill:"u", own:"retired Jul 30 · evidence packet archived", scopes:["gmail:read"], dim:true}
   ],

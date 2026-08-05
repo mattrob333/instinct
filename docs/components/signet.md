@@ -55,13 +55,34 @@ Signet does not own a private document store — **the Company Model is Signet's
   holdings and capabilities (Capability service), rules (Governance). The task × holdings ×
   capabilities join runs against the model, not against a side database.
 
-## Setup prerequisites (queued for the next demo phase — Matt, 2026-08)
+## Operating model (confirmed by Matt, 2026-08 — ADR-0011)
 
-Before any agent can be assigned to an org member, Governance needs its own setup step, and the
-demo must show it: (1) **appoint the notary** — the person in charge of agent issuance (IAM/HR
-role), assigned from the org chart with an attested grant; (2) **attach the governing corpus** —
-the compliance documents, rule packs, frameworks, and SOPs the agent compiler draws from, each
-ingested into the Company Model with provenance. No notary + no corpus ⇒ no issuance.
+Three roles, three surfaces, one chain of authority — all client-side except oversight:
+
+- **Requester** — any employee. Plain-language chat surface; never sees a scope or a form. The
+  compiler builds the proposal from *their* role, tasks and holdings — which is why the org
+  audit (ADR-0002) and System Catalog are hard prerequisites: **no audit, no self-serve
+  requests**. Status states: compiling → queued → ruled → signed / denied, plus receipts when
+  their agent is refused at runtime.
+- **Notary** — the client-side responsible party, appointed from the org chart by the
+  accountable executive as an attested grant, with quarterly recertification and a named
+  deputy. Rules per scope (keep / narrow / deny), signs, handles stale re-approvals.
+- **Advisor** — portfolio-level oversight: recommends rulings, drafts rule-pack updates,
+  coaches the notary at the weekly review. **Never signs** (ADR-0011) — signature is client
+  authority; the advisor's product is judgment.
+
+Rulings happen at issuance (per manifest), not per action; runtime enforcement is automatic; so
+the notary does not become the company's constraint. Separation of duties: requester ≠ notary on
+their own request; protected scopes need the second approver the rule names.
+
+## Setup prerequisites — activation is a paid milestone
+
+Before any agent can be issued, Governance needs its own setup step, and it is sold as part of
+the agent-program upgrade (triggered by the first agent prescription from the constraint queue):
+(1) **appoint the notary** — assigned from the org chart with an attested grant;
+(2) **attach the governing corpus** — the compliance documents, rule packs, frameworks, and SOPs
+the agent compiler draws from, each ingested into the Company Model with provenance.
+No notary + no corpus ⇒ no issuance.
 
 Surface naming (Matt, 2026-08): the user-facing surface of this service is the **Agent Builder** —
 where agents are built *is* where they are governed, one motion — and the **Agents** area is the

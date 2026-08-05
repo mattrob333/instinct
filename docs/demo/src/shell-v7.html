@@ -85,10 +85,10 @@
       version:"compiled proposal · unsigned", model:"claude-haiku-4-5", modelNote:"proposed — cheap, fast reminder loops; escalates nothing",
       runtime:"Slack · #production",
       prompt:"You are the Sample Tracker for Driftline Coffee Roasters.\n\nYou watch the sample log and keep batches moving. When a sample sits in one status for more than 24 hours, post a reminder in #production naming the batch and the next step.\n\nYou never contact cafés. You never touch prices. You report; humans act.",
-      mcp:[["google-sheets-mcp","sample log · narrowed to batch, roast date, status"],["slack","runtime-native · post to #production only"]],
+      mcp:[["google-sheets-mcp","sample log + price sheet (price columns excluded)"],["slack","runtime-native · post to #production only"]],
       skills:[["batch-watch","stalled-sample detection against the log"],["daily-digest","one morning summary of open samples"]],
-      scopes:[["sheet:samples:rw","narrowed by Maya — batch, roast date, status columns only"],["slack:#production","inherited · Sam holds it"]],
-      proh:["Contacting cafés or anyone outside the workspace","Reading the price sheet (escalation was withdrawn)","Updating Shopify — auto-trimmed, Sam doesn't hold it"],
+      scopes:[["read:sample_log","inherited · Sam holds it directly"],["write:sample_status","inherited · Sam holds it directly"],["read:price_sheet","escalated under P-2.3 · narrowed by Maya — price columns excluded"],["slack:#production","inherited · Sam holds it"]],
+      proh:["Contacting cafés or anyone outside the workspace (P-4.1)","Reading wholesale price or margin columns — excluded under P-2.3","Updating Shopify orders — auto-trimmed, Sam doesn't hold it"],
       oversight:[["Overseer","Sam — requester and named owner"],["Approval required","Maya's signature before issuance — pending 9 days"],["Override","standard: pause command or attestation revocation"]],
       lifecycle:[["Compiled","from Sam's role, tasks & holdings"],["Status","in the Agent Builder queue · awaiting Maya T."],["Recertification","starts at issuance · 90-day cycle"]],
       hash:"— unsigned" },
@@ -219,7 +219,7 @@
       st:{ nm:"Sample Tracker", blocks:[
         ["Identity & ownership",[["Agent ID","DL-AG-002 · compiled proposal, unsigned"],["Purpose","sample batch chasing in #production"],["Business owner","Sam (requester)"],["Overseer","Sam · approval: Maya T."],["Provider · model","Anthropic · claude-haiku-4-5 (proposed)"]]],
         ["Risk classification",[["Intended use","internal reminders only"],["Annex III category","none"],["Assessment","minimal — no external contact, no personal data"]]],
-        ["Authority & permissions",[["Systems","sample log (narrowed: batch, roast date, status) · Slack #production"],["Auto-trimmed","Shopify orders — requester doesn't hold it"],["Escalation","price-sheet read was escalated under P-2.3, then withdrawn"]]],
+        ["Authority & permissions",[["Systems","sample log · price sheet (price columns excluded) · Slack #production"],["Auto-trimmed","Shopify orders — requester doesn't hold it"],["Escalations","send:external_email refused under P-4.1 · price-sheet read narrowed by Maya under P-2.3"]]],
         ["Lifecycle",[["Status","in the Agent Builder queue · awaiting signature 9 days — the open exception"],["Nothing runs","until signed; no credentials exist yet"]]]
       ]},
       cw:{ nm:"Churn Watch", blocks:[

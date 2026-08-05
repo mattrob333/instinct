@@ -99,7 +99,8 @@ Verify with Playwright (chromium is pre-installed in the Claude remote env at
 | v3.6 | Priorities theory-of-constraints interactive simulation |
 | v4.0 | "Governance · Notary" stop → **Agent Builder**; Agents = built-agent catalog; Home rebuilt as the **advisor portfolio** (company switcher + retainer-client status; client view keeps the operator home) |
 | v4.1 | Agent Builder moved **above** Agents (Matt): queue prescribes → Builder signs → Agents is the inventory of what was issued |
-| v5.0 | Systems folded into the Company Model page (journey → 11 stops); per-agent **detail pages** off the inventory (prompt, model, MCP, skills, scopes, oversight); evidence stop rebuilt as the **Agent Audit Register** per ADR-0010 (current) |
+| v5.0 | Systems folded into the Company Model page (journey → 11 stops); per-agent **detail pages** off the inventory (prompt, model, MCP, skills, scopes, oversight); evidence stop rebuilt as the **Agent Audit Register** per ADR-0010 |
+| v5.1 | **Signet recast to Driftline** (seed module + inline strings: Sam Delgado requester, Maya Torres notary, sample-tracker agent, Driftline Base v1.2 rules P-2.3/P-4.1/P-6.0); **activation strip** on the Agent Builder (notary + corpus + gate, per ADR-0011); Agent Builder client view = requester lens (current) |
 
 ---
 
@@ -110,25 +111,21 @@ folded into the Company Model page, per-agent detail pages, and the Audit Regist
 Matt has seen the Agents/Agent Builder area; he has **not yet reviewed** the portfolio Home, the
 agent detail pages, or the Audit Register — expect critique rounds; his bar is Apple-grade.
 
-**Pending Matt's confirmation — the Agent Builder operating model** (proposed 2026-08-05 in
-chat, not yet an ADR): three roles, three surfaces — requester (any employee, plain language),
-notary (client-side responsible party, appointed from the org chart with an attested grant),
-advisor (oversees and recommends, **never signs**). Activation = appoint the notary + attach the
-governing corpus, sold as a paid milestone triggered by the first agent prescription. If Matt
-confirms, write the ADR + the operating-model section in `docs/components/signet.md`, then:
+**The Agent Builder operating model is confirmed and shipped (v5.1, ADR-0011):** three roles,
+three surfaces — requester / notary / advisor, and the advisor never signs. The Signet embed is
+recast to Driftline (the seed lives gzip+base64 in the bundle's `__bundler/manifest` block —
+the recast script pattern is in this session's history; the seed module itself is the
+documented retarget seam). The Agent Builder stop carries the activation strip and a client
+(requester-lens) view.
 
-1. **Recast the Signet seed to Driftline** — the embedded `signet-dark.html` still shows
-   Dana/Ray/Northline Supply and the AP Controls pack; its Requester/Notary switcher already
-   *is* the employee side and notary side, so this is a cast change, not a new build.
-2. **Add the activation moment** to the Agent Builder stop — notary appointment attestation +
-   attached corpus ("no notary + no corpus ⇒ no issuance", per signet.md Setup prerequisites).
-3. **Map the view switcher** on the Agent Builder — Client view = requester lens.
+**Matt has not yet reviewed:** the portfolio Home, the agent detail pages, the Audit Register,
+the recast Signet, or the activation strip — expect critique rounds; his bar is Apple-grade.
 
 Also queued (documented, not started):
 
-- Retarget the Signet seed data (`signet-dark.html`) from its original demo content to Driftline.
-- Notary-setup step (appoint notary + attach governance corpus) — see "Setup prerequisites" in
-  [`docs/components/signet.md`](../components/signet.md). Deferred to next phase by decision.
+- A fuller notary-setup *flow* (walking through the appointment and corpus ingestion as
+  screens, not just the activation strip) — see "Setup prerequisites" in
+  [`docs/components/signet.md`](../components/signet.md).
 - Open Phase 1 tickets: [#14](https://github.com/mattrob333/instinct/issues/14),
   [#15](https://github.com/mattrob333/instinct/issues/15),
   [#9](https://github.com/mattrob333/instinct/issues/9),
