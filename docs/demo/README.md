@@ -124,6 +124,11 @@ documented retarget seam). The Agent Builder stop carries the activation strip a
 reviewed:** the portfolio Home, the agent detail pages, and the Audit Register — expect
 critique rounds; his bar is Apple-grade.
 
+**Wesco design-partner track:** the ranked build list for the enterprise demo lives in
+[`docs/partners/wesco-design-partner-brief.md`](../partners/wesco-design-partner-brief.md) —
+first items: the enterprise AP/SOX Signet seed (the *original* Signet cast, re-warmed),
+the privileged-creator demo, and the runtime-SoD rule.
+
 Also queued (documented, not started):
 
 - A fuller notary-setup *flow* (walking through the appointment and corpus ingestion as
