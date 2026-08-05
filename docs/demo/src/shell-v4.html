@@ -13,6 +13,12 @@
   .cm4-sec .sd{font-size:13.5px; color:var(--muted); margin:0 0 20px; max-width:70ch}
   .cm4 .cm-grid{padding:0}
   .cm4 .vcx-step{min-width:172px}
+  .cm4-chaindesc{border:1px solid var(--line); border-top:0; background:var(--surface); padding:16px 20px; display:flex; gap:24px; align-items:baseline}
+  .cm4-chaindesc.hot{border-left:3px solid var(--amber-mark)}
+  .cm4-chaindesc b{font-size:14px; font-weight:640; white-space:nowrap}
+  .cm4-chaindesc.hot b{color:var(--amber)}
+  .cm4-chaindesc p{margin:0; font-size:13px; color:var(--muted); line-height:1.55; max-width:88ch}
+  .cm4-chainhint{font-size:11.5px; color:var(--faint); margin:8px 2px 0}
   .cm4-org{text-align:center; border:1px solid var(--line); background:var(--surface); padding:26px 20px}
   .cm4-org svg{width:min(880px,100%); height:auto}
   .cm4-foot{margin-top:56px; border-top:1px solid var(--line); padding-top:16px; font-size:12.5px; color:var(--faint); display:flex; gap:24px; flex-wrap:wrap}
@@ -161,9 +167,15 @@
         return '<div class="cm-cell" style="grid-area:'+s.a.replace("a-","")+'"><span class="t">'+ctx.esc(t)+'<span>'+corner+'</span></span><ul>'
           + (s.items||[]).map(function(it){ return '<li class="'+(it[1]==="u"?"u":it[1]==="hot"?"hot":"")+'">'+ctx.esc(it[0])+'</li>'; }).join("") + '</ul></div>';
       }).join("")+'</div>';
-      var chain = '<div class="vcx-flow">'+Dd.chain.map(function(c){
-        return '<div class="vcx-step'+(c.hot?" hotstep":"")+'"><span class="nm">'+ctx.esc(c.nm)+'</span><small>'+ctx.esc(c.stat)+'</small></div>';
+      var selChain = (ctx.S.mChain != null) ? ctx.S.mChain : Dd.chain.findIndex(function(c){ return c.hot; });
+      var chain = '<div class="vcx-flow">'+Dd.chain.map(function(c,i){
+        return '<div class="vcx-step'+(c.hot?" hotstep":"")+(i===selChain?" lit":"")+'" data-vcx="'+i+'" role="button" tabindex="0"><span class="nm">'+ctx.esc(c.nm)+'</span><small>'+ctx.esc(c.stat)+'</small></div>';
       }).join("")+'</div>';
+      var cSel = Dd.chain[selChain];
+      if(cSel && cSel.desc){
+        chain += '<div class="cm4-chaindesc'+(cSel.hot?" hot":"")+'"><b>'+ctx.esc(cSel.nm)+'</b><p>'+ctx.esc(cSel.desc)+'</p></div>';
+      }
+      chain += '<p class="cm4-chainhint">Click a step to read it.</p>';
       var exportPane = open ? '<div class="exportpane"><div class="eh"><span class="microlab" style="color:var(--accent)">company-model.md · ready</span>'
         + '<button class="btn" data-dl style="margin-left:auto">Download .md</button><button class="btn ghost" data-closeex>Close</button></div>'
         + '<pre>'+ctx.esc(modelMarkdown(Dd))+'</pre></div>' : "";
@@ -199,6 +211,11 @@
     },
     wire:function(root, ctx){
       var b;
+      root.querySelectorAll("[data-vcx]").forEach(function(el){
+        function pick(){ ctx.setS(function(s){ s.mChain = +el.dataset.vcx; }); }
+        el.addEventListener("click", pick);
+        el.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pick(); } });
+      });
       if((b=root.querySelector("[data-export]"))) b.addEventListener("click", function(){ ctx.setS(function(s){ s.modelExport=true; }); });
       if((b=root.querySelector("[data-closeex]"))) b.addEventListener("click", function(){ ctx.setS(function(s){ s.modelExport=false; }); });
       if((b=root.querySelector("[data-dl]"))) b.addEventListener("click", function(){

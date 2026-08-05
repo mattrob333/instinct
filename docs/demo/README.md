@@ -1,8 +1,9 @@
 # Instinct clickable demo
 
 The full end-to-end clickable prototype of Instinct: a single-file SPA that walks the entire
-product story — intake → research → diagnostic session → constraint reveal → company model (with
-systems) → priorities → agent builder → agents → audit register → weekly review → home — with seed data for
+product story — home (advisor portfolio) → intake → research → diagnostic session → constraint
+reveal → company model (with systems) → priorities → agent builder → agent roster → audit
+register → weekly review — with seed data for
 the fictional demo company **Driftline Coffee Roasters** ([demo-company spec](../specs/demo-company.md)).
 
 Built for carrying a colleague or prospect through the product on a call: every screen has an
@@ -100,7 +101,8 @@ Verify with Playwright (chromium is pre-installed in the Claude remote env at
 | v4.0 | "Governance · Notary" stop → **Agent Builder**; Agents = built-agent catalog; Home rebuilt as the **advisor portfolio** (company switcher + retainer-client status; client view keeps the operator home) |
 | v4.1 | Agent Builder moved **above** Agents (Matt): queue prescribes → Builder signs → Agents is the inventory of what was issued |
 | v5.0 | Systems folded into the Company Model page (journey → 11 stops); per-agent **detail pages** off the inventory (prompt, model, MCP, skills, scopes, oversight); evidence stop rebuilt as the **Agent Audit Register** per ADR-0010 |
-| v5.1 | **Signet recast to Driftline** (seed module + inline strings: Sam Delgado requester, Maya Torres notary, sample-tracker agent, Driftline Base v1.2 rules P-2.3/P-4.1/P-6.0); **activation strip** on the Agent Builder (notary + corpus + gate, per ADR-0011); Agent Builder client view = requester lens (current) |
+| v5.1 | **Signet recast to Driftline** (seed module + inline strings: Sam Delgado requester, Maya Torres notary, sample-tracker agent, Driftline Base v1.2 rules P-2.3/P-4.1/P-6.0); **activation strip** on the Agent Builder (notary + corpus + gate, per ADR-0011); Agent Builder client view = requester lens |
+| v5.2 | **Home moved to stop 1** (demo opens on the portfolio; "Enter workspace" → Intake); Agents → **Agent Roster**; value-chain steps on the Company Model are **clickable** with a description panel; Priorities gains the ⚠ marker on the binding bar, subtle left-to-right flow arrows, and **expandable queue rows** (constraint story + relief plan, agents described); redundant Agent Builder header row removed (current) |
 
 ---
 
@@ -118,8 +120,9 @@ the recast script pattern is in this session's history; the seed module itself i
 documented retarget seam). The Agent Builder stop carries the activation strip and a client
 (requester-lens) view.
 
-**Matt has not yet reviewed:** the portfolio Home, the agent detail pages, the Audit Register,
-the recast Signet, or the activation strip — expect critique rounds; his bar is Apple-grade.
+**Matt has reviewed** the Agent Builder area (v5.2 incorporates his notes). **Not yet
+reviewed:** the portfolio Home, the agent detail pages, and the Audit Register — expect
+critique rounds; his bar is Apple-grade.
 
 Also queued (documented, not started):
 

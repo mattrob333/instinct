@@ -27,11 +27,24 @@
   .pipefoot .stagemsg b{color:var(--ink)}
 
   .toc-queue{margin-top:30px}
-  .toc-queue .microlab{display:block; margin-bottom:12px}
+  .toc-queue .microlab{display:block; margin-bottom:4px}
+  .toc-queue .qhint{font-size:11.5px; color:var(--faint); margin:0 0 12px}
   .qrow .surfaces{font-size:10.5px; font-family:ui-monospace,"SF Mono",Menlo,monospace; color:var(--faint); letter-spacing:.05em}
   .qrow.newly{animation:surface .8s ease}
   @keyframes surface{from{background:var(--amber-soft)} to{}}
-  @media (prefers-reduced-motion:reduce){ .pseg .bar{transition:none} .qrow.newly{animation:none} }
+  .toc .qrow{cursor:pointer}
+  .toc .qrow:hover{border-color:var(--line-strong)}
+  .toc .qrow .open{font-size:11px; color:var(--faint); flex:none}
+  .qx{border:1px solid var(--line); border-top:0; background:var(--surface); padding:16px 20px 18px; margin:-11px 0 10px}
+  .qx.hot{border-left:3px solid var(--amber-mark)}
+  .qx > p{margin:0 0 12px; font-size:13px; color:var(--muted); line-height:1.6; max-width:92ch}
+  .qx-row{display:flex; gap:12px; align-items:baseline; padding:7px 0; border-top:1px dashed var(--line); font-size:12.5px; line-height:1.5}
+  .qx-row .qx-tag{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:9.5px; letter-spacing:.08em; text-transform:uppercase; border:1px solid var(--line-strong); padding:1px 8px; flex:none; color:var(--muted)}
+  .qx-row .qx-tag.agent{color:var(--accent); border-color:var(--accent)}
+  .parrow{align-self:center; flex:none; color:var(--faint); font-size:15px; opacity:.6; padding-bottom:34px}
+  .pseg .bar .warn{position:absolute; top:-26px; left:50%; transform:translateX(-50%); font-size:15px; color:var(--amber); animation:wpulse 1.8s ease-in-out infinite}
+  @keyframes wpulse{0%,100%{opacity:.5} 50%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){ .pseg .bar{transition:none} .qrow.newly{animation:none} .pseg .bar .warn{animation:none} }
 </style>
 <script>
 "use strict";
@@ -61,6 +74,37 @@
     {id:"roast", b:"Roast capacity ceiling", s:"60kg × 2 runs/wk caps growth ~$2.4M", m:"84% utilized"},
     {id:"retain", b:"Subscription churn is untracked", s:"can't manage what isn't measured — measure intervention queued", m:"churn: —"}
   ];
+  /* the expanded story per constraint: what it is, and how it gets relieved */
+  var EXPL = {
+    wholesale:{ what:"Every new café goes through one person's hands: Maya roasts the sample batches herself between production runs, and the quote that follows is assembled by hand from Gmail threads — no template, no price sheet in the box. Mean lag: 9.2 days, and cafés decide in that window. The highest-margin channel stalls behind a single founder's week.",
+      plan:[
+        ["process","48-hour sample workflow — samples become a production line with an SLA: price sheet in the box, follow-up booked before the box ships (P1 · on track)."],
+        ["agent","Wholesale Desk — active. Drafts every quote from the price sheet, posts standing-order reminders, flags accounts quiet for 21 days. Draft-only by manifest: a human sends everything, and it may never quote an off-sheet price or promise a ship date."],
+        ["agent","Sample Tracker — awaiting Maya's signature. Watches the sample log and chases stalled batches in #production, so no café waits in silence."],
+        ["org","Standing-order conversions — reorders move out of the founder's text thread to named account owners (P3 · ahead)."]
+      ]},
+    roast:{ what:"The 60kg roaster runs twice a week at 84% utilization, and the roast profiles live in Jonah's head rather than in documents. The moment wholesale unblocks, demand lands here — the queue already knows it, and the measure is already running.",
+      plan:[
+        ["org","Second roast shift — add trained capacity before the wall, not after it."],
+        ["process","Document the roast profiles so anyone trained can run them — capacity stops being one person's feel."],
+        ["note","No agent here. An agent can't roast coffee — this constraint is relieved by people and process. That's the point: agents are one intervention type, not the product."]
+      ]},
+    retain:{ what:"410 subscribers, and nobody can quote the churn number — the data sits in Shopify but no one reads it. You can't manage what isn't measured, so the first intervention is a measurement, not a fix.",
+      plan:[
+        ["agent","Churn Watch — recommended, no owner yet. Read-only on subscription status: computes monthly churn and posts one weekly digest. It cannot be compiled until an owner requests it — authority starts with a person, never with a template."],
+        ["process","Winback flow — designed once churn has a number to aim at."]
+      ]},
+    fulfil:{ what:"The proof the method works. Pack & ship was the binding constraint two quarters ago; a second packer and a rebuilt pack line brought fulfillment inside the 48-hour promise. Retired rows never leave this page — they are the throughput evidence the retainer renews on.",
+      plan:[
+        ["history","Kept on the queue as history — the before/after is part of the evidence packet."]
+      ]}
+  };
+  function qxHtml(ctx, id, hot){
+    var e = EXPL[id]; if(!e) return "";
+    return '<div class="qx'+(hot?" hot":"")+'"><p>'+ctx.esc(e.what)+'</p>'
+      + e.plan.map(function(p){ return '<div class="qx-row"><span class="qx-tag'+(p[0]==="agent"?" agent":"")+'">'+ctx.esc(p[0])+'</span><span>'+ctx.esc(p[1])+'</span></div>'; }).join("")
+      + '</div>';
+  }
 
   registerScreen("priorities", {
     title:"Priorities", crumb:"priorities",
@@ -69,6 +113,7 @@
       "This page is the theory of constraints, working. Say the one law: a business moves at the speed of its narrowest point.",
       "Hit the button and let them watch: relieve the bottleneck, and the pace doesn't become infinite — it moves to the next narrowest point. Already found, already measured.",
       "That's why the retainer renews itself: the queue is never empty, and the next answer is always already on it.",
+      "Every queue row opens — the constraint's story and its relief plan, agents included. That's the answer to 'what would you actually do about it?'",
       "The simulation is illustrative — the real queue re-ranks from weekly review data, never from a button."
     ]},
     render:function(ctx){
@@ -79,9 +124,10 @@
         var relieved = (st>=1 && g.id==="wholesale") || (st>=2 && g.id==="roast") || g.id==="pack";
         var ms = g.ms[st] || g.ms[0];
         return '<div class="pseg '+(bind?"bind":relieved?"relieved":"")+'">'
-          + '<div class="bar" data-cap="'+cap+'" style="height:8%"><span class="cap">'+cap+'%</span></div>'
+          + '<div class="bar" data-cap="'+cap+'" style="height:8%">'+(bind?'<span class="warn">⚠</span>':'')+'<span class="cap">'+cap+'%</span></div>'
           + '<span class="nm">'+ctx.esc(g.nm)+'</span><span class="ms">'+ctx.esc(ms)+'</span></div>';
-      }).join("");
+      }).join('<span class="parrow">→</span>');
+      var qSel = ctx.S.tocQ || null;
       var order = QUEUE.slice(st).concat(QUEUE.slice(0,st));
       var rows = order.map(function(q,i){
         var isNow = q.id===stage.bind;
@@ -90,22 +136,27 @@
         var cls = "qrow"+(isNow?" now":done?" retired":" next")+(isNow&&st>0?" newly":"");
         var m = done ? "relieved" : q.m;
         var sur = (!isNow&&!done) ? '<span class="surfaces">surfaces when NOW retires</span>' : "";
-        return '<div class="'+cls+'"><span class="rank">'+rank+'</span>'
+        var open = qSel===q.id;
+        return '<div class="'+cls+'" data-qx="'+q.id+'" role="button" tabindex="0"><span class="rank">'+rank+'</span>'
           + '<div class="what"><b>'+ctx.esc(q.b)+'</b><span>'+ctx.esc(q.s)+'</span> '+sur+'</div>'
-          + '<span class="m"'+(isNow?' style="color:var(--amber)"':done?' style="color:var(--green)"':'')+'>'+ctx.esc(m)+'</span></div>';
+          + '<span class="m"'+(isNow?' style="color:var(--amber)"':done?' style="color:var(--green)"':'')+'>'+ctx.esc(m)+'</span>'
+          + '<span class="open">'+(open?"▾":"▸")+'</span></div>'
+          + (open ? qxHtml(ctx, q.id, isNow) : "");
       }).join("")
-      + '<div class="qrow retired"><span class="rank">✓</span><div class="what"><b>Fulfillment backlog</b><span>retired last quarter — pack/ship now inside the 48h promise</span></div><span class="m">resolved</span></div>';
+      + '<div class="qrow retired" data-qx="fulfil" role="button" tabindex="0"><span class="rank">✓</span><div class="what"><b>Fulfillment backlog</b><span>retired last quarter — pack/ship now inside the 48h promise</span></div><span class="m">resolved</span><span class="open">'+(qSel==="fulfil"?"▾":"▸")+'</span></div>'
+      + (qSel==="fulfil" ? qxHtml(ctx, "fulfil", false) : "");
       return '<div class="toc">'
         + '<div class="toc-hero"><span class="microlab" style="color:var(--accent)">Priorities · the constraint queue</span>'
         + '<h1>One bottleneck at a time.</h1>'
         + '<p class="thesis">A business moves at the speed of its <b>narrowest point</b> — nothing else matters until that point widens. And the theory of constraints makes one promise worth demonstrating: <b>relieve the bottleneck, and the next one surfaces.</b> Instinct already knows where.</p></div>'
-        + '<div class="pipewrap"><div class="pipehead"><span class="microlab">Flow through Driftline · bar height = how much each stage can carry</span>'
+        + '<div class="pipewrap"><div class="pipehead"><span class="microlab">Flow through Driftline · left to right, bean to renewal · bar height = how much each stage can carry</span>'
         + '<span class="chainspeed">Chain speed set by: <b>'+ctx.esc(stage.speed)+'</b></span></div>'
         + '<div class="pipe">'+pipe+'</div>'
         + '<div class="pipefoot"><p class="stagemsg">'+stage.msg+'</p>'
         + '<button class="btn primary" data-toc>'+ctx.esc(stage.btn)+'</button>'
         + '<span class="simnote">SIMULATION · ILLUSTRATIVE — THE REAL QUEUE RE-RANKS FROM WEEKLY REVIEW DATA</span></div></div>'
-        + '<div class="toc-queue"><span class="microlab">The queue · every bottleneck found on the diagnostic, ranked by throughput impact</span>'+rows+'</div>'
+        + '<div class="toc-queue"><span class="microlab">The queue · every bottleneck found on the diagnostic, ranked by throughput impact</span>'
+        + '<p class="qhint">Click a row for the constraint’s story and its relief plan.</p>'+rows+'</div>'
         + '<div class="card" style="margin-top:26px"><h5>Interventions in flight · against NOW</h5>'
         + ctx.D.interventions.map(function(iv){ return '<div class="rowline"><span><span class="prio-num">'+iv.p+'</span>'+ctx.esc(iv.b)+'</span><span class="who">'+ctx.esc(iv.type)+'</span>'+ctx.pill(iv.pill, iv.st)+'</div>'; }).join("")
         + '</div></div>';
@@ -118,6 +169,11 @@
       var btn = root.querySelector("[data-toc]");
       if(btn) btn.addEventListener("click", function(){
         ctx.setS(function(s){ s.toc = ((s.toc||0)+1) % 3; });
+      });
+      root.querySelectorAll("[data-qx]").forEach(function(el){
+        function tog(){ ctx.setS(function(s){ s.tocQ = (s.tocQ===el.dataset.qx) ? null : el.dataset.qx; }); }
+        el.addEventListener("click", tog);
+        el.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); tog(); } });
       });
     }
   });

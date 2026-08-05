@@ -62,18 +62,24 @@ const D = {
     consent:"Recording & transcription on — Driftline consented at scheduling; audio stays in this workspace."
   },
   chain:[
-    {id:"source", nm:"Source", stat:"2 importers · spot buys", done:true},
-    {id:"roast", nm:"Roast", stat:"2×/wk · 60kg cap", done:true},
-    {id:"pack", nm:"Pack & Ship", stat:"48h of roast", done:true},
-    {id:"subs", nm:"Subscriptions", stat:"410 subs · 38% rev", done:true},
+    {id:"source", nm:"Source", stat:"2 importers · spot buys", done:true,
+      desc:"Green arrives from two importers on spot buys — no annual contracts, no priced backup lot. Price swings hit margin directly, and a missed lot is a menu gap. The best-in-class move: contract the year with a backup already priced."},
+    {id:"roast", nm:"Roast", stat:"2×/wk · 60kg cap", done:true,
+      desc:"Jonah runs the 60kg roaster twice a week at 84% utilization, and the profiles live in his head, not in documents. This is the stage the constraint queue already knows surfaces next the moment wholesale unblocks."},
+    {id:"pack", nm:"Pack & Ship", stat:"48h of roast", done:true,
+      desc:"Priya's line gets every order out within 48 hours of roast — the strongest link in the chain, and the proof that the freshness promise can be run as an operation. Retired as a constraint last quarter; kept as history."},
+    {id:"subs", nm:"Subscriptions", stat:"410 subs · 38% rev", done:true,
+      desc:"410 subscribers on Shopify — roughly 38% of revenue and the steadiest cash in the business. Churn is not yet measured, and you can't manage what isn't measured: that gap is row 3 on the constraint queue."},
     {id:"wholesale", nm:"Wholesale", stat:"9.2d sample → quote", hot:true, lit:true,
+      desc:"The binding constraint. A café asks for samples; Maya roasts them personally between production runs; quotes are assembled by hand from Gmail threads. 9.2 days from sample to quote against a 48-hour best-in-class standard — with the founder as the key person. Two interventions active.",
       bic:"Samples ship <span class=\"k\">within 48 hours</span> with the price sheet in the box, and the follow-up call is booked before the box does.",
       tps:["Who roasts the sample batches today?","What happens after a café tastes one?","Where do quotes live right now?","Who owns a wholesale account after it signs?"],
       facts:[{state:"v", txt:"Sample-to-quote averages 9.2 days across the last 12 café leads", src:"stated on call · 38:04"},
              {state:"v", txt:"Quotes are one-off emails — no template, no price sheet", src:"stated on call · 37:41"}],
       drafted:{txt:"“Maya roasts every sample herself, between production runs” — capture as key-person risk?"},
       measure:{big:"9.2d", lbl:"sample → quote<br>target: 48h"}},
-    {id:"retain", nm:"Retain", stat:"churn untracked"}
+    {id:"retain", nm:"Retain", stat:"churn untracked",
+      desc:"What happens after the first order: subscriber churn is untracked and wholesale reorders live in one founder's text thread. Nobody owns retention as a responsibility — the org echo of the same constraint."}
   ],
   reveal:{
     order:["cr","kr","vp","ch","cs","co","kp","ka","rv"],

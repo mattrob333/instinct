@@ -107,12 +107,15 @@
       hash:"#c414…77" }
   };
 
-  /* ---------- AGENTS · inventory + detail ---------- */
+  /* the demo opens on the advisor portfolio — Home is stop 1 */
+  S.route = "home";
+
+  /* ---------- AGENT ROSTER · inventory + detail ---------- */
   registerScreen("agents", {
-    title:"Agents", crumb:"agents", live:false,
+    title:"Agent Roster", crumb:"agents", live:false,
     views:["advisor","client"],
     notes:{ advisor:[
-      "This is the inventory of every agent built for this team — each one came out of the Agent Builder, and nothing here was browsed into existence.",
+      "This is the roster of every agent built for this team — each one came out of the Agent Builder, and nothing here was browsed into existence.",
       "Click any card. The detail page is the manifest made readable: the actual system prompt, the model and why it's pinned, MCP servers, skills, and every scope with the rule or holding it cites.",
       "The prohibited list is as important as the allowed list — it's what makes the client trust the working list.",
       "Churn Watch has no configuration on purpose: no owner yet, so nothing could be compiled. Authority starts with a person, never with a template."
@@ -172,7 +175,7 @@
       }).join("");
       var head2 = client
         ? "Your agents · every one has a named owner, a place it runs, and the exact things it may touch"
-        : "The agent inventory · every agent built for this team — prescribed from the constraint queue, never browsed";
+        : "The agent roster · every agent built for this team — prescribed from the constraint queue, never browsed";
       var foot = client
         ? "Four states, one card: proposed, waiting on a signature, working, retired. Click any agent to see exactly how it is set up — prompt, model, and everything it may touch."
         : "Click any card for the full configuration — system prompt, model, MCP servers, skills, scopes with citations. Recommended cards are born from the queue; drafts are signed in the Agent Builder; retired agents keep their evidence packets.";

@@ -96,6 +96,7 @@
   .gov3-act .cv b{color:var(--ink); font-weight:600}
   .gov3-act .cell.gate .cl{color:var(--red)}
   .gov3-act .cell.gate .cv{color:var(--muted)}
+  .gov3-act .cell.link{flex:0 0 auto; display:flex; align-items:center; padding:10px 18px}
 </style>
 <script>
 "use strict";
@@ -392,7 +393,7 @@
       "Sam asks for an agent in plain language; the AI compiles a manifest with every scope cited to a rule or holding. Nobody fills in a form.",
       "Switch to Maya — the notary — to rule per scope: keep, narrow, deny. Price columns are blocked from single-approver grants by rule P-2.3.",
       "You advise; you never sign. The signature is Maya's — it's their company, their rules, their authority. That's the trust story, and it's why this isn't a bottleneck on you.",
-      "What leaves this screen lands in the Agents inventory — the next stop. Refused actions come back as receipts."
+      "What leaves this screen lands on the Agent Roster — the next stop. Refused actions come back as receipts."
     ],
     client:[
       "This is the requester lens — what any employee sees. Describe the job in plain language; the compiler and the rules do the rest.",
@@ -401,17 +402,13 @@
     ]},
     render:function(ctx){
       var client = ctx.view === "client";
-      var head = client
-        ? 'Request an agent · describe the job in plain language — the rules and the signature happen behind it'
-        : 'Agent Builder · Signet Notary — request in plain language → compile → rule per scope → sign → receipts';
       var act = '<div class="gov3-act">'
         + '<div class="cell"><span class="cl">Notary · appointed</span><span class="cv"><b>Maya Torres</b> · Founder/CEO — attested grant on the ledger · recertifies quarterly (P-6.0)'+(client?'':' · <b>the advisor never signs</b>')+'</span></div>'
         + '<div class="cell"><span class="cl">Governing corpus · attached</span><span class="cv"><b>Driftline Base v1.2</b> · 3 rules — compiled from Driftline’s pricing policy and ops SOPs, ingested into the company model with provenance</span></div>'
         + '<div class="cell gate"><span class="cl">The gate</span><span class="cv">No notary + no corpus ⇒ <b>no issuance</b>. Activation is a setup step of the agent program, not a settings page.</span></div>'
+        + '<div class="cell link"><a class="btn" href="https://claude.ai/code/artifact/4ecbc807-98b4-4900-a5fe-166bae6df6e1" target="_blank" rel="noopener">Open full screen ↗</a></div>'
         + '</div>';
       return '<div class="gov3">'
-        + '<div class="gov3-head"><span class="microlab">'+head+'</span>'
-        + '<a class="btn" href="https://claude.ai/code/artifact/4ecbc807-98b4-4900-a5fe-166bae6df6e1" target="_blank" rel="noopener">Open full screen ↗</a></div>'
         + act
         + '<iframe id="signetframe" title="Signet Notary demo"></iframe></div>';
     },
