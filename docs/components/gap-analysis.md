@@ -41,6 +41,16 @@ case where there is no call.
 - Prescribed interventions, of which a governed agent is only one type
   ([07-mental-model](../archive/07-mental-model.md): "Agents are one intervention type, not the product itself")
 
+## The surface: Priorities is the constraint queue
+
+Theory of constraints, as a page (Matt, 2026-08): the service keeps **every bottleneck it has
+found**, ranked by throughput impact. Exactly one is **NOW** — the current constraint, the only
+amber in the app, the only row Home shows. The rest wait their turn, each already carrying its
+measure; retiring the current constraint **promotes the next** — already known, already measured,
+no new diagnosis needed. Retired constraints stay on the page as history, which is the throughput
+evidence the retainer renews on. This is why the weekly operating review always has an answer to
+"what's next?"
+
 ## Open questions
 
 - Is the constraint computed, advisory, or advisor-confirmed? The spec's close has the advisor and

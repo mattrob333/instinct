@@ -32,6 +32,20 @@
 >   The listener obeys the **listener contract** ([ADR-0009](../adr/0009-adopt-waveforge-patterns.md),
 >   item 4): one question per turn, and it never answers on the client's behalf — a drafted fact
 >   is a *proposal*, never auto-promoted; a guessed answer that looks correct is the failure mode.
+> - **Every surface has three temporal states — Prepared, Live, Reconcile:** *Prepared* (pre-call):
+>   the workspace opens on the Diagnostic, canvas pre-shaded with unverified counts, 2–3 generated
+>   questions per section, org chart rendered from the roster email; Home is a skeleton
+>   ("diagnostic scheduled, N facts awaiting verification") — Home earns its content only after a
+>   constraint is agreed. *Live* (in-call): **Present mode** is what the client sees on the screen
+>   share — the section's BIC statement plus its 2–3 questions in large type, nothing else; the
+>   transcript never scrolls on screen; drafted facts accumulate in a quiet counter. **Work mode**
+>   (the three-lane view) is the advisor's ten-second section-close view: confirm/kill drafts,
+>   score 0–3 with the client watching, flag, next section. *Reconcile* (post-call): full-transcript
+>   parse proposes enrichments, advisor resolves and publishes, report generates, Home lights up.
+> - **Parsing is three passes, not one button:** pass 1 continuous (audio → draft cards), pass 2
+>   at each section close (sweep of that section's transcript), pass 3 post-call (full transcript
+>   → enrichments → advisor approval → publish). If live transcription fails, the session still
+>   works — pass 3 carries the whole load.
 > - **Salesperson-runnable** is a hard design constraint: a trained non-expert drives the session;
 >   the template, generated questions, and computed constraint hypothesis carry the expertise.
 
