@@ -30,10 +30,15 @@ objects are clear.
 | [Define the user-test protocol for the prototype](https://github.com/mattrob333/instinct/issues/16) | grilling | #13 |
 | [Scope the session capture surface](https://github.com/mattrob333/instinct/issues/17) | grilling | — |
 
-**Frontier:** #13 (the roadmap's named highest-leverage decision — the demo company determines
-everything downstream), #14 (unblocked spec work), and #17 (capture-surface engineering scope —
-added 2026-08-04 after the design-direction review settled the capture *model*: live transcription
-primary, one-tap judgment, post-call backstop).
+**Decisions so far:** [#13 resolved 2026-08-05](https://github.com/mattrob333/instinct/issues/13)
+— the demo company is **Driftline Coffee Roasters** (fictional 8-person roaster; constraint =
+wholesale sample-to-quote lag; Wholesale Desk agent exports to Slack). Full narrative:
+[`docs/specs/demo-company.md`](../specs/demo-company.md).
+
+**Frontier now:** #15 (seed dataset), #9 (canvas prototype), #16 (test protocol) — all unblocked
+by #13 — plus #14 (scene revision) and #17 (capture-surface scope, added 2026-08-04 after the
+design-direction review settled the capture *model*: live transcription primary, one-tap
+judgment, post-call backstop).
 
 ## Shape
 
