@@ -1,6 +1,6 @@
 # Signet (alt: Notary)
 
-> **Service:** Governance · **User sees:** Governance · **Repo:** Signet Notary prototype · **Status:** spec v0.2 + prototype
+> **Service:** Governance · **User sees:** Agent Builder · **Repo:** Signet Notary prototype · **Status:** spec v0.2 + prototype
 > Written in pre-Instinct vocabulary — see the [Component Register](README.md) for current names.
 
 **Role in system:** the attested human-in-the-loop primitive — the trust layer that makes governed agents sellable.
@@ -61,10 +61,12 @@ Before any agent can be assigned to an org member, Governance needs its own setu
 demo must show it: (1) **appoint the notary** — the person in charge of agent issuance (IAM/HR
 role), assigned from the org chart with an attested grant; (2) **attach the governing corpus** —
 the compliance documents, rule packs, frameworks, and SOPs the agent compiler draws from, each
-ingested into the Company Model with provenance. No notary + no corpus ⇒ no issuance. The
-Agents/Governance surfaces should be brought much closer to the Claude Design Notary dashboard
-(queue, per-scope rulings, conversation thread, delta view) rather than the simplified single-pane
-version — full treatment in the next update phase.
+ingested into the Company Model with provenance. No notary + no corpus ⇒ no issuance.
+
+Surface naming (Matt, 2026-08): the user-facing surface of this service is the **Agent Builder** —
+where agents are built *is* where they are governed, one motion — and the **Agents** area is the
+catalog of what the Builder has issued. The demo embeds the real Signet Notary dashboard (queue,
+per-scope rulings, conversation thread, delta view) as the Agent Builder stop.
 
 ## Spec v0.3 candidate: approval staleness invalidation
 

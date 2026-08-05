@@ -23,7 +23,7 @@ Three levels, and keeping them apart is most of the clarity:
 | **Organization** | People, roles, responsibilities, tasks, ownership, decision rights | **People** | MiniPedigree | Schemas spec'd — Authority Baseline v0.1 |
 | **Capability** | Applications, integrations, APIs, MCP servers, access scopes, system owners | **Systems** | MiniPedigree | Schemas spec'd — System Catalog v0.1 |
 | **Agent** | Persona and manifest generation, agent definitions, execution state | **Agents** | Personasmith, Soulwright | Personasmith v3 built as prompts |
-| **Governance** | Authority, rule packs, approval gates, attestations, evidence packets | **Governance** | Signet / Notary | Spec v0.2 + Claude Design prototype |
+| **Governance** | Authority, rule packs, approval gates, attestations, evidence packets | **Agent Builder** | Signet / Notary | Spec v0.2 + Claude Design prototype |
 | **Collaboration** | Human-and-agent rooms, outputs, decisions, open items | **Workrooms** | Buzz fork | Prototype — 156 persona packs converted |
 | **Maintenance** | Intake, conflict detection, staleness, review queues, freshness | **Memory** | Fireflies intake (unbuilt) | Standard defined — [05-second-brain-standard](../specs/company-model.md) |
 
@@ -45,7 +45,7 @@ Every name you'll hit in older docs, commit messages, or the other repos:
 | Offer OS | One workflow in the framework library, not a product |
 | Pedigree, MiniPedigree | Organization service → **People** |
 | System Catalog | Capability service → **Systems**. Lives in the MiniPedigree repo but is its own service |
-| Signet, Notary | Governance service |
+| Signet, Notary | Governance service → **Agent Builder** |
 | Personasmith | Agent service — the persona generator |
 | Soulwright | Agent service — the SOUL.md + AGENTS.md format it emits |
 | Buzz, Buzz Roundtable | Collaboration service → **Workrooms** |

@@ -2,7 +2,7 @@
 
 The full end-to-end clickable prototype of Instinct: a single-file SPA that walks the entire
 product story — intake → research → diagnostic session → constraint reveal → company model →
-systems → priorities → agents → governance → evidence → weekly review → home — with seed data for
+systems → priorities → agents → agent builder → evidence → weekly review → home — with seed data for
 the fictional demo company **Driftline Coffee Roasters** ([demo-company spec](../specs/demo-company.md)).
 
 Built for carrying a colleague or prospect through the product on a call: every screen has an
@@ -48,11 +48,16 @@ Assembly order (see [`src/assemble.py`](src/assemble.py)):
 5. v2 modules from `modules-v2.json` — intake, reveal
 6. `SIGNET_B64` script tag — base64 of `../signet-dark.html`, regenerated on every assembly
 7. `shell-v3.html` — the session screen (canvas/chain/org tabs, chat-composer capture bar,
-   BIC talking-point bullets, tab progress marks), governance = Signet iframe embed
+   BIC talking-point bullets, tab progress marks), plus the **Agent Builder** stop = Signet
+   iframe embed (screen id stays `governance`; only the user-facing title changed)
 8. `shell-v4.html` — BIC prompt cards for all nine canvas sections (`CARDS`), Systems session
    tab with memory-jogger category rail, Company Model payoff page with **Markdown export**
    (the first lowest-tier deliverable)
 9. `shell-v5.html` — Priorities as the interactive theory-of-constraints simulation
+10. `shell-v6.html` — Agents reframed as the built-agent catalog (drafts finish in the Agent
+    Builder), and Home rebuilt as the **advisor portfolio**: `D.portfolio` (five fictional
+    companies), company switcher, per-client constraint/needs-you/since-last-review status;
+    client view keeps the single-company operator home
 
 ### Key contracts
 
@@ -84,25 +89,26 @@ Verify with Playwright (chromium is pre-installed in the Claude remote env at
 | v2.0 | Intake stop zero, constraint reveal, session sub-tabs (rejected on layout — rebuilt by hand) |
 | v3.x | Session rebuilt: real BMC quadrant composition, chat-composer capture, Signet embed, tab progress marks |
 | v3.5 | BIC prompt cards on all nine sections, Systems memory-jogger rail, Company Model payoff + Markdown export |
-| v3.6 | Priorities theory-of-constraints interactive simulation (current) |
+| v3.6 | Priorities theory-of-constraints interactive simulation |
+| v4.0 | "Governance · Notary" stop → **Agent Builder**; Agents = built-agent catalog; Home rebuilt as the **advisor portfolio** (company switcher + retainer-client status; client view keeps the operator home) (current) |
 
 ---
 
 ## Next session — pick up here
 
-Matt's directions at the end of the 2026-08-05 session, in his words:
+Both directions from the 2026-08-05 handoff shipped in **v4.0** (layer `src/shell-v6.html`):
 
-1. **Rename the "Governance · Notary" stop → "Agent Builder"** (or similar). *"The agents would
-   be our catalog of agents that we have built for the team."* So: the Signet-embed stop becomes
-   **Agent Builder** — where agents get built and governed via the Notary flow — and the
-   **Agents** stop becomes the **catalog of built agents** for the team. Touch points:
-   `JOURNEY` in `src/shell-app.html`, the governance screen registration in `src/shell-v3.html`,
-   and the agents screen in `src/modules.json`.
-2. **Redesign Home as an advisor portfolio.** *"For an advisor to switch through companies that
-   they are currently advising… see the status of all the clients that they have on retainer."*
-   Needs a `D.portfolio` seed (several companies beyond Driftline, each with constraint status,
-   retainer health, next review date) + a company switcher + a new home screen. Matt said he'd
-   work on this tab with you.
+1. ✅ **Agent Builder** — the Signet-embed stop is now titled "Agent Builder" (screen id stays
+   `governance`), and the Agents stop is the catalog of built agents; its draft card's CTA reads
+   "Finish it in the Agent Builder →". Vocabulary recorded in `CONTEXT.md` and the Component
+   Register ("User sees: Agent Builder").
+2. ✅ **Advisor-portfolio Home** — advisor view is the book of five fictional clients
+   (`D.portfolio` in `shell-v6.html`): switcher rows with amber-dot-only-for-agreed-constraint
+   discipline, attention strip, per-client constraint card + needs-you + since-last-review;
+   Driftline has "Enter workspace →". Client view still shows the single-company operator home.
+
+**First thing next session: walk Matt through the new Home and Agent Builder — he hasn't
+reviewed them yet.** Expect layout critique rounds; his bar is Apple-grade composition.
 
 Also queued (documented, not started):
 

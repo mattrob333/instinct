@@ -26,8 +26,8 @@ understanding.
 The end-to-end clickable prototype lives in [docs/demo/](docs/demo/README.md) — a single-file SPA
 (`instinct-demo.html`) assembled from layered sources in `docs/demo/src/` (`python3 assemble.py`
 rebuilds it). The demo README documents the architecture, the rebuild/verify steps, and a
-**"Next session — pick up here"** section listing exactly where work resumes (Agent Builder
-rename, advisor-portfolio Home). Read it before touching the demo.
+**"Next session — pick up here"** section listing exactly where work resumes. Read it before
+touching the demo.
 
 Published artifact URLs (live links Matt shares — keep them stable):
 

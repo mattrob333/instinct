@@ -374,19 +374,20 @@
     }
   });
 
-  /* ---------- governance: the real Signet Notary, embedded ---------- */
+  /* ---------- agent builder: the real Signet Notary, embedded ---------- */
   registerScreen("governance", {
-    title:"Governance · Notary", crumb:"governance/notary",
+    title:"Agent Builder", crumb:"agent-builder",
     views:["advisor"],
     notes:{advisor:[
-      "This is the working Signet Notary flow — not a mock of it. Dana asks for an agent in plain language; the AI compiles a manifest with every scope cited to a rule.",
+      "This is where agents get built — and building and governing are the same motion. It's the working Signet Notary flow, not a mock of it.",
+      "Dana asks for an agent in plain language; the AI compiles a manifest with every scope cited to a rule. Nobody fills in a form.",
       "Switch to Ray — the notary — to rule per scope: keep, narrow, deny. Banking fields are blocked from single-approver grants by rule R-2.3.",
-      "The issued manifest records what was removed and why, signed against a hash. Refused actions come back as receipts.",
+      "The issued manifest records what was removed and why, signed against a hash. Refused actions come back as receipts. What leaves this screen lands in the Agents catalog.",
       "In Instinct, the rule pack and every step of this trail live in the company model — compliance documents in the brain."
     ]},
     render:function(){
       return '<div class="gov3">'
-        + '<div class="gov3-head"><span class="microlab">Signet Notary · the working approval flow — request → compile → rule per scope → sign → receipts</span>'
+        + '<div class="gov3-head"><span class="microlab">Agent Builder · Signet Notary — request in plain language → compile → rule per scope → sign → receipts</span>'
         + '<a class="btn" href="https://claude.ai/code/artifact/4ecbc807-98b4-4900-a5fe-166bae6df6e1" target="_blank" rel="noopener">Open full screen ↗</a></div>'
         + '<iframe id="signetframe" title="Signet Notary demo"></iframe></div>';
     },

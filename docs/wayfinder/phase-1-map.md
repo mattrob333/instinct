@@ -41,7 +41,7 @@ design-direction review settled the capture *model*: live transcription primary,
 judgment, post-call backstop).
 
 **Prototype status (2026-08-05):** the clickable demo now exists ahead of the ticketed build —
-a full 12-stop single-file prototype in [docs/demo/](../demo/README.md) (v3.6), with Driftline
+a full 12-stop single-file prototype in [docs/demo/](../demo/README.md) (v4.0), with Driftline
 seed data, the diagnostic capture surface, the theory-of-constraints Priorities page, and the
 Signet governance embed. It substantially advances #9 (canvas prototype) and #15 (seed dataset)
 and gives #16 (test protocol) its test object; those tickets should be re-scoped against it

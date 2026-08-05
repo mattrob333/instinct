@@ -2355,19 +2355,20 @@ registerScreen("reveal", {
     }
   });
 
-  /* ---------- governance: the real Signet Notary, embedded ---------- */
+  /* ---------- agent builder: the real Signet Notary, embedded ---------- */
   registerScreen("governance", {
-    title:"Governance · Notary", crumb:"governance/notary",
+    title:"Agent Builder", crumb:"agent-builder",
     views:["advisor"],
     notes:{advisor:[
-      "This is the working Signet Notary flow — not a mock of it. Dana asks for an agent in plain language; the AI compiles a manifest with every scope cited to a rule.",
+      "This is where agents get built — and building and governing are the same motion. It's the working Signet Notary flow, not a mock of it.",
+      "Dana asks for an agent in plain language; the AI compiles a manifest with every scope cited to a rule. Nobody fills in a form.",
       "Switch to Ray — the notary — to rule per scope: keep, narrow, deny. Banking fields are blocked from single-approver grants by rule R-2.3.",
-      "The issued manifest records what was removed and why, signed against a hash. Refused actions come back as receipts.",
+      "The issued manifest records what was removed and why, signed against a hash. Refused actions come back as receipts. What leaves this screen lands in the Agents catalog.",
       "In Instinct, the rule pack and every step of this trail live in the company model — compliance documents in the brain."
     ]},
     render:function(){
       return '<div class="gov3">'
-        + '<div class="gov3-head"><span class="microlab">Signet Notary · the working approval flow — request → compile → rule per scope → sign → receipts</span>'
+        + '<div class="gov3-head"><span class="microlab">Agent Builder · Signet Notary — request in plain language → compile → rule per scope → sign → receipts</span>'
         + '<a class="btn" href="https://claude.ai/code/artifact/4ecbc807-98b4-4900-a5fe-166bae6df6e1" target="_blank" rel="noopener">Open full screen ↗</a></div>'
         + '<iframe id="signetframe" title="Signet Notary demo"></iframe></div>';
     },
@@ -2703,5 +2704,322 @@ registerScreen("reveal", {
       });
     }
   });
+})();
+</script>
+
+<style>
+  /* ===== v6 · Agents catalog reframe + advisor-portfolio Home ===== */
+  .pf{max-width:1380px; margin:0 auto; padding:34px 44px 56px}
+  .pf-hero .microlab{color:var(--accent)}
+  .pf-hero h1{font-size:27px; font-weight:650; letter-spacing:-.02em; margin:6px 0 8px}
+  .pf-hero .sub{font-size:14.5px; color:var(--muted); margin:0; max-width:78ch; line-height:1.55}
+  .pf-attn{display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-top:20px; border:1px solid var(--line); background:var(--surface); padding:13px 18px}
+  .pf-attn .n{font-size:14px; font-weight:650}
+  .pf-attn .n b{color:var(--red)}
+  .pf-attn .d{font-size:12.5px; color:var(--faint)}
+
+  .pf-body{display:grid; grid-template-columns:380px 1fr; gap:22px; margin-top:22px; align-items:start}
+  @media (max-width:1080px){.pf-body{grid-template-columns:1fr}}
+
+  .pf-list{border:1px solid var(--line); background:var(--surface)}
+  .pf-list .microlab{display:block; padding:14px 18px 10px; border-bottom:1px solid var(--line)}
+  .pf-row{display:block; width:100%; text-align:left; padding:15px 18px 14px; border-bottom:1px solid var(--line); border-left:3px solid transparent; cursor:pointer; background:none; color:var(--ink)}
+  .pf-row:last-child{border-bottom:0}
+  .pf-row:hover{background:var(--raised)}
+  .pf-row.on{background:var(--raised); border-left-color:var(--accent)}
+  .pf-row .top{display:flex; align-items:baseline; gap:10px}
+  .pf-row .top b{font-size:14.5px; font-weight:640; letter-spacing:-.01em; flex:1}
+  .pf-row .met{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
+  .pf-row .met.good{color:var(--green)}
+  .pf-row .tier{font-size:10.5px; font-family:ui-monospace,"SF Mono",Menlo,monospace; letter-spacing:.06em; color:var(--faint); text-transform:uppercase; margin-top:3px; display:block}
+  .pf-row .cons{display:flex; align-items:baseline; gap:8px; margin-top:7px; font-size:12.5px; color:var(--muted); line-height:1.45}
+  .pf-row .cdot{width:7px; height:7px; border-radius:50%; flex:none; position:relative; top:-1px}
+  .pf-row .cdot.amber{background:var(--amber-mark)}
+  .pf-row .cdot.grey{background:var(--faint)}
+  .pf-row .cdot.none{background:transparent; border:1px dashed var(--faint)}
+  .pf-row .flags{display:flex; gap:8px; margin-top:8px; flex-wrap:wrap}
+  .pf-row .flag{font-size:10.5px; font-family:ui-monospace,"SF Mono",Menlo,monospace; letter-spacing:.04em; color:var(--muted); background:var(--raised); border:1px solid var(--line); padding:2px 8px}
+  .pf-row.on .flag{background:var(--surface)}
+  .pf-row .flag.hot{color:var(--red); border-color:var(--red); background:var(--red-soft)}
+  .pf-row .flag.ok{color:var(--green); border-color:transparent; background:var(--green-soft)}
+
+  .pf-det .dhead{display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; margin-bottom:14px}
+  .pf-det .dhead h2{font-size:20px; font-weight:650; letter-spacing:-.015em; margin:0}
+  .pf-det .dhead .meta{font-size:12.5px; color:var(--faint)}
+  .pf-det .dhead .btn{margin-left:auto}
+  .pf-det .review{font-size:12.5px; color:var(--muted)}
+  .pf-det .review.over{color:var(--red); font-weight:600}
+  .pf-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px}
+  @media (max-width:900px){.pf-grid{grid-template-columns:1fr}}
+  .pf-cons{grid-column:1 / -1; display:flex; gap:28px; align-items:flex-start; flex-wrap:wrap; border:1px solid var(--amber-mark); background:var(--surface); padding:20px 24px}
+  .pf-cons.hypo{border:1px dashed var(--line-strong)}
+  .pf-cons .body{flex:1.4; min-width:260px}
+  .pf-cons .body h4{font-size:16.5px; font-weight:650; letter-spacing:-.015em; margin:6px 0 8px}
+  .pf-cons .body p{font-size:13px; color:var(--muted); margin:0; line-height:1.55; max-width:64ch}
+  .pf-cons .kpi{min-width:200px}
+  .pf-cons .kpi .num{font-size:40px; font-weight:660; letter-spacing:-.03em; font-variant-numeric:tabular-nums; line-height:1.1}
+  .pf-cons .kpi .num small{font-size:13px; font-weight:550; letter-spacing:0; margin-left:6px}
+  .pf-cons .kpi .num small.good{color:var(--green)}
+  .pf-cons .kpi .num small.flat{color:var(--faint)}
+  .pf-cons .kpi .sub{font-size:11.5px; color:var(--faint); margin-top:4px}
+  .pf-agents{font-size:12.5px; color:var(--muted); margin-top:14px}
+  .pf-agents b{color:var(--ink); font-weight:600}
+  .pf-empty{font-size:13px; color:var(--faint); padding:6px 2px}
+</style>
+<script>
+"use strict";
+(function(){
+
+  /* ============ AGENTS · the built-agent catalog (reframed for Agent Builder) ============ */
+  registerScreen("agents", {
+    title:"Agents",
+    crumb:"agents",
+    live:false,
+    views:["advisor","client"],
+    notes:{ advisor:[
+      "This is the catalog of every agent built for this team — but nothing here was browsed into existence. Every card was prescribed from the constraint queue.",
+      "One card grammar across every lifecycle state: human owner, where it runs, and its exact scopes as chips. Nothing vague.",
+      "Nobody fills in a form. A team member asks in plain language and the Notary AI compiles the proposal from their role, tasks and holdings.",
+      "Click the draft card — the request finishes in the Agent Builder, which is the next stop. That's where agents are built: through governance, not around it."
+    ]},
+    render(ctx){
+      const D = ctx.D, esc = ctx.esc, pill = ctx.pill, client = ctx.view === "client";
+      const m = D.notary.chat[0];
+      const initials = String(m.who).replace(/[^A-Za-z]/g, "").slice(0,2).toUpperCase();
+
+      const strip =
+        "<div class=\"card sx-strip\">" +
+          "<h5>" + (client ? "How you ask for one" : "Request an agent") + "</h5>" +
+          "<div class=\"msg" + (m.ai ? " ai" : "") + "\">" +
+            "<span class=\"av\">" + esc(initials) + "</span>" +
+            "<div class=\"bub\"><div class=\"mwho\">" + esc(m.who) + " · " + esc(m.t) + "</div>" + esc(m.txt) + "</div>" +
+          "</div>" +
+          "<p class=\"sx-stripnote\">Any team member asks in plain language — the Notary AI compiles the proposal from their role, " +
+          "tasks &amp; holdings, then the request finishes in the <b>Agent Builder</b> (next stop).</p>" +
+        "</div>";
+
+      const cards = D.agents.map(a => {
+        const linked = a.id === "st";
+        const cls = "acard" + (a.rec ? " rec" : "") + (linked ? " sx-click" : "");
+        const style = a.dim ? " style=\"opacity:.55\"" : "";
+        const attrs = linked ? " data-sx-go=\"governance\" role=\"button\" tabindex=\"0\"" : "";
+        return "<div class=\"" + cls + "\"" + style + attrs + ">" +
+          "<span class=\"st pill " + esc(a.pill) + "\">" + esc(a.st) + "</span>" +
+          "<h6>" + esc(a.nm) + "</h6>" +
+          "<div class=\"own\">" + esc(a.own) + "</div>" +
+          "<div class=\"scopes\">" + a.scopes.map(s => "<span class=\"scope\">" + esc(s) + "</span>").join("") + "</div>" +
+          (linked ? "<span class=\"sx-cta\">Finish it in the Agent Builder →</span>" : "") +
+        "</div>";
+      }).join("");
+
+      const head = client
+        ? "Your agents · every one has a named owner, a place it runs, and the exact things it may touch"
+        : "The agent catalog · every agent built for this team — prescribed from the constraint queue, never browsed";
+
+      const foot = client
+        ? "Four states, one card: proposed, waiting on a signature, working, retired. A retired agent keeps its records — you can always show what it did and what it was allowed to do."
+        : "Recommended cards are born from the queue (Churn Watch came from queue row 3). Drafts name who they are waiting on and finish in the Agent Builder. Retired agents keep their evidence packets, so nothing disappears when one is switched off.";
+
+      return "<div class=\"padwrap\">" +
+        "<span class=\"microlab\" style=\"display:block; margin-bottom:14px\">" + esc(head) + "</span>" +
+        strip +
+        "<div class=\"grid3\">" + cards + "</div>" +
+        "<p class=\"sx-foot\">" + esc(foot) + "</p>" +
+      "</div>";
+    },
+    wire(root, ctx){
+      root.querySelectorAll("[data-sx-go]").forEach(el => {
+        const dest = el.getAttribute("data-sx-go");
+        el.addEventListener("click", () => ctx.go(dest));
+        el.addEventListener("keydown", e => {
+          if(e.key === "Enter" || e.key === " "){ e.preventDefault(); ctx.go(dest); }
+        });
+      });
+    }
+  });
+
+  /* ============ HOME · the advisor portfolio ============ */
+  /* Every company here is fictional — same rule as Driftline. */
+  D.portfolio = [
+    { id:"driftline", nm:"Driftline Coffee Roasters", ind:"Specialty roaster · 8 people", tier:"Retainer",
+      cdot:"amber", cline:"Wholesale sample-to-quote lag",
+      met:"5.4d", metCls:"good",
+      review:"Weekly review in 3 days",
+      cons:{ lbl:"Current constraint · agreed on the diagnostic call",
+        h:"Wholesale growth is capped by sample-to-quote lag",
+        p:"New café leads wait days between asking for samples and seeing a quote — every sample batch is roasted personally by the founder. Two interventions active; the 48-hour workflow is holding.",
+        kpiLbl:"Sample → first order", num:"5.4d", delta:"▾ 3.8d since diagnostic", dcls:"good",
+        trend:[9.2,7.9,7.1,5.4], sub:"target: 48 hours · 10 weeks of data" },
+      needs:[ {txt:"Sample Tracker agent manifest", who:"needs: Maya T."},
+              {txt:"Shopify read scope · +2 fields", who:"needs: you"} ],
+      since:[ {txt:"14 facts verified on Tuesday's call", pill:"v", lbl:"verified"},
+              {txt:"2 facts conflict on the wholesale price sheet", pill:"r", lbl:"conflict"},
+              {txt:"Org: wholesale ownership — Sam, recert 90d", pill:"v", lbl:"resolved"} ],
+      agents:"1 active · 1 awaiting signature · 1 recommended", enter:true },
+    { id:"harborpine", nm:"Harbor & Pine Cabinetry", ind:"Custom millwork · 14 people", tier:"Retainer",
+      cdot:"amber", cline:"Install crew is the ceiling",
+      met:"11 jobs", metCls:"good",
+      review:"Weekly review next Tuesday",
+      cons:{ lbl:"Current constraint · agreed 6 weeks ago",
+        h:"The shop finishes two weeks ahead of the install crew",
+        p:"Cabinets stack up finished while installs wait on one crew's calendar. Backlog is burning down since the second crew started onboarding — the queue already knows shop capacity surfaces next.",
+        kpiLbl:"Install backlog", num:"11", delta:"▾ 8 jobs in 6 weeks", dcls:"good",
+        trend:[19,16,14,11], sub:"target: install within 10 days of finish" },
+      needs:[],
+      since:[ {txt:"Second install crew hired — onboarding", pill:"v", lbl:"on track"},
+              {txt:"Deposit-to-schedule agent proposed by site lead", pill:"u", lbl:"drafting"} ],
+      agents:"1 active" },
+    { id:"copperline", nm:"Copperline Heating & Air", ind:"Residential HVAC · 19 people", tier:"Retainer",
+      cdot:"amber", cline:"Dispatch routing caps jobs per tech",
+      met:"4.6 /day", metCls:"good",
+      review:"Weekly review overdue by 2 days", reviewOver:true,
+      cons:{ lbl:"Current constraint · agreed on the diagnostic call",
+        h:"Dispatch routing caps each tech at ~4 jobs a day",
+        p:"Routes are hand-built each morning from memory of the map. Jobs per tech per day is climbing since the routing change, but the dispatch agent's attestation went stale when the rule pack updated.",
+        kpiLbl:"Jobs per tech per day", num:"4.6", delta:"▴ 0.5 since diagnostic", dcls:"good",
+        trend:[4.1,4.2,4.4,4.6], sub:"target: 5.5 · route audit monthly" },
+      needs:[ {txt:"Dispatch agent attestation stale 9 days", who:"re-approve · needs owner"},
+              {txt:"Weekly operating review overdue", who:"reschedule · needs you"} ],
+      since:[ {txt:"Rule pack updated — 1 attestation went stale", pill:"r", lbl:"stale"},
+              {txt:"Jobs/tech/day up 0.5 since routing change", pill:"v", lbl:"improving"} ],
+      agents:"2 active · 1 stale" },
+    { id:"bloomvet", nm:"Bloomfield Veterinary Group", ind:"3-clinic vet practice · 22 people", tier:"Operating Map",
+      cdot:"grey", cline:"Hypothesis: no-show rate — unconfirmed",
+      met:"12.8%", metCls:"",
+      review:"Diagnostic call Friday",
+      cons:{ lbl:"Constraint hypothesis · to be tested on Friday's diagnostic", hypo:true,
+        h:"No-shows look like the cap — front desk can't confirm fast enough",
+        p:"Research pass says appointment confirmations go out by hand, when the front desk gets to them. The diagnostic call will test this against the org audit before anything is prescribed.",
+        kpiLbl:"No-show rate (baseline)", num:"12.8%", delta:"baseline set", dcls:"flat",
+        trend:[13.4,13.1,12.9,12.8], sub:"4 weeks of scheduling data · pre-engagement" },
+      needs:[ {txt:"Org roster upload", who:"needs: office manager"} ],
+      since:[ {txt:"Research pass complete — 31 facts drafted", pill:"u", lbl:"unverified"} ],
+      agents:"none yet — mapping engagement" },
+    { id:"aldercreek", nm:"Alder Creek Outfitters", ind:"Outdoor e-commerce · 11 people", tier:"Diagnostic",
+      cdot:"none", cline:"No constraint yet — research running",
+      met:"—", metCls:"",
+      review:"Diagnostic in 2 weeks",
+      cons:null,
+      needs:[ {txt:"Correspondence pack for intake", who:"needs: founder"} ],
+      since:[ {txt:"Workspace created · research agent queued", pill:"u", lbl:"queued"} ],
+      agents:"none — diagnostic booked" }
+  ];
+
+  registerScreen("home", {
+    title:"Home",
+    crumb:"portfolio",
+    views:["advisor","client"],
+    notes:{
+      advisor:[
+        "This is the advisor's morning page: every company on your book, one row each — and every row is the same sentence. Who they are, what their constraint is, and whether it's moving.",
+        "Amber dots only where a constraint has been agreed. Bloomfield is still a hypothesis — grey until Friday's call proves it. Alder Creek hasn't even had the diagnostic yet.",
+        "The attention strip is the whole to-do list: signatures waiting, a stale attestation, an overdue review. Nothing here asks you to go hunting.",
+        "Click through the companies — same status grammar for every client, whatever the industry. That's what makes ten retainers manageable by one advisor.",
+        "Switch to Client view for what Driftline's operator sees: their company only, one amber object, one number moving."
+      ],
+      client:[
+        "This is what the client lives in — their company only. The portfolio exists on the advisor side; the client never sees other clients.",
+        "One amber object on the whole screen, and it's the constraint. The number and the trend sit inside it because they're the same story.",
+        "Everything else is a quiet queue: priorities, approvals waiting on a human, what changed since the last review."
+      ]
+    },
+    render(ctx){
+      const D = ctx.D, esc = ctx.esc, pill = ctx.pill;
+
+      /* ---- client view: the single-company operator home (unchanged from v3.6) ---- */
+      if(ctx.view === "client"){
+        const c = D.home.constraint;
+        const constraint =
+          "<div class=\"card constraint-card\">" +
+            "<div class=\"body\"><span class=\"microlab\" style=\"color:var(--amber)\">" + esc(c.lbl) + "</span>" +
+            "<h4>" + esc(c.h) + "</h4><p>" + esc(c.p) + "</p></div>" +
+            "<div class=\"kpi\"><span class=\"microlab\">" + esc(c.kpiLbl) + "</span>" +
+            "<div class=\"num\">" + esc(c.num) + " <small>" + esc(c.delta) + "</small></div>" +
+            "<div>" + ctx.spark(D.review.trend) + "</div>" +
+            "<div class=\"sub\">" + esc(c.sub) + "</div></div></div>";
+        const prios = "<div class=\"card\"><h5>Top priorities</h5>" +
+          D.interventions.map(i => "<div class=\"rowline\"><span><span class=\"prio-num\">" + esc(i.p) + "</span>" + esc(i.b) + "</span>" + pill(i.pill, esc(i.st)) + "</div>").join("") + "</div>";
+        const appr = "<div class=\"card\"><h5>Open approvals</h5>" +
+          D.home.approvals.map(a => "<div class=\"rowline\"><span>" + esc(a.txt) + "</span><span class=\"who\">" + esc(a.who) + "</span></div>").join("") +
+          "<div class=\"rowline\" style=\"border-bottom:0; padding-top:12px\"><button class=\"btn primary\" data-go=\"governance\">Review &amp; sign</button></div></div>";
+        const since = "<div class=\"card\"><h5>Since last review</h5>" +
+          D.home.since.map(s => "<div class=\"rowline\"><span>" + esc(s.txt) + "</span>" + pill(s.pill, esc(s.lbl)) + "</div>").join("") + "</div>";
+        return "<div class=\"sx-home\">" + constraint + prios + appr + since + "</div>";
+      }
+
+      /* ---- advisor view: the portfolio ---- */
+      const sel = ctx.S.pf && ctx.S.pf.co || "driftline";
+      const co = D.portfolio.find(p => p.id === sel) || D.portfolio[0];
+
+      const needCount = D.portfolio.reduce((n,p) => n + p.needs.length, 0);
+      const needCos = D.portfolio.filter(p => p.needs.length).length;
+      const overdue = D.portfolio.filter(p => p.reviewOver).length;
+
+      const rows = D.portfolio.map(p => {
+        const flags = p.needs.length
+          ? "<span class=\"flag" + (p.reviewOver ? " hot" : "") + "\">" + p.needs.length + " need" + (p.needs.length>1?"":"s") + " you</span>"
+          : "<span class=\"flag ok\">clear</span>";
+        const over = p.reviewOver ? "<span class=\"flag hot\">review overdue</span>" : "";
+        return "<button class=\"pf-row" + (p.id===co.id ? " on" : "") + "\" data-pf=\"" + p.id + "\">" +
+          "<span class=\"top\"><b>" + esc(p.nm) + "</b><span class=\"met " + p.metCls + "\">" + esc(p.met) + "</span></span>" +
+          "<span class=\"tier\">" + esc(p.tier) + " · " + esc(p.ind) + "</span>" +
+          "<span class=\"cons\"><span class=\"cdot " + p.cdot + "\"></span>" + esc(p.cline) + "</span>" +
+          "<span class=\"flags\">" + flags + over + "</span>" +
+        "</button>";
+      }).join("");
+
+      let cons;
+      if(co.cons){
+        const c = co.cons;
+        cons = "<div class=\"pf-cons" + (c.hypo ? " hypo" : "") + "\">" +
+          "<div class=\"body\"><span class=\"microlab\" style=\"color:" + (c.hypo ? "var(--muted)" : "var(--amber)") + "\">" + esc(c.lbl) + "</span>" +
+          "<h4>" + esc(c.h) + "</h4><p>" + esc(c.p) + "</p></div>" +
+          "<div class=\"kpi\"><span class=\"microlab\">" + esc(c.kpiLbl) + "</span>" +
+          "<div class=\"num\">" + esc(c.num) + " <small class=\"" + c.dcls + "\">" + esc(c.delta) + "</small></div>" +
+          "<div>" + ctx.spark(c.trend) + "</div><div class=\"sub\">" + esc(c.sub) + "</div></div></div>";
+      } else {
+        cons = "<div class=\"pf-cons hypo\"><div class=\"body\">" +
+          "<span class=\"microlab\">No constraint yet</span>" +
+          "<h4>Research is running · the diagnostic finds it</h4>" +
+          "<p>Nothing is prescribed before the diagnostic call. The research pass drafts the canvas; the call verifies it; the constraint is agreed live with the client — then it appears here.</p></div></div>";
+      }
+
+      const needs = "<div class=\"card\"><h5>Needs you</h5>" +
+        (co.needs.length
+          ? co.needs.map(a => "<div class=\"rowline\"><span>" + esc(a.txt) + "</span><span class=\"who\">" + esc(a.who) + "</span></div>").join("")
+          : "<p class=\"pf-empty\">Nothing waiting on you. The weekly review is the next touch.</p>") +
+        "</div>";
+
+      const since = "<div class=\"card\"><h5>Since last review</h5>" +
+        co.since.map(s => "<div class=\"rowline\"><span>" + esc(s.txt) + "</span>" + pill(s.pill, esc(s.lbl)) + "</div>").join("") +
+        "<div class=\"pf-agents\">Agents: <b>" + esc(co.agents) + "</b></div></div>";
+
+      const enter = co.enter
+        ? "<button class=\"btn primary\" data-go=\"research\">Enter workspace →</button>"
+        : "<span class=\"meta\">demo workspace: Driftline only</span>";
+
+      return "<div class=\"pf\">" +
+        "<div class=\"pf-hero\"><span class=\"microlab\">Home · advisor portfolio</span>" +
+        "<h1>Five companies. One constraint each.</h1>" +
+        "<p class=\"sub\">Every client on your book, read the same way: who they are, what the one thing in their way is, and whether it's moving. The queue below each company means there is always an answer to \"what's next?\"</p></div>" +
+        "<div class=\"pf-attn\"><span class=\"n\"><b>" + needCount + " items</b> need you across " + needCos + " companies</span>" +
+        "<span class=\"d\">" + overdue + " review overdue · signatures, a stale attestation, one reschedule — nothing requires hunting</span></div>" +
+        "<div class=\"pf-body\">" +
+          "<div class=\"pf-list\"><span class=\"microlab\">Your book · " + D.portfolio.length + " companies</span>" + rows + "</div>" +
+          "<div class=\"pf-det\">" +
+            "<div class=\"dhead\"><h2>" + esc(co.nm) + "</h2><span class=\"meta\">" + esc(co.tier) + " · " + esc(co.ind) + "</span>" + enter + "</div>" +
+            "<div class=\"review" + (co.reviewOver ? " over" : "") + "\">" + esc(co.review) + "</div>" +
+            "<div class=\"pf-grid\">" + cons + needs + since + "</div>" +
+          "</div>" +
+        "</div></div>";
+    },
+    wire(root, ctx){
+      /* [data-go] buttons are bound by the app chrome; only the switcher needs wiring */
+      root.querySelectorAll("[data-pf]").forEach(el => {
+        el.addEventListener("click", () => ctx.setS(s => { s.pf = { co: el.dataset.pf }; }));
+      });
+    }
+  });
+
 })();
 </script>
