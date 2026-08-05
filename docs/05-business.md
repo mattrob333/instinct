@@ -18,7 +18,7 @@ How Instinct sells, who sells it, what compounds, and where it exits. Offer name
 
 | Offer | What it is | What the client leaves with |
 |---|---|---|
-| **Diagnostic** | The wedge: research brief, guided session, org audit (leadership depth), constraint | The map of their business, the agreed constraint, the intervention plan, a seeded company model |
+| **Diagnostic** | The wedge: research brief, guided session (canvas + value chain + org + systems), constraint | The map of their business, the agreed constraint, the intervention plan, a seeded company model — **and the exported Company Model (Markdown), the tangible take-home**: agent-readable seed context for anything they build next |
 | **Operating Map** | The full mapping engagement: person-by-person org audit, value chain, system catalog, authority baseline | A legible operating model with named owners — the prerequisite for governed agents |
 | **Agent Program** | Prescribed agents built, approved, and deployed to the client's runtime | Governed agents attacking the constraint, each with a manifest and an accountable human |
 | **Operating Retainer** | Weekly operating review + the Strategist + Home metrics + model maintenance | A model that stays true, and throughput evidence that it's working |

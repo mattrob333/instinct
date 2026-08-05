@@ -46,7 +46,8 @@
 >   at each section close (sweep of that section's transcript), pass 3 post-call (full transcript
 >   → enrichments → advisor approval → publish). If live transcription fails, the session still
 >   works — pass 3 carries the whole load.
-> - **The session is ONE surface with three sub-tabs — Canvas, Value Chain, Org** (Matt, 2026-08):
+> - **The session is ONE surface with FOUR sub-tabs — Canvas, Value Chain, Org, Systems**
+>   (Matt, 2026-08; Systems added after demo review):
 >   these are the three frameworks a live 1:1 call walks to capture tribal knowledge public
 >   research can't reach. They share one interaction grammar per unit (a canvas section, a chain
 >   step, a person): **2–3 talking points → ambient capture → Extract → save & next.** The
@@ -56,6 +57,19 @@
 >   ICP/avatar, Costs and Partners may carry their own layouts. This supersedes the earlier
 >   three-lane-per-section ceremony where it conflicts: fewer moving parts on screen, same
 >   provenance underneath.
+> - **Systems is captured during the diagnostic, not after:** the stack conversation (the tool
+>   walk order-to-cash, single-person logins, what's still on paper) is a session sub-tab. What
+>   it captures catalogs into the Systems page; API and MCP-server documentation drafts
+>   automatically in Reconcile; and stack findings (an unowned edit-for-all price sheet, a paper
+>   log behind a customer promise) are constraint signals that feed Run Audit.
+> - **The capture surface is a chat composer:** a full-width input docked at the bottom of the
+>   session — live transcript flowing as the "typed" text, a Record toggle, type-or-talk, and
+>   Extract where a send button would be. Content above it keeps center stage.
+> - **The Company Model page is the payoff and the first deliverable:** one scrollable page —
+>   company header and description, full canvas with content, value chain, org map — designed as
+>   a reveal the client can be proud of. It **exports as Markdown/text**: the take-home artifact
+>   of the diagnostic, and deliberately agent-readable — the seed context for any agent the
+>   client builds anywhere. This export is the entry-tier deliverable of the offer ladder.
 > - **Intake is stop zero on the surface** (it was already stage 1 of the flow): the advisor
 >   enters company, URL, contact, engagement type — and can paste **prior correspondence** (an
 >   outreach thread, a reply) which the Research pass mines like any other source. "Run research"
