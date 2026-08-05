@@ -2,7 +2,7 @@
 
 The full end-to-end clickable prototype of Instinct: a single-file SPA that walks the entire
 product story — intake → research → diagnostic session → constraint reveal → company model →
-systems → priorities → agents → agent builder → evidence → weekly review → home — with seed data for
+systems → priorities → agent builder → agents → evidence → weekly review → home — with seed data for
 the fictional demo company **Driftline Coffee Roasters** ([demo-company spec](../specs/demo-company.md)).
 
 Built for carrying a colleague or prospect through the product on a call: every screen has an
@@ -90,7 +90,8 @@ Verify with Playwright (chromium is pre-installed in the Claude remote env at
 | v3.x | Session rebuilt: real BMC quadrant composition, chat-composer capture, Signet embed, tab progress marks |
 | v3.5 | BIC prompt cards on all nine sections, Systems memory-jogger rail, Company Model payoff + Markdown export |
 | v3.6 | Priorities theory-of-constraints interactive simulation |
-| v4.0 | "Governance · Notary" stop → **Agent Builder**; Agents = built-agent catalog; Home rebuilt as the **advisor portfolio** (company switcher + retainer-client status; client view keeps the operator home) (current) |
+| v4.0 | "Governance · Notary" stop → **Agent Builder**; Agents = built-agent catalog; Home rebuilt as the **advisor portfolio** (company switcher + retainer-client status; client view keeps the operator home) |
+| v4.1 | Agent Builder moved **above** Agents (Matt): queue prescribes → Builder signs → Agents is the inventory of what was issued (current) |
 
 ---
 

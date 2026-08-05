@@ -610,7 +610,7 @@ document.addEventListener("DOMContentLoaded", render);
 
 /* journey: intake first; session absorbs chain+org as tabs */
 JOURNEY.length = 0;
-["intake","research","session","reveal","model","systems","priorities","agents","governance","evidence","review","home"].forEach(function(x){JOURNEY.push(x);});
+["intake","research","session","reveal","model","systems","priorities","governance","agents","evidence","review","home"].forEach(function(x){JOURNEY.push(x);});
 
 D.intake = {
   prefill:{ name:"Driftline Coffee Roasters", url:"driftlinecoffee.com", contact:"Maya T. — founder", type:"Constraint Diagnostic",
@@ -2363,7 +2363,7 @@ registerScreen("reveal", {
       "This is where agents get built — and building and governing are the same motion. It's the working Signet Notary flow, not a mock of it.",
       "Dana asks for an agent in plain language; the AI compiles a manifest with every scope cited to a rule. Nobody fills in a form.",
       "Switch to Ray — the notary — to rule per scope: keep, narrow, deny. Banking fields are blocked from single-approver grants by rule R-2.3.",
-      "The issued manifest records what was removed and why, signed against a hash. Refused actions come back as receipts. What leaves this screen lands in the Agents catalog.",
+      "The issued manifest records what was removed and why, signed against a hash. Refused actions come back as receipts. What leaves this screen lands in the Agents inventory — the next stop.",
       "In Instinct, the rule pack and every step of this trail live in the company model — compliance documents in the brain."
     ]},
     render:function(){
@@ -2777,10 +2777,10 @@ registerScreen("reveal", {
     live:false,
     views:["advisor","client"],
     notes:{ advisor:[
-      "This is the catalog of every agent built for this team — but nothing here was browsed into existence. Every card was prescribed from the constraint queue.",
+      "This is the inventory of every agent built for this team — each one came out of the Agent Builder you just walked through, and nothing here was browsed into existence. Every card was prescribed from the constraint queue.",
       "One card grammar across every lifecycle state: human owner, where it runs, and its exact scopes as chips. Nothing vague.",
       "Nobody fills in a form. A team member asks in plain language and the Notary AI compiles the proposal from their role, tasks and holdings.",
-      "Click the draft card — the request finishes in the Agent Builder, which is the next stop. That's where agents are built: through governance, not around it."
+      "The draft card is still waiting on its signature — click it to jump back into the Agent Builder queue. Built through governance, not around it."
     ]},
     render(ctx){
       const D = ctx.D, esc = ctx.esc, pill = ctx.pill, client = ctx.view === "client";
@@ -2795,7 +2795,7 @@ registerScreen("reveal", {
             "<div class=\"bub\"><div class=\"mwho\">" + esc(m.who) + " · " + esc(m.t) + "</div>" + esc(m.txt) + "</div>" +
           "</div>" +
           "<p class=\"sx-stripnote\">Any team member asks in plain language — the Notary AI compiles the proposal from their role, " +
-          "tasks &amp; holdings, then the request finishes in the <b>Agent Builder</b> (next stop).</p>" +
+          "tasks &amp; holdings, and the request is ruled and signed in the <b>Agent Builder</b> (the stop you just came through).</p>" +
         "</div>";
 
       const cards = D.agents.map(a => {
@@ -2808,17 +2808,17 @@ registerScreen("reveal", {
           "<h6>" + esc(a.nm) + "</h6>" +
           "<div class=\"own\">" + esc(a.own) + "</div>" +
           "<div class=\"scopes\">" + a.scopes.map(s => "<span class=\"scope\">" + esc(s) + "</span>").join("") + "</div>" +
-          (linked ? "<span class=\"sx-cta\">Finish it in the Agent Builder →</span>" : "") +
+          (linked ? "<span class=\"sx-cta\">Awaiting signature — see it in the Agent Builder →</span>" : "") +
         "</div>";
       }).join("");
 
       const head = client
         ? "Your agents · every one has a named owner, a place it runs, and the exact things it may touch"
-        : "The agent catalog · every agent built for this team — prescribed from the constraint queue, never browsed";
+        : "The agent inventory · every agent built for this team — prescribed from the constraint queue, never browsed";
 
       const foot = client
         ? "Four states, one card: proposed, waiting on a signature, working, retired. A retired agent keeps its records — you can always show what it did and what it was allowed to do."
-        : "Recommended cards are born from the queue (Churn Watch came from queue row 3). Drafts name who they are waiting on and finish in the Agent Builder. Retired agents keep their evidence packets, so nothing disappears when one is switched off.";
+        : "Recommended cards are born from the queue (Churn Watch came from queue row 3). Drafts name who they are waiting on and are signed in the Agent Builder. Retired agents keep their evidence packets, so nothing disappears when one is switched off.";
 
       return "<div class=\"padwrap\">" +
         "<span class=\"microlab\" style=\"display:block; margin-bottom:14px\">" + esc(head) + "</span>" +
