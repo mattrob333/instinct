@@ -68,6 +68,11 @@ where agents are built *is* where they are governed, one motion — and the **Ag
 catalog of what the Builder has issued. The demo embeds the real Signet Notary dashboard (queue,
 per-scope rulings, conversation thread, delta view) as the Agent Builder stop.
 
+The service's auditor-facing output is the **Agent Audit Register**
+([ADR-0010](../adr/0010-evidence-packet-is-agent-audit-register.md), spec in
+[agent-audit-register.md](../specs/agent-audit-register.md)): executive inventory + one
+standardized record per agent, generated from the evidence ledger.
+
 ## Spec v0.3 candidate: approval staleness invalidation
 
 Harvested from Waveforge ([ADR-0009](../adr/0009-adopt-waveforge-patterns.md), item 1). v0.2 has

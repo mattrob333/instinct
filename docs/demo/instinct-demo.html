@@ -610,7 +610,7 @@ document.addEventListener("DOMContentLoaded", render);
 
 /* journey: intake first; session absorbs chain+org as tabs */
 JOURNEY.length = 0;
-["intake","research","session","reveal","model","systems","priorities","governance","agents","evidence","review","home"].forEach(function(x){JOURNEY.push(x);});
+["intake","research","session","reveal","model","priorities","governance","agents","evidence","review","home"].forEach(function(x){JOURNEY.push(x);});
 
 D.intake = {
   prefill:{ name:"Driftline Coffee Roasters", url:"driftlinecoffee.com", contact:"Maya T. — founder", type:"Constraint Diagnostic",
@@ -2407,6 +2407,15 @@ registerScreen("reveal", {
   .cm4-org{text-align:center; border:1px solid var(--line); background:var(--surface); padding:26px 20px}
   .cm4-org svg{width:min(880px,100%); height:auto}
   .cm4-foot{margin-top:56px; border-top:1px solid var(--line); padding-top:16px; font-size:12.5px; color:var(--faint); display:flex; gap:24px; flex-wrap:wrap}
+  .cm4-systbl{width:100%; border-collapse:collapse; border:1px solid var(--line); background:var(--surface); font-size:13.5px}
+  .cm4-systbl th{text-align:left; font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--faint); font-weight:600; padding:10px 14px; border-bottom:1px solid var(--line)}
+  .cm4-systbl td{padding:11px 14px; border-bottom:1px solid var(--line); vertical-align:top}
+  .cm4-systbl tr:last-child td{border-bottom:0}
+  .cm4-systbl .app{font-weight:640}
+  .cm4-systbl .cls{display:block; font-size:11px; color:var(--faint); margin-top:2px}
+  .cm4-systbl .mono{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:11px; color:var(--muted)}
+  .cm4-systbl .amb{color:var(--amber)}
+  .cm4-sysnote{font-size:12.5px; color:var(--muted); margin:14px 0 0; max-width:78ch; line-height:1.55}
   .exportpane{border:1px solid var(--accent); background:var(--surface); border-radius:12px; margin-top:20px; overflow:hidden}
   .exportpane .eh{display:flex; align-items:center; gap:12px; padding:10px 16px; background:var(--accent-soft); border-bottom:1px solid var(--line)}
   .exportpane pre{margin:0; padding:16px 18px; font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:11.5px; line-height:1.55; color:var(--muted); max-height:340px; overflow:auto; white-space:pre-wrap}
@@ -2463,7 +2472,7 @@ registerScreen("reveal", {
     notes:{advisor:[
       "The stack conversation happens inside the diagnostic — you can't prescribe an agent without knowing what it could touch.",
       "Three questions: the tool walk, the single-person logins, the paper. The gaps are findings, not trivia.",
-      "Everything captured here catalogs into the Systems page; API and MCP docs draft themselves in Reconcile; and it feeds Run Audit — an unowned price sheet is a constraint signal."
+      "Everything captured here catalogs into the Systems section of the Company Model; API and MCP docs draft themselves in Reconcile; and it feeds Run Audit — an unowned price sheet is a constraint signal."
     ]},
     render:function(ctx){
       var u = ctx.D.sessionSystems;
@@ -2487,7 +2496,7 @@ registerScreen("reveal", {
         + '<p class="sec-context">The software stack, who holds it, and what an agent could one day reach. Cataloged now, documented automatically after the call.</p>'
         + (function(){var b='';var asked=ctx.S.session.askedTp["sys"]||[];u.tps.forEach(function(q,i){b+='<div class="qb '+(asked.indexOf(i)>=0?"asked":"")+'" data-qb="'+i+'"><span class="qn">Q'+(i+1)+'</span><span class="qt">'+ctx.esc(q)+'</span></div>';});return b+'<div class="qb-hint">click a question once you’ve asked it — then just listen</div>';})()
         + extractedBlockPub(ctx, "sys", u)
-        + (ctx.S.session.saved["sys"] ? '<div class="qb-hint" style="margin-top:14px">→ cataloged to the <b>Systems</b> page · API &amp; MCP server docs drafting in Reconcile · feeds Run Audit</div>' : "")
+        + (ctx.S.session.saved["sys"] ? '<div class="qb-hint" style="margin-top:14px">→ cataloged to the <b>Systems</b> section of the Company Model · API &amp; MCP server docs drafting in Reconcile · feeds Run Audit</div>' : "")
         + '</div>' + aside + '</div></div></div>'
         + capBarPub(ctx, "sys", u) + '</div>';
     },
@@ -2529,8 +2538,9 @@ registerScreen("reveal", {
     title:"Company Model", crumb:"company-model",
     views:["advisor","client"],
     notes:{advisor:[
-      "This page is the payoff — scroll it slowly. Canvas, then the chain, then the people. This is their company, legible, for the first time.",
+      "This page is the payoff — scroll it slowly. Canvas, then the chain, then the people, then the machines. This is their company, legible, for the first time.",
       "Every line wears its provenance dot; the amber lines all point at the same story.",
+      "The Systems table is the reach ceiling: an agent can never be granted a scope that isn't a row here. The two amber rows are why ownership gets fixed before anything is connected.",
       "Export gives them the whole model as Markdown — the take-home deliverable, and the seed for any agent they'll ever build."
     ]},
     render:function(ctx){
@@ -2562,6 +2572,19 @@ registerScreen("reveal", {
         + '<div class="cm4-sec"><span class="sk">03 · The people</span><h2>Org &amp; Responsibilities</h2>'
         + '<p class="sd">Eight people, mapped to what they actually own. One responsibility has no owner — the org echo of the constraint.</p>'
         + '<div class="cm4-org">'+ORGSVG+'</div></div>'
+        + '<div class="cm4-sec"><span class="sk">04 · The machines</span><h2>Systems</h2>'
+        + '<p class="sd">Every application, who owns it, what it holds, and what could be reached. The two amber rows are findings, not inventory.</p>'
+        + '<table class="cm4-systbl"><thead><tr><th>App</th><th>Owner</th><th>Data</th><th>Scopes available</th><th>Note</th></tr></thead><tbody>'
+        + Dd.systems.map(function(r){
+            var flag = r.note.indexOf("⚑")>-1, unowned = r.owner.indexOf("unowned")>-1;
+            return '<tr><td><span class="app">'+ctx.esc(r.app)+'</span></td>'
+              + '<td class="'+(unowned?"amb":"")+'">'+ctx.esc(r.owner)+'</td>'
+              + '<td>'+ctx.esc(r.data)+'<span class="cls">'+ctx.esc(r.cls)+'</span></td>'
+              + '<td class="mono">'+ctx.esc(r.scopes)+'</td>'
+              + '<td class="'+(flag?"amb":"")+'">'+ctx.esc(r.note)+'</td></tr>';
+          }).join("")
+        + '</tbody></table>'
+        + '<p class="cm4-sysnote">An agent can never be granted reach that isn’t a row on this table — what an agent may touch is built from the job it was asked to do, what its requester already holds, and what these systems actually offer.</p></div>'
         + '<div class="cm4-foot"><span>Generated from the diagnostic session · every line carries provenance in the live model</span><span>Everything exports — the model is the client’s asset, not our lock-in</span></div>'
         + '</div>';
     },
@@ -2770,73 +2793,8 @@ registerScreen("reveal", {
 "use strict";
 (function(){
 
-  /* ============ AGENTS · the built-agent catalog (reframed for Agent Builder) ============ */
-  registerScreen("agents", {
-    title:"Agents",
-    crumb:"agents",
-    live:false,
-    views:["advisor","client"],
-    notes:{ advisor:[
-      "This is the inventory of every agent built for this team — each one came out of the Agent Builder you just walked through, and nothing here was browsed into existence. Every card was prescribed from the constraint queue.",
-      "One card grammar across every lifecycle state: human owner, where it runs, and its exact scopes as chips. Nothing vague.",
-      "Nobody fills in a form. A team member asks in plain language and the Notary AI compiles the proposal from their role, tasks and holdings.",
-      "The draft card is still waiting on its signature — click it to jump back into the Agent Builder queue. Built through governance, not around it."
-    ]},
-    render(ctx){
-      const D = ctx.D, esc = ctx.esc, pill = ctx.pill, client = ctx.view === "client";
-      const m = D.notary.chat[0];
-      const initials = String(m.who).replace(/[^A-Za-z]/g, "").slice(0,2).toUpperCase();
-
-      const strip =
-        "<div class=\"card sx-strip\">" +
-          "<h5>" + (client ? "How you ask for one" : "Request an agent") + "</h5>" +
-          "<div class=\"msg" + (m.ai ? " ai" : "") + "\">" +
-            "<span class=\"av\">" + esc(initials) + "</span>" +
-            "<div class=\"bub\"><div class=\"mwho\">" + esc(m.who) + " · " + esc(m.t) + "</div>" + esc(m.txt) + "</div>" +
-          "</div>" +
-          "<p class=\"sx-stripnote\">Any team member asks in plain language — the Notary AI compiles the proposal from their role, " +
-          "tasks &amp; holdings, and the request is ruled and signed in the <b>Agent Builder</b> (the stop you just came through).</p>" +
-        "</div>";
-
-      const cards = D.agents.map(a => {
-        const linked = a.id === "st";
-        const cls = "acard" + (a.rec ? " rec" : "") + (linked ? " sx-click" : "");
-        const style = a.dim ? " style=\"opacity:.55\"" : "";
-        const attrs = linked ? " data-sx-go=\"governance\" role=\"button\" tabindex=\"0\"" : "";
-        return "<div class=\"" + cls + "\"" + style + attrs + ">" +
-          "<span class=\"st pill " + esc(a.pill) + "\">" + esc(a.st) + "</span>" +
-          "<h6>" + esc(a.nm) + "</h6>" +
-          "<div class=\"own\">" + esc(a.own) + "</div>" +
-          "<div class=\"scopes\">" + a.scopes.map(s => "<span class=\"scope\">" + esc(s) + "</span>").join("") + "</div>" +
-          (linked ? "<span class=\"sx-cta\">Awaiting signature — see it in the Agent Builder →</span>" : "") +
-        "</div>";
-      }).join("");
-
-      const head = client
-        ? "Your agents · every one has a named owner, a place it runs, and the exact things it may touch"
-        : "The agent inventory · every agent built for this team — prescribed from the constraint queue, never browsed";
-
-      const foot = client
-        ? "Four states, one card: proposed, waiting on a signature, working, retired. A retired agent keeps its records — you can always show what it did and what it was allowed to do."
-        : "Recommended cards are born from the queue (Churn Watch came from queue row 3). Drafts name who they are waiting on and are signed in the Agent Builder. Retired agents keep their evidence packets, so nothing disappears when one is switched off.";
-
-      return "<div class=\"padwrap\">" +
-        "<span class=\"microlab\" style=\"display:block; margin-bottom:14px\">" + esc(head) + "</span>" +
-        strip +
-        "<div class=\"grid3\">" + cards + "</div>" +
-        "<p class=\"sx-foot\">" + esc(foot) + "</p>" +
-      "</div>";
-    },
-    wire(root, ctx){
-      root.querySelectorAll("[data-sx-go]").forEach(el => {
-        const dest = el.getAttribute("data-sx-go");
-        el.addEventListener("click", () => ctx.go(dest));
-        el.addEventListener("keydown", e => {
-          if(e.key === "Enter" || e.key === " "){ e.preventDefault(); ctx.go(dest); }
-        });
-      });
-    }
-  });
+  /* The Agents screen (inventory + per-agent detail) is registered in shell-v7, which
+     loads after this layer and owns the final version. */
 
   /* ============ HOME · the advisor portfolio ============ */
   /* Every company here is fictional — same rule as Driftline. */
@@ -3017,6 +2975,317 @@ registerScreen("reveal", {
       /* [data-go] buttons are bound by the app chrome; only the switcher needs wiring */
       root.querySelectorAll("[data-pf]").forEach(el => {
         el.addEventListener("click", () => ctx.setS(s => { s.pf = { co: el.dataset.pf }; }));
+      });
+    }
+  });
+
+})();
+</script>
+
+<style>
+  /* ===== v7 · agent detail + Agent Audit Register ===== */
+  .adet{max-width:1240px; margin:0 auto; padding:30px 44px 60px}
+  .adet .backlink{display:inline-block; font-size:12.5px; font-weight:600; color:var(--accent); cursor:pointer; margin-bottom:16px; background:none; border:0; padding:0}
+  .adet .ahead{display:flex; align-items:baseline; gap:14px; flex-wrap:wrap}
+  .adet .ahead h1{font-size:26px; font-weight:650; letter-spacing:-.02em; margin:0}
+  .adet .purpose{font-size:14px; color:var(--muted); margin:8px 0 0; max-width:74ch; line-height:1.55}
+  .adet .achips{display:flex; gap:8px; margin-top:14px; flex-wrap:wrap}
+  .adet .achip{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10.5px; color:var(--muted); border:1px solid var(--line); border-radius:99px; padding:3px 11px}
+  .adet .abanner{margin-top:18px; padding:13px 18px; font-size:13px; display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+  .adet .abanner.wait{background:var(--accent-soft); border-left:3px solid var(--accent)}
+  .adet .abanner.off{background:var(--raised); border-left:3px solid var(--line-strong); color:var(--muted)}
+  .adet .agrid{display:grid; grid-template-columns:1.35fr 1fr; gap:16px; margin-top:20px; align-items:start}
+  @media (max-width:980px){.adet .agrid{grid-template-columns:1fr}}
+  .adet .acol{display:flex; flex-direction:column; gap:16px}
+  .adet pre.prompt{margin:0; padding:16px 18px; background:var(--paper); border:1px solid var(--line); font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:11.5px; line-height:1.65; color:var(--muted); white-space:pre-wrap}
+  .adet .kv{display:flex; gap:12px; padding:8px 0; border-bottom:1px solid var(--line); font-size:13px}
+  .adet .kv:last-child{border-bottom:0}
+  .adet .kv .k{width:128px; flex:none; color:var(--faint); font-size:11px; font-family:ui-monospace,"SF Mono",Menlo,monospace; letter-spacing:.05em; text-transform:uppercase; padding-top:2px}
+  .adet .kv .v{flex:1; line-height:1.5}
+  .adet .kv .v small{display:block; color:var(--faint); font-size:11.5px; margin-top:1px}
+  .adet .scline{display:flex; align-items:baseline; gap:10px; padding:7px 0; border-bottom:1px solid var(--line); font-size:12.5px}
+  .adet .scline:last-child{border-bottom:0}
+  .adet .scline .scope{flex:none}
+  .adet .scline .cite{color:var(--faint); font-size:11.5px}
+  .adet .proh li{margin:6px 0; font-size:13px}
+  .adet .proh li::marker{color:var(--red)}
+  .adet .acard-empty{font-size:13px; color:var(--muted); line-height:1.6; max-width:60ch}
+  .acard.clickable{cursor:pointer}
+  .acard.clickable:hover{border-color:var(--accent)}
+  .acard .opencta{display:block; margin-top:8px; font-size:11.5px; color:var(--accent); font-weight:600}
+
+  .reg{max-width:1280px; margin:0 auto; padding:36px 46px 70px}
+  .reg-hero h1{font-size:27px; font-weight:650; letter-spacing:-.02em; margin:6px 0 8px}
+  .reg-hero .lead{font-size:14.5px; color:var(--muted); max-width:80ch; margin:0; line-height:1.55}
+  .reg-sec{margin-top:38px}
+  .reg-sec > .microlab{display:block; margin-bottom:14px}
+  .sixq{border:1px solid var(--line); background:var(--surface)}
+  .sixq .qrow6{display:flex; gap:20px; padding:13px 18px; border-bottom:1px solid var(--line); font-size:13.5px; align-items:baseline}
+  .sixq .qrow6:last-child{border-bottom:0}
+  .sixq .qn6{flex:none; width:18px; font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:11px; color:var(--accent)}
+  .sixq .q6{flex:none; width:300px; font-weight:620}
+  .sixq .a6{flex:1; color:var(--muted); line-height:1.5}
+  .reg-stats{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px}
+  .reg-stat{border:1px solid var(--line); background:var(--surface); padding:14px 16px}
+  .reg-stat .n{font-size:26px; font-weight:660; letter-spacing:-.02em; font-variant-numeric:tabular-nums}
+  .reg-stat .n.attn{color:var(--red)}
+  .reg-stat .l{font-size:11px; color:var(--faint); margin-top:3px; line-height:1.4}
+  .reg-invnote{font-size:12.5px; color:var(--muted); margin:14px 0 0; max-width:84ch; line-height:1.55}
+  .reg-tabs{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px}
+  .reg-tab{font-size:12.5px; font-weight:600; padding:6px 14px; border:1px solid var(--line-strong); background:var(--surface); color:var(--muted); cursor:pointer}
+  .reg-tab.on{background:var(--raised); color:var(--ink); border-color:var(--accent)}
+  .reg-tab .rst{font-size:10px; color:var(--faint); font-weight:500; margin-left:6px}
+  .reg-rec{display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; align-items:start}
+  @media (max-width:1100px){.reg-rec{grid-template-columns:1fr 1fr}}
+  @media (max-width:760px){.reg-rec{grid-template-columns:1fr}}
+  .reg-blk{border:1px solid var(--line); background:var(--surface); padding:14px 16px}
+  .reg-blk h6{margin:0 0 8px; font-size:11px; font-family:ui-monospace,"SF Mono",Menlo,monospace; letter-spacing:.1em; text-transform:uppercase; color:var(--accent); font-weight:600}
+  .reg-blk .rrow{display:flex; gap:10px; padding:5px 0; font-size:12.5px; border-bottom:1px solid var(--line); align-items:baseline}
+  .reg-blk .rrow:last-child{border-bottom:0}
+  .reg-blk .rk{flex:none; width:118px; color:var(--faint); font-size:11px; line-height:1.5; padding-top:1px}
+  .reg-blk .rv{flex:1; line-height:1.5}
+  .reg-blk .rv.ok{color:var(--green)}
+  .reg-blk .rv.attn{color:var(--red)}
+  .reg-foot{margin-top:36px; border-top:1px solid var(--line); padding-top:16px; font-size:12px; color:var(--faint); max-width:96ch; line-height:1.6}
+</style>
+<script>
+"use strict";
+(function(){
+
+  /* ---------- per-agent configuration: the manifest, readable ---------- */
+  var CFG = {
+    wd:{ purpose:"Keep every wholesale account moving: reminders for standing orders, quote drafts from the price sheet, and a flag on any account going quiet.",
+      version:"v1.2", model:"claude-sonnet-5", modelNote:"pinned — a model change is a manifest change and re-queues for approval",
+      runtime:"Slack · #wholesale",
+      prompt:"You are the Wholesale Desk for Driftline Coffee Roasters.\n\nYour job is to keep wholesale accounts moving. You draft — humans send. Every quote you produce is a draft for the account owner to review.\n\nRules you never break:\n- Quote only prices that appear on the current price sheet. If a price is missing, say so and stop.\n- Never promise a ship date. Production owns dates.\n- Never contact anyone outside the workspace.\n\nWhen an account has not ordered in 21 days, post a flag in #wholesale and tag the account owner. When you are unsure whether an action is allowed, stop and ask Maya T.",
+      mcp:[["shopify-mcp","orders & subscribers · read-only"],["google-sheets-mcp","wholesale price sheet · read-only"],["slack","runtime-native · post to #wholesale only"]],
+      skills:[["quote-draft","assembles a quote from the price sheet — output is always a draft"],["account-pulse","21-day quiet-account check across standing orders"],["sample-status","reads sample batch state for account context"]],
+      scopes:[["shopify:read","cites System Catalog · Shopify row · granted from Maya's holdings"],["price-sheet:read","narrowed by Maya under rule P-2.3 — read-only, price columns only"],["slack:#wholesale","inherited · Maya holds it"]],
+      proh:["Quoting a price not on the current sheet","Promising or estimating ship dates","Contacting anyone outside the workspace (rule P-4.1)","Reading or touching payment data"],
+      oversight:[["Overseer","Maya T. — reviews drafts, owns the pause"],["Approval required","before any quote is sent · before any new scope"],["Override","/pause wholesale-desk in Slack, or revoke the attestation — access dies with it"]],
+      lifecycle:[["Issued","Aug 12 · signed by Maya T."],["Last review","Aug 19 · weekly operating review"],["Recertification","Nov 12 · 90-day cycle"]],
+      hash:"#f27b…9e" },
+    st:{ purpose:"Chase sample batches so cafés hear back before they email angry — reminders in #production, status from the sample log.",
+      version:"compiled proposal · unsigned", model:"claude-haiku-4-5", modelNote:"proposed — cheap, fast reminder loops; escalates nothing",
+      runtime:"Slack · #production",
+      prompt:"You are the Sample Tracker for Driftline Coffee Roasters.\n\nYou watch the sample log and keep batches moving. When a sample sits in one status for more than 24 hours, post a reminder in #production naming the batch and the next step.\n\nYou never contact cafés. You never touch prices. You report; humans act.",
+      mcp:[["google-sheets-mcp","sample log · narrowed to batch, roast date, status"],["slack","runtime-native · post to #production only"]],
+      skills:[["batch-watch","stalled-sample detection against the log"],["daily-digest","one morning summary of open samples"]],
+      scopes:[["sheet:samples:rw","narrowed by Maya — batch, roast date, status columns only"],["slack:#production","inherited · Sam holds it"]],
+      proh:["Contacting cafés or anyone outside the workspace","Reading the price sheet (escalation was withdrawn)","Updating Shopify — auto-trimmed, Sam doesn't hold it"],
+      oversight:[["Overseer","Sam — requester and named owner"],["Approval required","Maya's signature before issuance — pending 9 days"],["Override","standard: pause command or attestation revocation"]],
+      lifecycle:[["Compiled","from Sam's role, tasks & holdings"],["Status","in the Agent Builder queue · awaiting Maya T."],["Recertification","starts at issuance · 90-day cycle"]],
+      hash:"— unsigned" },
+    cw:{ purpose:"Watch subscription churn — the measure intervention for constraint-queue row 3.", empty:true,
+      note:"Not compiled yet. This card was surfaced by the constraint queue, not requested by a person — and a manifest can only be compiled from a requester's role, tasks and holdings. When an owner steps up, their request compiles the proposal in the Agent Builder." },
+    it:{ purpose:"Pilot: triage the shared inbox and route wholesale enquiries.",
+      version:"v1.0 · retired", model:"claude-haiku-4-5", modelNote:"archived",
+      runtime:"Slack · retired Jul 30",
+      prompt:"(archived with the evidence packet — full prompt retained for the audit trail)",
+      mcp:[["gmail-mcp","shared inbox · read-only — credentials revoked Jul 30"]],
+      skills:[["inbox-triage","label and route incoming mail"]],
+      scopes:[["gmail:read","revoked Jul 30 with the attestation"]],
+      proh:["Sending or replying to any mail","Deleting anything"],
+      oversight:[["Overseer","Maya T."],["Retired because","rule pack v1.2 tightened external-contact rules — attestation went stale; retired rather than re-approved"],["Override","n/a — access revoked"]],
+      lifecycle:[["Issued","Jun 20"],["Retired","Jul 30 · credentials revoked same day"],["Records","evidence packet archived · logs retained 24 months"]],
+      hash:"#c414…77" }
+  };
+
+  /* ---------- AGENTS · inventory + detail ---------- */
+  registerScreen("agents", {
+    title:"Agents", crumb:"agents", live:false,
+    views:["advisor","client"],
+    notes:{ advisor:[
+      "This is the inventory of every agent built for this team — each one came out of the Agent Builder, and nothing here was browsed into existence.",
+      "Click any card. The detail page is the manifest made readable: the actual system prompt, the model and why it's pinned, MCP servers, skills, and every scope with the rule or holding it cites.",
+      "The prohibited list is as important as the allowed list — it's what makes the client trust the working list.",
+      "Churn Watch has no configuration on purpose: no owner yet, so nothing could be compiled. Authority starts with a person, never with a template."
+    ]},
+    render:function(ctx){
+      var D = ctx.D, esc = ctx.esc, pill = ctx.pill, client = ctx.view === "client";
+      var sel = ctx.S.agentSel;
+
+      /* ----- detail page ----- */
+      if(sel && CFG[sel]){
+        var a = D.agents.filter(function(x){ return x.id===sel; })[0];
+        var c = CFG[sel];
+        var head = '<button class="backlink" data-aback>‹ All agents</button>'
+          + '<div class="ahead"><h1>'+esc(a.nm)+'</h1>'+pill(a.pill, esc(a.st))+'</div>'
+          + '<p class="purpose">'+esc(c.purpose)+'</p>';
+        if(c.empty){
+          return '<div class="adet">'+head
+            + '<div class="agrid" style="grid-template-columns:1fr"><div class="card"><h5>No configuration yet</h5>'
+            + '<p class="acard-empty">'+esc(c.note)+'</p>'
+            + '<div style="margin-top:14px"><button class="btn primary" data-go="governance">Open the Agent Builder →</button></div></div></div></div>';
+        }
+        var chips = '<div class="achips"><span class="achip">'+esc(c.version)+'</span><span class="achip">model: '+esc(c.model)+'</span><span class="achip">runtime: '+esc(c.runtime)+'</span><span class="achip">attestation: '+esc(c.hash)+'</span></div>';
+        var banner = "";
+        if(sel==="st") banner = '<div class="abanner wait"><span><b>Compiled proposal — awaiting Maya T.’s signature · 9 days.</b> Nothing runs until it’s signed.</span><button class="btn" data-go="governance" style="margin-left:auto">See it in the Agent Builder queue →</button></div>';
+        if(sel==="it") banner = '<div class="abanner off">Retired Jul 30 · credentials revoked the same day · configuration and evidence packet retained for audit.</div>';
+        var kv = function(rows){ return rows.map(function(r){ return '<div class="kv"><span class="k">'+esc(r[0])+'</span><span class="v">'+esc(r[1])+'</span></div>'; }).join(""); };
+        var left = '<div class="acol">'
+          + '<div class="card"><h5>System prompt · plain language</h5><pre class="prompt">'+esc(c.prompt)+'</pre></div>'
+          + '<div class="card"><h5>Skills</h5>'+c.skills.map(function(s){ return '<div class="kv"><span class="k">'+esc(s[0])+'</span><span class="v">'+esc(s[1])+'</span></div>'; }).join("")+'</div>'
+          + '<div class="card"><h5>Prohibited, always</h5><ul class="proh">'+c.proh.map(function(p){ return '<li>'+esc(p)+'</li>'; }).join("")+'</ul></div>'
+          + '</div>';
+        var right = '<div class="acol">'
+          + '<div class="card"><h5>Model &amp; runtime</h5>'+kv([["Model", c.model],["Pin", c.modelNote],["Runtime", c.runtime]])+'</div>'
+          + '<div class="card"><h5>MCP servers</h5>'+c.mcp.map(function(m){ return '<div class="kv"><span class="k">'+esc(m[0])+'</span><span class="v">'+esc(m[1])+'</span></div>'; }).join("")+'</div>'
+          + '<div class="card"><h5>Tools &amp; scopes · each cites its source</h5>'+c.scopes.map(function(s){ return '<div class="scline"><span class="scope">'+esc(s[0])+'</span><span class="cite">'+esc(s[1])+'</span></div>'; }).join("")+'</div>'
+          + '<div class="card"><h5>Human oversight</h5>'+kv(c.oversight)+'</div>'
+          + '<div class="card"><h5>Lifecycle</h5>'+kv(c.lifecycle)+'</div>'
+          + '</div>';
+        return '<div class="adet">'+head+chips+banner+'<div class="agrid">'+left+right+'</div></div>';
+      }
+
+      /* ----- inventory grid ----- */
+      var m = D.notary.chat[0];
+      var initials = String(m.who).replace(/[^A-Za-z]/g, "").slice(0,2).toUpperCase();
+      var strip = '<div class="card sx-strip"><h5>'+(client ? "How you ask for one" : "Request an agent")+'</h5>'
+        + '<div class="msg'+(m.ai?" ai":"")+'"><span class="av">'+esc(initials)+'</span>'
+        + '<div class="bub"><div class="mwho">'+esc(m.who)+' · '+esc(m.t)+'</div>'+esc(m.txt)+'</div></div>'
+        + '<p class="sx-stripnote">Any team member asks in plain language — the Notary AI compiles the proposal from their role, tasks &amp; holdings, and the request is ruled and signed in the <b>Agent Builder</b> (the stop you just came through).</p></div>';
+      var cards = D.agents.map(function(a){
+        var cls = "acard clickable"+(a.rec?" rec":"");
+        var style = a.dim ? ' style="opacity:.55"' : "";
+        return '<div class="'+cls+'"'+style+' data-adet="'+a.id+'" role="button" tabindex="0">'
+          + '<span class="st pill '+esc(a.pill)+'">'+esc(a.st)+'</span>'
+          + '<h6>'+esc(a.nm)+'</h6><div class="own">'+esc(a.own)+'</div>'
+          + '<div class="scopes">'+a.scopes.map(function(s){ return '<span class="scope">'+esc(s)+'</span>'; }).join("")+'</div>'
+          + '<span class="opencta">'+(a.id==="st"?"Awaiting signature — open configuration →":"Open configuration →")+'</span></div>';
+      }).join("");
+      var head2 = client
+        ? "Your agents · every one has a named owner, a place it runs, and the exact things it may touch"
+        : "The agent inventory · every agent built for this team — prescribed from the constraint queue, never browsed";
+      var foot = client
+        ? "Four states, one card: proposed, waiting on a signature, working, retired. Click any agent to see exactly how it is set up — prompt, model, and everything it may touch."
+        : "Click any card for the full configuration — system prompt, model, MCP servers, skills, scopes with citations. Recommended cards are born from the queue; drafts are signed in the Agent Builder; retired agents keep their evidence packets.";
+      return '<div class="padwrap">'
+        + '<span class="microlab" style="display:block; margin-bottom:14px">'+esc(head2)+'</span>'
+        + strip + '<div class="grid3">'+cards+'</div>'
+        + '<p class="sx-foot">'+esc(foot)+'</p></div>';
+    },
+    wire:function(root, ctx){
+      root.querySelectorAll("[data-adet]").forEach(function(el){
+        function open(){ ctx.setS(function(s){ s.agentSel = el.dataset.adet; }); }
+        el.addEventListener("click", open);
+        el.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); open(); } });
+      });
+      var b = root.querySelector("[data-aback]");
+      if(b) b.addEventListener("click", function(){ ctx.setS(function(s){ s.agentSel = null; }); });
+    }
+  });
+
+  /* ---------- AUDIT REGISTER · the evidence packet, EU-AI-Act-shaped ---------- */
+  var REG = {
+    six:[
+      ["What agents exist?","4 registered — 1 active · 1 awaiting signature · 1 recommended (uncompiled) · 1 retired. The inventory is the register; nothing runs outside it."],
+      ["Who owns each one?","Every record names a business owner, a technical owner, and the human overseer. The one card with no owner (Churn Watch) has no configuration — by design."],
+      ["What can each access and do?","Scopes and action authority are listed per record, each citing a System Catalog row and a holding or rule. Nothing exceeds the catalog."],
+      ["Which can materially affect people or the business?","0 high-risk (EU AI Act Annex III) · 1 limited-risk (Wholesale Desk drafts customer-facing content → Art. 50 disclosure) · 2 minimal-risk."],
+      ["What evidence proves the controls operated?","A signed chain: 2 issuances, 1 auto-trim, 1 escalation to a second approver, 1 runtime refusal receipt, 1 staleness re-queue, 1 retirement with same-day revocation."],
+      ["Can every agent be stopped and its access revoked?","Yes — pause from the runtime, or revoke the attestation and credentials die with it. Demonstrated: Inbox Triage, retired Jul 30, revoked same day."]
+    ],
+    stats:[["4","agents registered"],["1","active"],["1","awaiting signature"],["1","retired · revoked"],["0","high-risk (Annex III)"],["1","limited-risk · Art. 50"],["1","handles personal data"],["2","action-capable (draft-only)"],["1","open exception",1],["0","incidents this period"]],
+    invNote:"One department in scope (wholesale operations). Action-capable agents act in draft-only mode — a human sends everything customer-facing. The open exception is the Sample Tracker approval pending 9 days against a 7-day SLA; it appears in the control verdicts below and stays on this page until it clears.",
+    records:{
+      wd:{ nm:"Wholesale Desk", blocks:[
+        ["Identity & ownership",[["Agent ID","DL-AG-001 · Wholesale Desk v1.2"],["Purpose","wholesale account operations — reminders, quote drafts, quiet-account flags"],["Business owner","Maya T."],["Technical owner","Instinct (advisor-managed)"],["Overseer","Maya T."],["Provider · model","Anthropic · claude-sonnet-5 (pinned)"],["Deployed · reviewed","Aug 12 · Aug 19"]]],
+        ["Risk classification",[["Intended use","B2B account ops · internal + drafted outbound"],["Annex III category","none — not high-risk"],["Affected parties","wholesale café customers (businesses)"],["Impact surface","commercial only — no safety, employment, credit or rights effects"],["Assessment","minimal → limited (customer-facing drafts) · approved at issuance"],["GDPR","reads customer names & order history · DPIA not required · processing records updated"]]],
+        ["Authority & permissions",[["Systems","Shopify (read) · price sheet (read, narrowed) · Slack #wholesale"],["Data categories","orders, subscribers, wholesale prices"],["May do","draft quotes · post reminders · flag quiet accounts"],["May never do","off-sheet prices · ship dates · external contact (P-4.1) · payment data"],["Credentials","scoped service account · expires with attestation · recert Nov 12"],["Financial authority","none — every quote is human-sent"],["Separation of duties","requester ≠ approver · protected scopes need Maya (P-2.3)"]]],
+        ["Human oversight",[["Supervisor","Maya T. — reviews all drafts before send"],["Mandatory approval","any outbound content · any scope change"],["Override","/pause in Slack · attestation revocation kills access"],["Overseer authority","account owner for wholesale · signed appointment on record"]]],
+        ["Testing & controls",[["Pre-deployment","quote accuracy vs price sheet · 100% on 40-case set"],["Injection testing","prompt-injection suite passed · refuses off-sheet price requests"],["Known limitations","no ship-date knowledge (by design) · English only"],["Foreseeable misuse","using drafts as sent mail — mitigated: drafts watermarked DRAFT"],["Last control review","Aug 19 · pass"]]],
+        ["Operational evidence",[["Actions this period","34 reminders · 11 quote drafts (all human-sent)"],["Tools invoked","shopify-mcp · google-sheets-mcp · slack"],["Approvals & overrides","11 human sends · 0 overrides"],["Violations blocked","1 — attempted café DM, refused under P-4.1, receipt on chain"],["Config changes","none since issuance — any change re-queues approval"]]],
+        ["Incidents & remediation",[["Incidents","none this period"],["Nearest event","the P-4.1 refusal — control worked, reviewed Aug 19, no remediation needed"]]],
+        ["Transparency",[["AI disclosure","quote template carries “Prepared with AI assistance, reviewed by Driftline”"],["Content marking","drafts watermarked until human send"],["Disclosure tested","Aug 19 · present and active (Art. 50)"]]],
+        ["Lifecycle",[["Operating period","Aug 12 → Nov 12 (recert)"],["Last access review","Aug 19"],["Retirement plan","revoke attestation → credentials die · logs retained 24 months"],["Attestation","#f27b…9e · signed Maya T."]]]
+      ]},
+      st:{ nm:"Sample Tracker", blocks:[
+        ["Identity & ownership",[["Agent ID","DL-AG-002 · compiled proposal, unsigned"],["Purpose","sample batch chasing in #production"],["Business owner","Sam (requester)"],["Overseer","Sam · approval: Maya T."],["Provider · model","Anthropic · claude-haiku-4-5 (proposed)"]]],
+        ["Risk classification",[["Intended use","internal reminders only"],["Annex III category","none"],["Assessment","minimal — no external contact, no personal data"]]],
+        ["Authority & permissions",[["Systems","sample log (narrowed: batch, roast date, status) · Slack #production"],["Auto-trimmed","Shopify orders — requester doesn't hold it"],["Escalation","price-sheet read was escalated under P-2.3, then withdrawn"]]],
+        ["Lifecycle",[["Status","in the Agent Builder queue · awaiting signature 9 days — the open exception"],["Nothing runs","until signed; no credentials exist yet"]]]
+      ]},
+      cw:{ nm:"Churn Watch", blocks:[
+        ["Identity & ownership",[["Agent ID","— none · recommended only"],["Origin","surfaced by constraint-queue row 3"],["Owner","none yet — and so no configuration exists"]]],
+        ["Register note",[["Why it's listed","the register shows intent as well as operation: a recommended agent with no owner cannot be compiled, which is the control working before issuance"]]]
+      ]},
+      it:{ nm:"Inbox Triage (pilot)", blocks:[
+        ["Identity & ownership",[["Agent ID","DL-AG-000 · v1.0 · retired"],["Purpose","shared-inbox triage pilot"],["Owner · overseer","Maya T."],["Provider · model","Anthropic · claude-haiku-4-5"]]],
+        ["Incidents & remediation",[["Trigger","rule pack v1.1 → v1.2 tightened external-contact rules"],["Effect","attestation marked STALE automatically"],["Decision","retired rather than re-approved · Jul 30"],["Revocation","credentials revoked same day · verified"]]],
+        ["Lifecycle",[["Operating period","Jun 20 → Jul 30"],["Records","evidence packet archived · logs retained 24 months"],["Attestation","#c414…77 · stale → retired"]]]
+      ]}
+    }
+  };
+
+  registerScreen("evidence", {
+    title:"Audit Register", crumb:"governance/audit-register", views:["advisor","client"],
+    notes:{
+      advisor:[
+        "This is the Agent Audit Register — one executive inventory for the organization, one standardized record per agent. Nobody prepared it; the ledger generates it.",
+        "Open with the six questions. An auditor who gets those six answers on page one decides in minutes, not weeks.",
+        "Article 50 transparency obligations became applicable August 2, 2026 — the Wholesale Desk's disclosure line is the register's answer, tested and on record.",
+        "One exception stays visible: the Sample Tracker approval is 9 days old against a 7-day SLA. A register where everything passes is a register nobody believes.",
+        "Whether or not the AI Act reaches an 8-person roaster directly, their enterprise customers will ask for exactly this page. That's the retainer's compliance story."
+      ],
+      present:[
+        "Nothing here was prepared for an audit — it's the ledger, read back.",
+        "Six questions on page one; every answer traces to a signed record.",
+        "One exception is flagged. Honesty is the point."
+      ]
+    },
+    render:function(ctx){
+      var esc = ctx.esc, E = ctx.D.evidence;
+      var sel = (ctx.S.reg && ctx.S.reg.sel) || "wd";
+      var rec = REG.records[sel];
+
+      var six = '<div class="sixq">'+REG.six.map(function(q,i){
+        return '<div class="qrow6"><span class="qn6">'+(i+1)+'</span><span class="q6">'+esc(q[0])+'</span><span class="a6">'+esc(q[1])+'</span></div>';
+      }).join("")+'</div>';
+
+      var stats = '<div class="reg-stats">'+REG.stats.map(function(s){
+        return '<div class="reg-stat"><div class="n'+(s[2]?" attn":"")+'">'+esc(s[0])+'</div><div class="l">'+esc(s[1])+'</div></div>';
+      }).join("")+'</div>';
+
+      var pass = E.verdicts.filter(function(v){ return v.st==="pass"; }).length;
+      var verdicts = '<table class="systbl"><thead><tr><th style="width:38%">Control</th><th style="width:14%">Verdict</th><th>Evidence</th></tr></thead><tbody>'
+        + E.verdicts.map(function(v){
+            return '<tr><td style="font-weight:560">'+esc(v.ctl)+'</td><td>'+(v.st==="pass"?ctx.pill("v","PASS"):ctx.pill("r","ATTENTION"))+'</td><td style="color:var(--muted)">'+esc(v.note)+'</td></tr>';
+          }).join("")+'</tbody></table>'
+        + '<p class="sx-tally">'+E.verdicts.length+' controls · '+pass+' pass · '+(E.verdicts.length-pass)+' attention · computed from the chain below</p>';
+
+      var tabs = '<div class="reg-tabs">'+ctx.D.agents.map(function(a){
+        return '<button class="reg-tab'+(a.id===sel?" on":"")+'" data-reg="'+a.id+'">'+esc(a.nm)+'<span class="rst">'+esc(a.st)+'</span></button>';
+      }).join("")+'</div>';
+
+      var blocks = '<div class="reg-rec">'+rec.blocks.map(function(b){
+        return '<div class="reg-blk"><h6>'+esc(b[0])+'</h6>'+b[1].map(function(r){
+          var attn = /open exception|awaiting signature 9 days/.test(r[1]) ? " attn" : "";
+          return '<div class="rrow"><span class="rk">'+esc(r[0])+'</span><span class="rv'+attn+'">'+esc(r[1])+'</span></div>';
+        }).join("")+'</div>';
+      }).join("")+'</div>';
+
+      var fresh = ctx.S.gov.signed
+        ? '<div class="lrow new"><span class="sx-hash" style="min-width:56px">just now</span><span>Sample Tracker manifest signed by Maya T. · exported to Slack</span><span class="hash sx-push">#b7e2…41</span></div>' : "";
+      var chain = '<div class="card" style="margin-top:14px"><h5>Attestation chain · the raw evidence</h5>'+fresh
+        + E.chain.map(function(c){ return '<div class="lrow"><span class="sx-hash" style="min-width:56px">'+esc(c.t)+'</span><span>'+esc(c.e)+'</span><span class="hash sx-push">'+esc(c.h)+'</span></div>'; }).join("")+'</div>';
+
+      return '<div class="reg">'
+        + '<div class="reg-hero"><span class="microlab" style="color:var(--accent)">Agent Audit Register · Q3 2026 · generated from the evidence ledger — not assembled by hand</span>'
+        + '<h1>Every agent, accountable.</h1>'
+        + '<p class="lead">One chain from human owner, to delegated authority, to agent action, to approval, to evidence. The first page answers the six questions an auditor actually asks.</p></div>'
+        + '<div class="reg-sec"><span class="microlab">Page one · the six questions</span>'+six+'</div>'
+        + '<div class="reg-sec"><span class="microlab">Executive inventory · the organization</span>'+stats
+        + '<p class="reg-invnote">'+esc(REG.invNote)+'</p></div>'
+        + '<div class="reg-sec"><span class="microlab">Controls this period · computed, not asserted</span><div class="card">'+verdicts+'</div></div>'
+        + '<div class="reg-sec"><span class="microlab">One record per agent · the standardized register entry</span>'+tabs+blocks+'</div>'
+        + '<div class="reg-sec"><span class="microlab">The ledger underneath</span>'+chain+'</div>'
+        + '<div class="reg-foot">Structured to give an auditor the principal evidence for AI inventory, risk management, permissions, human oversight, logging, transparency and incident response under the EU AI Act (Reg. (EU) 2024/1689 — Article 50 transparency obligations applicable 2 Aug 2026) and GDPR. No report guarantees a compliance finding; this register is the evidence, and every row traces to a signed record.</div>'
+        + '</div>';
+    },
+    wire:function(root, ctx){
+      root.querySelectorAll("[data-reg]").forEach(function(el){
+        el.addEventListener("click", function(){ ctx.setS(function(s){ s.reg = { sel: el.dataset.reg }; }); });
       });
     }
   });

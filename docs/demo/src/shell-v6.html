@@ -61,73 +61,8 @@
 "use strict";
 (function(){
 
-  /* ============ AGENTS · the built-agent catalog (reframed for Agent Builder) ============ */
-  registerScreen("agents", {
-    title:"Agents",
-    crumb:"agents",
-    live:false,
-    views:["advisor","client"],
-    notes:{ advisor:[
-      "This is the inventory of every agent built for this team — each one came out of the Agent Builder you just walked through, and nothing here was browsed into existence. Every card was prescribed from the constraint queue.",
-      "One card grammar across every lifecycle state: human owner, where it runs, and its exact scopes as chips. Nothing vague.",
-      "Nobody fills in a form. A team member asks in plain language and the Notary AI compiles the proposal from their role, tasks and holdings.",
-      "The draft card is still waiting on its signature — click it to jump back into the Agent Builder queue. Built through governance, not around it."
-    ]},
-    render(ctx){
-      const D = ctx.D, esc = ctx.esc, pill = ctx.pill, client = ctx.view === "client";
-      const m = D.notary.chat[0];
-      const initials = String(m.who).replace(/[^A-Za-z]/g, "").slice(0,2).toUpperCase();
-
-      const strip =
-        "<div class=\"card sx-strip\">" +
-          "<h5>" + (client ? "How you ask for one" : "Request an agent") + "</h5>" +
-          "<div class=\"msg" + (m.ai ? " ai" : "") + "\">" +
-            "<span class=\"av\">" + esc(initials) + "</span>" +
-            "<div class=\"bub\"><div class=\"mwho\">" + esc(m.who) + " · " + esc(m.t) + "</div>" + esc(m.txt) + "</div>" +
-          "</div>" +
-          "<p class=\"sx-stripnote\">Any team member asks in plain language — the Notary AI compiles the proposal from their role, " +
-          "tasks &amp; holdings, and the request is ruled and signed in the <b>Agent Builder</b> (the stop you just came through).</p>" +
-        "</div>";
-
-      const cards = D.agents.map(a => {
-        const linked = a.id === "st";
-        const cls = "acard" + (a.rec ? " rec" : "") + (linked ? " sx-click" : "");
-        const style = a.dim ? " style=\"opacity:.55\"" : "";
-        const attrs = linked ? " data-sx-go=\"governance\" role=\"button\" tabindex=\"0\"" : "";
-        return "<div class=\"" + cls + "\"" + style + attrs + ">" +
-          "<span class=\"st pill " + esc(a.pill) + "\">" + esc(a.st) + "</span>" +
-          "<h6>" + esc(a.nm) + "</h6>" +
-          "<div class=\"own\">" + esc(a.own) + "</div>" +
-          "<div class=\"scopes\">" + a.scopes.map(s => "<span class=\"scope\">" + esc(s) + "</span>").join("") + "</div>" +
-          (linked ? "<span class=\"sx-cta\">Awaiting signature — see it in the Agent Builder →</span>" : "") +
-        "</div>";
-      }).join("");
-
-      const head = client
-        ? "Your agents · every one has a named owner, a place it runs, and the exact things it may touch"
-        : "The agent inventory · every agent built for this team — prescribed from the constraint queue, never browsed";
-
-      const foot = client
-        ? "Four states, one card: proposed, waiting on a signature, working, retired. A retired agent keeps its records — you can always show what it did and what it was allowed to do."
-        : "Recommended cards are born from the queue (Churn Watch came from queue row 3). Drafts name who they are waiting on and are signed in the Agent Builder. Retired agents keep their evidence packets, so nothing disappears when one is switched off.";
-
-      return "<div class=\"padwrap\">" +
-        "<span class=\"microlab\" style=\"display:block; margin-bottom:14px\">" + esc(head) + "</span>" +
-        strip +
-        "<div class=\"grid3\">" + cards + "</div>" +
-        "<p class=\"sx-foot\">" + esc(foot) + "</p>" +
-      "</div>";
-    },
-    wire(root, ctx){
-      root.querySelectorAll("[data-sx-go]").forEach(el => {
-        const dest = el.getAttribute("data-sx-go");
-        el.addEventListener("click", () => ctx.go(dest));
-        el.addEventListener("keydown", e => {
-          if(e.key === "Enter" || e.key === " "){ e.preventDefault(); ctx.go(dest); }
-        });
-      });
-    }
-  });
+  /* The Agents screen (inventory + per-agent detail) is registered in shell-v7, which
+     loads after this layer and owns the final version. */
 
   /* ============ HOME · the advisor portfolio ============ */
   /* Every company here is fictional — same rule as Driftline. */

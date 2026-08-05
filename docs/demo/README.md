@@ -1,8 +1,8 @@
 # Instinct clickable demo
 
 The full end-to-end clickable prototype of Instinct: a single-file SPA that walks the entire
-product story — intake → research → diagnostic session → constraint reveal → company model →
-systems → priorities → agent builder → agents → evidence → weekly review → home — with seed data for
+product story — intake → research → diagnostic session → constraint reveal → company model (with
+systems) → priorities → agent builder → agents → audit register → weekly review → home — with seed data for
 the fictional demo company **Driftline Coffee Roasters** ([demo-company spec](../specs/demo-company.md)).
 
 Built for carrying a colleague or prospect through the product on a call: every screen has an
@@ -54,10 +54,17 @@ Assembly order (see [`src/assemble.py`](src/assemble.py)):
    tab with memory-jogger category rail, Company Model payoff page with **Markdown export**
    (the first lowest-tier deliverable)
 9. `shell-v5.html` — Priorities as the interactive theory-of-constraints simulation
-10. `shell-v6.html` — Agents reframed as the built-agent catalog (drafts finish in the Agent
-    Builder), and Home rebuilt as the **advisor portfolio**: `D.portfolio` (five fictional
+10. `shell-v6.html` — Home rebuilt as the **advisor portfolio**: `D.portfolio` (five fictional
     companies), company switcher, per-client constraint/needs-you/since-last-review status;
     client view keeps the single-company operator home
+11. `shell-v7.html` — owns the **Agents** screen: inventory grid + per-agent **detail pages**
+    (system prompt, model + pin rationale, MCP servers, skills, scopes with citations,
+    prohibited list, oversight, lifecycle — the manifest made readable; `CFG` dict), and the
+    **Audit Register** stop: the EU-AI-Act-shaped register per
+    [`docs/specs/agent-audit-register.md`](../specs/agent-audit-register.md) (six-question page
+    one, executive inventory, control verdicts, one standardized record per agent, attestation
+    chain). The standalone Systems stop is folded into the Company Model page (section 04, in
+    `shell-v4.html`); the journey is 11 stops.
 
 ### Key contracts
 
@@ -91,25 +98,31 @@ Verify with Playwright (chromium is pre-installed in the Claude remote env at
 | v3.5 | BIC prompt cards on all nine sections, Systems memory-jogger rail, Company Model payoff + Markdown export |
 | v3.6 | Priorities theory-of-constraints interactive simulation |
 | v4.0 | "Governance · Notary" stop → **Agent Builder**; Agents = built-agent catalog; Home rebuilt as the **advisor portfolio** (company switcher + retainer-client status; client view keeps the operator home) |
-| v4.1 | Agent Builder moved **above** Agents (Matt): queue prescribes → Builder signs → Agents is the inventory of what was issued (current) |
+| v4.1 | Agent Builder moved **above** Agents (Matt): queue prescribes → Builder signs → Agents is the inventory of what was issued |
+| v5.0 | Systems folded into the Company Model page (journey → 11 stops); per-agent **detail pages** off the inventory (prompt, model, MCP, skills, scopes, oversight); evidence stop rebuilt as the **Agent Audit Register** per ADR-0010 (current) |
 
 ---
 
 ## Next session — pick up here
 
-Both directions from the 2026-08-05 handoff shipped in **v4.0** (layer `src/shell-v6.html`):
+Shipped through **v5.0**: Agent Builder stop (above Agents), advisor-portfolio Home, Systems
+folded into the Company Model page, per-agent detail pages, and the Audit Register (ADR-0010).
+Matt has seen the Agents/Agent Builder area; he has **not yet reviewed** the portfolio Home, the
+agent detail pages, or the Audit Register — expect critique rounds; his bar is Apple-grade.
 
-1. ✅ **Agent Builder** — the Signet-embed stop is now titled "Agent Builder" (screen id stays
-   `governance`), and the Agents stop is the catalog of built agents; its draft card's CTA reads
-   "Finish it in the Agent Builder →". Vocabulary recorded in `CONTEXT.md` and the Component
-   Register ("User sees: Agent Builder").
-2. ✅ **Advisor-portfolio Home** — advisor view is the book of five fictional clients
-   (`D.portfolio` in `shell-v6.html`): switcher rows with amber-dot-only-for-agreed-constraint
-   discipline, attention strip, per-client constraint card + needs-you + since-last-review;
-   Driftline has "Enter workspace →". Client view still shows the single-company operator home.
+**Pending Matt's confirmation — the Agent Builder operating model** (proposed 2026-08-05 in
+chat, not yet an ADR): three roles, three surfaces — requester (any employee, plain language),
+notary (client-side responsible party, appointed from the org chart with an attested grant),
+advisor (oversees and recommends, **never signs**). Activation = appoint the notary + attach the
+governing corpus, sold as a paid milestone triggered by the first agent prescription. If Matt
+confirms, write the ADR + the operating-model section in `docs/components/signet.md`, then:
 
-**First thing next session: walk Matt through the new Home and Agent Builder — he hasn't
-reviewed them yet.** Expect layout critique rounds; his bar is Apple-grade composition.
+1. **Recast the Signet seed to Driftline** — the embedded `signet-dark.html` still shows
+   Dana/Ray/Northline Supply and the AP Controls pack; its Requester/Notary switcher already
+   *is* the employee side and notary side, so this is a cast change, not a new build.
+2. **Add the activation moment** to the Agent Builder stop — notary appointment attestation +
+   attached corpus ("no notary + no corpus ⇒ no issuance", per signet.md Setup prerequisites).
+3. **Map the view switcher** on the Agent Builder — Client view = requester lens.
 
 Also queued (documented, not started):
 

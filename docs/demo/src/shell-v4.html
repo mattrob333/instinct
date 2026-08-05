@@ -16,6 +16,15 @@
   .cm4-org{text-align:center; border:1px solid var(--line); background:var(--surface); padding:26px 20px}
   .cm4-org svg{width:min(880px,100%); height:auto}
   .cm4-foot{margin-top:56px; border-top:1px solid var(--line); padding-top:16px; font-size:12.5px; color:var(--faint); display:flex; gap:24px; flex-wrap:wrap}
+  .cm4-systbl{width:100%; border-collapse:collapse; border:1px solid var(--line); background:var(--surface); font-size:13.5px}
+  .cm4-systbl th{text-align:left; font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--faint); font-weight:600; padding:10px 14px; border-bottom:1px solid var(--line)}
+  .cm4-systbl td{padding:11px 14px; border-bottom:1px solid var(--line); vertical-align:top}
+  .cm4-systbl tr:last-child td{border-bottom:0}
+  .cm4-systbl .app{font-weight:640}
+  .cm4-systbl .cls{display:block; font-size:11px; color:var(--faint); margin-top:2px}
+  .cm4-systbl .mono{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:11px; color:var(--muted)}
+  .cm4-systbl .amb{color:var(--amber)}
+  .cm4-sysnote{font-size:12.5px; color:var(--muted); margin:14px 0 0; max-width:78ch; line-height:1.55}
   .exportpane{border:1px solid var(--accent); background:var(--surface); border-radius:12px; margin-top:20px; overflow:hidden}
   .exportpane .eh{display:flex; align-items:center; gap:12px; padding:10px 16px; background:var(--accent-soft); border-bottom:1px solid var(--line)}
   .exportpane pre{margin:0; padding:16px 18px; font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:11.5px; line-height:1.55; color:var(--muted); max-height:340px; overflow:auto; white-space:pre-wrap}
@@ -72,7 +81,7 @@
     notes:{advisor:[
       "The stack conversation happens inside the diagnostic — you can't prescribe an agent without knowing what it could touch.",
       "Three questions: the tool walk, the single-person logins, the paper. The gaps are findings, not trivia.",
-      "Everything captured here catalogs into the Systems page; API and MCP docs draft themselves in Reconcile; and it feeds Run Audit — an unowned price sheet is a constraint signal."
+      "Everything captured here catalogs into the Systems section of the Company Model; API and MCP docs draft themselves in Reconcile; and it feeds Run Audit — an unowned price sheet is a constraint signal."
     ]},
     render:function(ctx){
       var u = ctx.D.sessionSystems;
@@ -96,7 +105,7 @@
         + '<p class="sec-context">The software stack, who holds it, and what an agent could one day reach. Cataloged now, documented automatically after the call.</p>'
         + (function(){var b='';var asked=ctx.S.session.askedTp["sys"]||[];u.tps.forEach(function(q,i){b+='<div class="qb '+(asked.indexOf(i)>=0?"asked":"")+'" data-qb="'+i+'"><span class="qn">Q'+(i+1)+'</span><span class="qt">'+ctx.esc(q)+'</span></div>';});return b+'<div class="qb-hint">click a question once you’ve asked it — then just listen</div>';})()
         + extractedBlockPub(ctx, "sys", u)
-        + (ctx.S.session.saved["sys"] ? '<div class="qb-hint" style="margin-top:14px">→ cataloged to the <b>Systems</b> page · API &amp; MCP server docs drafting in Reconcile · feeds Run Audit</div>' : "")
+        + (ctx.S.session.saved["sys"] ? '<div class="qb-hint" style="margin-top:14px">→ cataloged to the <b>Systems</b> section of the Company Model · API &amp; MCP server docs drafting in Reconcile · feeds Run Audit</div>' : "")
         + '</div>' + aside + '</div></div></div>'
         + capBarPub(ctx, "sys", u) + '</div>';
     },
@@ -138,8 +147,9 @@
     title:"Company Model", crumb:"company-model",
     views:["advisor","client"],
     notes:{advisor:[
-      "This page is the payoff — scroll it slowly. Canvas, then the chain, then the people. This is their company, legible, for the first time.",
+      "This page is the payoff — scroll it slowly. Canvas, then the chain, then the people, then the machines. This is their company, legible, for the first time.",
       "Every line wears its provenance dot; the amber lines all point at the same story.",
+      "The Systems table is the reach ceiling: an agent can never be granted a scope that isn't a row here. The two amber rows are why ownership gets fixed before anything is connected.",
       "Export gives them the whole model as Markdown — the take-home deliverable, and the seed for any agent they'll ever build."
     ]},
     render:function(ctx){
@@ -171,6 +181,19 @@
         + '<div class="cm4-sec"><span class="sk">03 · The people</span><h2>Org &amp; Responsibilities</h2>'
         + '<p class="sd">Eight people, mapped to what they actually own. One responsibility has no owner — the org echo of the constraint.</p>'
         + '<div class="cm4-org">'+ORGSVG+'</div></div>'
+        + '<div class="cm4-sec"><span class="sk">04 · The machines</span><h2>Systems</h2>'
+        + '<p class="sd">Every application, who owns it, what it holds, and what could be reached. The two amber rows are findings, not inventory.</p>'
+        + '<table class="cm4-systbl"><thead><tr><th>App</th><th>Owner</th><th>Data</th><th>Scopes available</th><th>Note</th></tr></thead><tbody>'
+        + Dd.systems.map(function(r){
+            var flag = r.note.indexOf("⚑")>-1, unowned = r.owner.indexOf("unowned")>-1;
+            return '<tr><td><span class="app">'+ctx.esc(r.app)+'</span></td>'
+              + '<td class="'+(unowned?"amb":"")+'">'+ctx.esc(r.owner)+'</td>'
+              + '<td>'+ctx.esc(r.data)+'<span class="cls">'+ctx.esc(r.cls)+'</span></td>'
+              + '<td class="mono">'+ctx.esc(r.scopes)+'</td>'
+              + '<td class="'+(flag?"amb":"")+'">'+ctx.esc(r.note)+'</td></tr>';
+          }).join("")
+        + '</tbody></table>'
+        + '<p class="cm4-sysnote">An agent can never be granted reach that isn’t a row on this table — what an agent may touch is built from the job it was asked to do, what its requester already holds, and what these systems actually offer.</p></div>'
         + '<div class="cm4-foot"><span>Generated from the diagnostic session · every line carries provenance in the live model</span><span>Everything exports — the model is the client’s asset, not our lock-in</span></div>'
         + '</div>';
     },
