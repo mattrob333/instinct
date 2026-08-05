@@ -46,6 +46,33 @@
 >   at each section close (sweep of that section's transcript), pass 3 post-call (full transcript
 >   → enrichments → advisor approval → publish). If live transcription fails, the session still
 >   works — pass 3 carries the whole load.
+> - **The session is ONE surface with three sub-tabs — Canvas, Value Chain, Org** (Matt, 2026-08):
+>   these are the three frameworks a live 1:1 call walks to capture tribal knowledge public
+>   research can't reach. They share one interaction grammar per unit (a canvas section, a chain
+>   step, a person): **2–3 talking points → ambient capture → Extract → save & next.** The
+>   capture panel shows the conversation accumulating for that unit; *Extract* turns it into
+>   structured facts (available live, or later as "Extract from transcript" in Reconcile). All
+>   nine canvas sections are workable, each with section-specific talking points — Segments talks
+>   ICP/avatar, Costs and Partners may carry their own layouts. This supersedes the earlier
+>   three-lane-per-section ceremony where it conflicts: fewer moving parts on screen, same
+>   provenance underneath.
+> - **Intake is stop zero on the surface** (it was already stage 1 of the flow): the advisor
+>   enters company, URL, contact, engagement type — and can paste **prior correspondence** (an
+>   outreach thread, a reply) which the Research pass mines like any other source. "Run research"
+>   is the button that produces the Research Brief.
+> - **When the bottleneck reveals itself — three moments:** (1) *live signals*: extracted facts
+>   matching a throughput link quietly mark their section as a constraint signal during the call;
+>   (2) *the computed reveal*: at session end the advisor hits **Run Audit** and the ranked gap
+>   picture + constraint hypothesis is computed from all three frameworks, on screen, with the
+>   client; (3) *post-call enrichment*: the full-transcript parse can strengthen or re-rank
+>   before the report generates. Signals accumulate live; the verdict is computed; the ranking
+>   is refined after.
+> - **Section-anchored transcript parsing (how one flat transcript routes to the right pages):**
+>   each worked unit records a time window (opened → closed); the parser segments by window
+>   first, then uses each unit's questions and vocabulary as retrieval anchors for out-of-order
+>   content; every extracted fact carries its unit tag (`bmc_section` / chain step / person);
+>   unmatched content lands in an **unsorted review queue** in Memory — never silently dropped,
+>   never misfiled.
 > - **Salesperson-runnable** is a hard design constraint: a trained non-expert drives the session;
 >   the template, generated questions, and computed constraint hypothesis carry the expertise.
 

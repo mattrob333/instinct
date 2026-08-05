@@ -55,6 +55,17 @@ Signet does not own a private document store — **the Company Model is Signet's
   holdings and capabilities (Capability service), rules (Governance). The task × holdings ×
   capabilities join runs against the model, not against a side database.
 
+## Setup prerequisites (queued for the next demo phase — Matt, 2026-08)
+
+Before any agent can be assigned to an org member, Governance needs its own setup step, and the
+demo must show it: (1) **appoint the notary** — the person in charge of agent issuance (IAM/HR
+role), assigned from the org chart with an attested grant; (2) **attach the governing corpus** —
+the compliance documents, rule packs, frameworks, and SOPs the agent compiler draws from, each
+ingested into the Company Model with provenance. No notary + no corpus ⇒ no issuance. The
+Agents/Governance surfaces should be brought much closer to the Claude Design Notary dashboard
+(queue, per-scope rulings, conversation thread, delta view) rather than the simplified single-pane
+version — full treatment in the next update phase.
+
 ## Spec v0.3 candidate: approval staleness invalidation
 
 Harvested from Waveforge ([ADR-0009](../adr/0009-adopt-waveforge-patterns.md), item 1). v0.2 has
