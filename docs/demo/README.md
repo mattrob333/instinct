@@ -104,7 +104,8 @@ Verify with Playwright (chromium is pre-installed in the Claude remote env at
 | v5.1 | **Signet recast to Driftline** (seed module + inline strings: Sam Delgado requester, Maya Torres notary, sample-tracker agent, Driftline Base v1.2 rules P-2.3/P-4.1/P-6.0); **activation strip** on the Agent Builder (notary + corpus + gate, per ADR-0011); Agent Builder client view = requester lens |
 | v5.2 | **Home moved to stop 1** (demo opens on the portfolio; "Enter workspace" → Intake); Agents → **Agent Roster**; value-chain steps on the Company Model are **clickable** with a description panel; Priorities gains the ⚠ marker on the binding bar, subtle left-to-right flow arrows, and **expandable queue rows** (constraint story + relief plan, agents described); redundant Agent Builder header row removed |
 | v5.3 | Constraint Reveal gate is now the **order form**: base-audit deliverables (canvas, chain, systems, org) + selectable add-on workflows (Watering Holes Map, Content OS, Positioning Sprint) and a Run All button, with queued add-ons shown after the verdict; **scroll preserved on same-screen re-renders** (chain clicks no longer jump to top — fixed in `render()`); **org chart people are clickable** with role/responsibility/task panels; **Corpus section (05)** on the Company Model with mock upload — the documents the Agent Builder compiles from; systems-table row-height bug fixed (`.app` class collision) |
-| v5.4 | **The closer** (shell-v8 + reveal patch): Constraint Reveal becomes a two-column close — order form left, "Complete the diagnostic" panel right with email capture, order summary, ROI line per add-on, and post-run "captured model sent → book the findings walk-through" strip (second-call strategy); **Research Brief rebuilt** with real hierarchy, signal tags on the two constraint clues, a Market Signals row, and question **lineage** ("exists because the public record can't answer it — already loaded into the session"); **Weekly Review rebuilt as the ritual** (attendee avatars, Invite, Join-the-call, Fireflies-capturing chip, keep-the-model-fresh refresh buttons); **inline icon set** (`IC()` in shell-app) used in section kickers app-wide; session BMC minimap ~20% bigger, saved sections get green dots, progress bar removed; bottleneck-candidate honesty copy on the chain tab (+ spec rule); Audit Register: per-row equal-height record blocks + **filter-by-system** chips (current) |
+| v5.4 | **The closer** (shell-v8 + reveal patch): Constraint Reveal becomes a two-column close — order form left, "Complete the diagnostic" panel right with email capture, order summary, ROI line per add-on, and post-run "captured model sent → book the findings walk-through" strip (second-call strategy); **Research Brief rebuilt** with real hierarchy, signal tags on the two constraint clues, a Market Signals row, and question **lineage** ("exists because the public record can't answer it — already loaded into the session"); **Weekly Review rebuilt as the ritual** (attendee avatars, Invite, Join-the-call, Fireflies-capturing chip, keep-the-model-fresh refresh buttons); **inline icon set** (`IC()` in shell-app) used in section kickers app-wide; session BMC minimap ~20% bigger, saved sections get green dots, progress bar removed; bottleneck-candidate honesty copy on the chain tab (+ spec rule); Audit Register: per-row equal-height record blocks + **filter-by-system** chips |
+| v5.5 | **Value-ledger card** on the Weekly Review (per [ADR-0012](../adr/0012-managed-role-delivery-model.md) / [managed-delivery spec](../specs/managed-delivery.md)): five task rows with est. human time returned, 4× *baseline confirmed* / 1× *baseline needed* pills, total rendered as a client-confirmed floor ("11.0h · @$75/hr ≈ $825"), never-invent-a-number footer (current) |
 
 ---
 
@@ -126,10 +127,12 @@ documented retarget seam). The Agent Builder stop carries the activation strip a
 incorporate his notes). **Not yet reviewed:** the portfolio Home, the agent detail pages, and
 the Audit Register — expect critique rounds; his bar is Apple-grade.
 
-**Matt's stated direction (2026-08-05): "You may need one more pass, and then we'll start
-working on defining the backend."** So: one more front-end polish pass on his review, then the
-backend definition phase begins (data objects, services, ADR-0008 says product code lands in
-`advisor-os`).
+**Backend definition has begun (2026-08-05):** the architecture of record is
+[docs/07-backend.md](../07-backend.md) with three deep specs
+([data model](../specs/backend-data-model.md) · [agent runtime](../specs/backend-agent-runtime.md)
+· [pipelines](../specs/backend-pipelines.md)). Wiring code lands in `advisor-os` (ADR-0008) —
+that repo needs to be attached to a session before implementation starts. The demo remains the
+reference rendering for every backend surface.
 
 **Wesco design-partner track:** the ranked build list for the enterprise demo lives in
 [`docs/partners/wesco-design-partner-brief.md`](../partners/wesco-design-partner-brief.md) —
