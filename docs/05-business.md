@@ -20,12 +20,19 @@ How Instinct sells, who sells it, what compounds, and where it exits. Offer name
 |---|---|---|
 | **Diagnostic** | The wedge: research brief, guided session (canvas + value chain + org + systems), constraint | The map of their business, the agreed constraint, the intervention plan, a seeded company model — **and the exported Company Model (Markdown), the tangible take-home**: agent-readable seed context for anything they build next |
 | **Operating Map** | The full mapping engagement: person-by-person org audit, value chain, system catalog, authority baseline | A legible operating model with named owners — the prerequisite for governed agents |
-| **Agent Program** | Prescribed agents built, approved, and deployed to the client's runtime | Governed agents attacking the constraint, each with a manifest and an accountable human |
-| **Operating Retainer** | Weekly operating review + the Strategist + Home metrics + model maintenance | A model that stays true, and throughput evidence that it's working |
+| **Agent Program** | Prescribed agents delivered as **managed roles** ([ADR-0012](adr/0012-managed-role-delivery-model.md)): built, approved, deployed to the client's runtime, plus the adoption layer — shared channel, coaching, monitoring | Governed digital employees attacking the constraint, each with a manifest, an accountable human, and a **value ledger** proving what it did |
+| **Operating Retainer** | Weekly operating review + the Strategist + Home metrics + model maintenance + the weekly value report | A model that stays true, and throughput evidence that it's working |
 
 Each rung makes the next one the obvious purchase: the Diagnostic surfaces the constraint the
 Operating Map scopes; the map produces the authority baseline the Agent Program requires; agents
 running create the maintenance need the Retainer serves.
+
+**Delivery mechanics** for the Agent Program and Retainer follow the managed-role playbook
+([spec](specs/managed-delivery.md)): sell a role, not an agent; engineer the light-bulb
+workflow first; coach in the shared channel; prove value weekly with client-confirmed
+baselines; price to proof — transparent paid pilots at early-adopter pricing, raised only as
+fulfillment gets repeatable and value gets provable. A working agent doesn't create adoption;
+the adoption layer is much of what the retainer buys.
 
 ## Why the retainer is the durable business
 

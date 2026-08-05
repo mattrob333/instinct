@@ -74,6 +74,15 @@
   .rv8-cons p{margin:6px 0 0; font-size:13px; color:var(--muted); max-width:80ch; line-height:1.55}
   .rv8-pub{display:flex; align-items:center; gap:14px; margin-top:18px; flex-wrap:wrap}
   .rv8-pub .fine8{font-size:12px; color:var(--faint)}
+  .rv8-ledger{margin-top:16px}
+  .rv8-ledger .lrow8{display:flex; gap:14px; align-items:baseline; padding:8px 0; border-bottom:1px solid var(--line); font-size:13px}
+  .rv8-ledger .lrow8:last-of-type{border-bottom:0}
+  .rv8-ledger .lrow8 .t8{flex:1}
+  .rv8-ledger .lrow8 .h8{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-variant-numeric:tabular-nums; color:var(--muted); white-space:nowrap}
+  .rv8-ledger .lrow8.need .t8,.rv8-ledger .lrow8.need .h8{color:var(--faint)}
+  .rv8-ledger .ltot{display:flex; gap:14px; align-items:baseline; padding:10px 0 2px; font-size:13.5px; font-weight:650; border-top:1px solid var(--line-strong); margin-top:4px}
+  .rv8-ledger .ltot .h8{margin-left:auto; font-family:ui-monospace,"SF Mono",Menlo,monospace; color:var(--green)}
+  .rv8-ledger .lfine{font-size:11.5px; color:var(--faint); margin:10px 0 0; line-height:1.5}
   .rv8 .kick{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); display:inline-flex; align-items:center}
 </style>
 <script>
@@ -162,6 +171,7 @@
       "This is the retainer, as a page. If Driftline is on retainer, this dashboard runs a 25-minute call every Thursday — same room, same measure, same queue.",
       "Everyone's on the call and Fireflies is capturing — the transcript is intake: adjustments flow to agents, responsibilities, and tasks; outcomes update the model. The ritual keeps the whole system fresh.",
       "The refresh buttons are the maintenance surface: research, market status, macro signals re-crawl on demand — deltas draft as unverified facts, never silently overwrite.",
+      "The value ledger is the adoption layer's proof artifact (ADR-0012): every task in hours, every baseline client-confirmed or flagged. Ledger estimates, never audited savings — the client corrects them, which is exactly why they're believed.",
       "One number leads the page, and it's the constraint's number. When it stalls, this room knows first.",
       "Nothing is written until the room agrees — publish is a decision, not a save."
     ]},
@@ -190,6 +200,20 @@
         + ['Research refresh','Market status','Macro signals'].map(function(l){ return '<button class="btn" data-fresh="'+esc(l)+'">'+esc(l)+'</button>'; }).join("")
         + (ctx.S.rvFresh ? '<span class="stat8">✓ '+esc(ctx.S.rvFresh)+' queued — deltas will draft as unverified facts with provenance, reviewed here next week. Nothing overwrites silently.</span>' : '')
         + '</div>';
+      var LEDGER = [
+        ["34 standing-order reminders posted (Wholesale Desk)", "2.8h", true],
+        ["11 quotes drafted from the price sheet — all human-sent", "5.5h", true],
+        ["Quiet-account flags · 3 accounts surfaced before they churned", "1.5h", true],
+        ["Weekly subs digest compiled to the shared sheet", "1.2h", true],
+        ["Inbox triage estimate — baseline needed: how long does this take Sam?", "—", false]
+      ];
+      var ledger = '<div class="card rv8-ledger"><h5>'+IC("bars",13)+'Value ledger · week 3 — what the agents did, in hours</h5>'
+        + LEDGER.map(function(l){
+            return '<div class="lrow8'+(l[2]?'':' need')+'"><span class="t8">'+esc(l[0])+'</span><span class="h8">'+esc(l[1])+'</span>'
+              + (l[2] ? ctx.pill("v","baseline confirmed") : ctx.pill("u","baseline needed")) + '</div>';
+          }).join("")
+        + '<div class="ltot"><span>Est. human time returned</span><span class="h8">11.0h · @$75/hr (client-confirmed) ≈ $825</span></div>'
+        + '<p class="lfine">Ledger estimates, not audited savings — every baseline is confirmed with the client or flagged, and corrected in this room. The agent asks when it doesn’t know. Full Friday report lands in the shared channel.</p></div>';
       var cons = '<div class="rv8-cons"><b>Constraint re-confirmed · still NOW — Wholesale sample-to-quote lag</b>'
         + '<p>Roast capacity ceiling (NEXT) is waiting at 84% utilized. Nobody has to remember to switch: when this constraint retires, the next one is promoted automatically — already measured, already agreed.</p></div>';
       return '<div class="rv8">'
@@ -200,7 +224,7 @@
         + meet + '</div>'
         + kpi
         + '<div class="rv8-grid">'+changes+agents+'</div>'
-        + fresh + cons
+        + ledger + fresh + cons
         + '<div class="rv8-pub"><button class="btn primary">Publish review → model updates</button><span class="fine8">Nothing is written until the room agrees to it.</span></div>'
         + '</div>';
     },
