@@ -14,6 +14,47 @@
 
 **Consumes:** Authority Baseline, rule packs, System Catalog scopes. **Produces:** attestation records, evidence packets, write-authority for brain mutations.
 
+## The Notary flow — mechanics from the Claude Design prototype (reviewed 2026-08)
+
+The working prototype (HTML export in Matt's files, `Signet_Notary.html`; demo cast: an AP
+supervisor as requester, an IAM lead as notary) settles how issuance actually behaves. These are
+binding for the Governance service:
+
+1. **Requesting an agent is a conversation.** A team member asks the Notary AI in a workspace
+   channel; the AI reads the rule pack, the requester's role, responsibilities, tasks, and
+   holdings, and **compiles** a proposed manifest — instructions, tools, scopes.
+2. **Every compiled line carries a citation.** Each instruction and scope in the proposal shows
+   the source it was derived from. In Instinct those citations point at **Company Model record
+   IDs** — a responsibility, a task, a System Catalog capability, a rule — never at loose prose.
+3. **The requester's entitlements are the ceiling.** A scope the requester doesn't hold is
+   auto-trimmed from the proposal before the notary ever sees it, with the trim shown and
+   explained. Agents inherit downward; they never escalate by default.
+4. **Three outcomes per scope, not per request: Keep / Narrow / Deny.** Narrowing goes to field
+   level (the prototype narrows a vendor-record scope to a field subset, with the rule pack
+   blocking banking fields from single-approver grants). Escalations (▲) route scopes that need
+   a second approver.
+5. **The issued manifest records what was removed, and why** — each removal with its reason and
+   governing rule — plus an expiry. Signing binds to the manifest hash; the attestation appends
+   to the evidence ledger.
+6. **Runtime refusals are receipts.** When an agent attempts something outside its manifest, the
+   block itself is a ledger event: *attempted X — refused at attestation #n, under rule R-m*.
+   Governance is visible at runtime, not only at issuance.
+
+## The Company Model binding (Matt, 2026-08)
+
+Signet does not own a private document store — **the Company Model is Signet's memory**:
+
+- **Compliance documents and rule packs are model records**, ingested with provenance like any
+  other source, surfaced under Governance, kept fresh by Memory. A rule pack that goes stale in
+  Memory stales every attestation citing it — the ADR-0009 mechanic extends to the rules
+  themselves.
+- **The whole pre-issuance trail is appended to the model:** the request conversation, the
+  compile citations, the proposal, the delta between proposed and issued, the ruling, the
+  attestation. An agent's existence is explainable end-to-end from model records.
+- **Compile inputs come from the model:** role, responsibilities, tasks (Organization service),
+  holdings and capabilities (Capability service), rules (Governance). The task × holdings ×
+  capabilities join runs against the model, not against a side database.
+
 ## Spec v0.3 candidate: approval staleness invalidation
 
 Harvested from Waveforge ([ADR-0009](../adr/0009-adopt-waveforge-patterns.md), item 1). v0.2 has

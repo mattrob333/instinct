@@ -45,6 +45,8 @@ graph TB
     GAP -->|prescription| AGT[Agent]
     ORG -->|authority| GOV[Governance]
     CAP -->|scopes| AGT
+    MODEL -->|rule packs, compliance docs,<br/>compile citations| GOV
+    GOV -->|issuance trail,<br/>attestations| MODEL
     AGT -->|manifest| GOV
     GOV -->|attested manifest| DEP[Runtime adapters<br/>Copilot · Slack · Hermes · Buzz]
     DEP --> COL[Collaboration / Workrooms]
@@ -64,7 +66,10 @@ How to read it:
 - **The Diagnostic is the only door in for a new client.** No cold start: the BIC template
   provides structure before any client data exists.
 - **Governance sits between every manifest and every runtime.** No agent reaches a client system
-  without an attested manifest tracing to a human authority and a rule.
+  without an attested manifest tracing to a human authority and a rule — and **the Company Model
+  is Signet's memory**: rule packs and compliance documents are model records kept fresh by
+  Memory, and the whole issuance trail writes back as model records
+  (see [components/signet.md](components/signet.md), "The Company Model binding").
 - **The loop closes through Maintenance.** Review transcripts and workroom outputs re-enter as
   reviewed knowledge; without that edge the model decays and the retainer dies.
 
