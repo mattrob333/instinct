@@ -141,6 +141,10 @@ the privileged-creator demo, and the runtime-SoD rule.
 
 Also queued (documented, not started):
 
+- **React Flow org chart** — the Pedigree repo has a React Flow org-chart component Matt rates
+  highly; the demo's SVG chart is a stand-in. When product code starts in `advisor-os`, harvest
+  that component for the org surfaces (session org tab + Company Model org section).
+
 - A fuller notary-setup *flow* (walking through the appointment and corpus ingestion as
   screens, not just the activation strip) — see "Setup prerequisites" in
   [`docs/components/signet.md`](../components/signet.md).

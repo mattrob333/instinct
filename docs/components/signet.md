@@ -75,6 +75,35 @@ Rulings happen at issuance (per manifest), not per action; runtime enforcement i
 the notary does not become the company's constraint. Separation of duties: requester ≠ notary on
 their own request; protected scopes need the second approver the rule names.
 
+## The channel is the app (Matt, 2026-08)
+
+The requester surface is not a separate application — it is **one shared channel per company**
+(`#agent-requests` in the demo). Everyone in the company is a member; the compiler and the
+notary work in the open:
+
+- **Anyone requests in plain language, in the channel.** Because identity comes from being
+  signed in, a request automatically carries *who asked* — and the compiler derives scopes from
+  **that person's** holdings (the requester-ceiling rule above). No form, no intake app: the
+  message is the request.
+- **The compile happens in-thread.** The proposal, its citations, and the trim list post back
+  into the same thread, visible to the whole company.
+- **The notary signs in the same channel.** When the notary is signed in, they rule and sign
+  where the request lives; the thread becomes the issuance record.
+- **Visibility is the adoption engine.** Teammates see teammates requesting agents; bosses see
+  usage without asking for a report; the advisor observes everything without being able to sign
+  any of it. A public square creates the "what else can it do?" moment (managed-delivery
+  spec §2) at company scale.
+- **The channel doubles as the record of account.** Every request, compile, ruling, and
+  signature is already a ledger event (the backend's evidence ledger); the channel is the
+  human-readable face of the same chain — the shared-source-of-truth rule applied to
+  governance itself.
+- **The Agent Roster's "request an agent" box is a composer for this channel**, not a second
+  path — it posts into `#agent-requests` so the record stays in one place.
+
+Surface requirement that falls out of this: the app must always show **who is signed in and in
+which role** (requester / notary / advisor-observer), and every message carries its author's
+name and role — otherwise the record-of-account claim fails at the UI.
+
 ## Setup prerequisites — activation is a paid milestone
 
 Before any agent can be issued, Governance needs its own setup step, and it is sold as part of
