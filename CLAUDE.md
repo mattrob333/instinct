@@ -18,7 +18,7 @@ understanding.
 - **Planning:** build in vertical slices — slices are roadmap phases, never components. One open
   wayfinder map at a time, scoped to the current phase's exit criteria (`wayfinder:map` label on
   the tracker); a new phase opens a new map, and the old one closes with a disposition comment.
-  Current: [Phase 1 map (#12)](https://github.com/mattrob333/instinct/issues/12), snapshot in
+  Current: [Phase 2 map (#23)](https://github.com/mattrob333/instinct/issues/23), snapshot in
   docs/wayfinder/.
 
 ## Clickable demo & published artifacts

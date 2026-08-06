@@ -149,12 +149,10 @@ Also queued (documented, not started):
 - A fuller notary-setup *flow* (walking through the appointment and corpus ingestion as
   screens, not just the activation strip) — see "Setup prerequisites" in
   [`docs/components/signet.md`](../components/signet.md).
-- Open Phase 1 tickets: [#14](https://github.com/mattrob333/instinct/issues/14),
-  [#15](https://github.com/mattrob333/instinct/issues/15),
-  [#9](https://github.com/mattrob333/instinct/issues/9),
-  [#16](https://github.com/mattrob333/instinct/issues/16),
-  [#17](https://github.com/mattrob333/instinct/issues/17) on
-  [map #12](https://github.com/mattrob333/instinct/issues/12).
+- Phase 1 [map #12](https://github.com/mattrob333/instinct/issues/12) closed with disposition
+  (2026-08-06) — the demo delivered its destination. Current map:
+  [Phase 2 — Backend v0 (#23)](https://github.com/mattrob333/instinct/issues/23);
+  [#16](https://github.com/mattrob333/instinct/issues/16) (user-test protocol) carried over.
 
 Standing constraints to preserve:
 
