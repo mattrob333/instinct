@@ -25,6 +25,7 @@ from. It is documentation, not application code ([ADR-0008](docs/adr/0008-instin
 | 5 | [Business](docs/05-business.md) | Offers, channel, moat, and the path to acquisition or IPO |
 | 6 | [Roadmap](docs/06-roadmap.md) | Build phases and exit criteria; what we are deliberately not building yet |
 | 7 | [Backend](docs/07-backend.md) | The backend architecture of record: three planes + one ledger, the single write path, pipelines, harness, MCP topology, build order |
+| — | [The essay](docs/essays/nobody-has-written-the-program.md) | The framing narrative: business frameworks as the intermediate representation, the model as program state, ToC as the scheduler, agents as the runtime — *"We do not bring AI to your business. We bring your business to AI."* |
 | — | [Source Repos](docs/source-repos.md) | Every prior repo: URL, what it holds, what gets harvested — plus pattern sources (e.g. Waveforge) whose ideas were adopted without their code |
 | — | [Component Register](docs/components/README.md) | Per-service lookup: internal name → service → what the customer sees |
 | — | [Clickable Demo](docs/demo/README.md) | The end-to-end clickable prototype (single HTML file), its source layers, rebuild instructions, and where the next session picks up |

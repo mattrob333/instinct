@@ -11,6 +11,11 @@ plausible-sounding work aimed at the wrong problem.
 Every AI vendor is trying to bring AI to the business. **Instinct brings the business to AI** —
 it makes the company legible first, and only then prescribes what should change.
 
+The long-form version of this argument is Matt's framing essay,
+[*Nobody Is Using AI Agents Because Nobody Has Written the Program*](essays/nobody-has-written-the-program.md):
+frameworks as the intermediate representation, the company model as program state, Theory of
+Constraints as the scheduler, agents as the runtime — legibility before autonomy.
+
 ## What Instinct is
 
 A visual operating system for making a company legible, identifying its current constraint, and
