@@ -17,9 +17,11 @@
   .sess-main{display:flex; justify-content:center; padding:34px 56px 28px}
   .sess-inner{display:flex; gap:88px; width:100%; max-width:1560px}
   .sess-rail{width:520px; flex:none}
-  .sess-rail.mm3{width:620px}
+  .sess-rail.mm3{width:644px}   /* 620px canvas + 12px of mat on each side — the grid itself is unchanged */
   .sess-content{flex:1; min-width:0}
-  @media (max-width:1160px){.sess-inner{flex-direction:column; gap:28px} .sess-rail{width:100%; max-width:560px}}
+  @media (max-width:1160px){.sess-inner{flex-direction:column; gap:28px} .sess-rail{width:100%; max-width:560px} .sess-rail.mm3{width:100%; max-width:660px}}
+  /* the canvas rail is wide — stack it earlier than the others so the section column keeps its measure */
+  @media (max-width:1400px){.sess-inner:has(.mm3){flex-direction:column; gap:28px} .sess-rail.mm3{width:100%; max-width:660px}}
 
   .sec-kicker{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent)}
   .sec-title{font-size:30px; font-weight:650; letter-spacing:-.02em; margin:6px 0 6px; line-height:1.15}
@@ -38,10 +40,17 @@
   .exwrap .fact{font-size:14px; padding:10px 0}
   .savednote{display:inline-flex; align-items:center; gap:8px; margin-top:14px; font-size:13px; font-weight:600; color:var(--green)}
 
-  /* minimap rail v3 — big enough that labels never clip */
+  /* minimap rail v3 — big enough that labels never clip, and it reads as a real canvas:
+     one framed board carrying the drop shadow, nine cells sitting on it as cards */
+  .mm3-canvas{background:var(--paper); border:1px solid var(--line-strong); box-shadow:var(--shadow); padding:12px}
   .mm3 .bmc-grid{grid-template-rows:116px 116px 82px; gap:7px}
-  .mm3 .bmc-cell{font-size:13px; padding:12px 13px; line-height:1.3}
-  .mm3 .bmc-cell{position:relative}
+  .mm3 .bmc-cell{position:relative; font-size:13.5px; font-weight:620; letter-spacing:-.005em; padding:12px 13px; line-height:1.3;
+    background:var(--surface); border:1px solid var(--line-strong); color:var(--muted);
+    transition:border-color .16s ease, color .16s ease, box-shadow .16s ease}
+  @media (prefers-reduced-motion:reduce){.mm3 .bmc-cell{transition:none}}
+  .mm3 .bmc-cell:hover{border-color:var(--accent); color:var(--ink); box-shadow:var(--shadow)}
+  .mm3 .bmc-cell.done{color:var(--ink)}
+  .mm3 .bmc-cell.lit, .mm3 .bmc-cell.lit:hover{border-color:var(--accent); background:var(--accent-soft); color:var(--accent); box-shadow:inset 0 2px 0 var(--accent)}
   .mm3 .bmc-cell .d{font-size:12px; bottom:7px; right:9px}
   .mm3 .bmc-cell .d.sv{color:var(--green); font-weight:700}
   .mm3-prog{margin-top:14px; font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10px; letter-spacing:.08em; color:var(--faint)}
@@ -77,13 +86,51 @@
   .measure3 b{font-size:24px; font-weight:650; color:var(--amber); font-variant-numeric:tabular-nums}
   .measure3 span{font-size:12px; color:var(--amber)}
 
-  /* org v3 */
-  .org3-band{padding:26px 44px 10px; background:var(--surface); border-bottom:1px solid var(--line); text-align:center}
-  .org3-band svg{width:min(880px,100%); height:auto}
-  .org3-band .microlab{display:block; text-align:left; max-width:1220px; margin:0 auto 10px}
-  .org3-rail{justify-content:center; background:var(--paper); border-bottom:1px solid var(--line)}
+  /* org v3 — the chart gets the room, the person gets the panel */
+  .org3-band{padding:30px 44px 14px; background:var(--surface); border-bottom:1px solid var(--line); text-align:center}
+  .org3-band>svg{width:min(1180px,100%); height:auto}   /* the chart only — not the inline icons */
+  .org3-band .microlab{display:block; text-align:left; max-width:1180px; margin:0 auto 14px}
+  /* the chart scrolls with the page so it can be big; the cascade pins under it */
+  .org3-rail{justify-content:center; background:var(--paper); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:4}
   .conflict3{border:1px solid var(--amber-mark); background:var(--amber-soft); padding:12px 16px; margin-top:18px; font-size:13.5px}
   .conflict3 b{color:var(--amber)}
+
+  /* call cohort — the selected person and everyone who reports to them, one Meet */
+  .org3-band g.p3-on rect{stroke:var(--accent); stroke-width:2; fill:var(--accent-soft)}
+  .org3-band g.p3-on text{fill:var(--accent)}
+  .org3-band g.p3-co rect{stroke:var(--accent); stroke-width:1.7}
+  .p3-cohort{max-width:1180px; margin:8px auto 0; padding-top:12px; border-top:1px solid var(--line);
+    display:flex; align-items:center; gap:16px; flex-wrap:wrap; text-align:left}
+  .p3-cohort .p3-cl{font-size:12.5px; color:var(--muted); line-height:1.45; max-width:64ch}
+  .p3-cohort .p3-cl b{color:var(--ink); font-weight:620}
+  .p3-invite{margin-left:auto; display:inline-flex; align-items:center; white-space:nowrap}
+  .p3-mock{font-size:10.5px; color:var(--faint); font-family:ui-monospace,"SF Mono",Menlo,monospace; letter-spacing:.06em}
+
+  /* questions left, person intelligence right */
+  .p3-cols{display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); gap:44px; align-items:start}
+  @media (max-width:1120px){.p3-cols{grid-template-columns:minmax(0,1fr); gap:30px}}
+  .p3-qhint{font-size:11.5px; color:var(--faint); margin:0 0 14px; line-height:1.45; max-width:60ch}
+  .p3-intel{border:1px solid var(--line-strong); background:var(--surface); box-shadow:var(--shadow); padding:18px 20px 16px}
+  .p3-ihead{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap}
+  .p3-ihead .microlab{color:var(--accent)}
+  .p3-isub{font-size:11.5px; color:var(--faint); margin:6px 0 12px; line-height:1.45}
+  .p3-row{display:grid; grid-template-columns:112px minmax(0,1fr); gap:14px; padding:11px 0; border-top:1px solid var(--line); align-items:start}
+  .p3-row.first{border-top:0; padding-top:2px}
+  .p3-lb{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--faint); line-height:1.5}
+  .p3-lb i{display:block; font-style:normal; font-size:9px; color:var(--accent); margin-top:2px; letter-spacing:.08em}
+  .p3-val{font-size:13px; color:var(--ink); line-height:1.45}
+  .p3-val.none{color:var(--faint)}
+  .p3-row.hand .p3-val{font-weight:600}
+  .p3-dots{display:inline-flex; gap:5px; margin-right:10px; vertical-align:-1px}
+  .p3-dots i{display:block; width:9px; height:9px; border-radius:50%; border:1px solid var(--line-strong)}
+  .p3-dots i.on{background:var(--accent); border-color:var(--accent)}
+  .p3-scale{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:11px; color:var(--muted)}
+  .p3-chips{display:flex; flex-wrap:wrap; gap:5px}
+  .p3-chip{font-size:11px; color:var(--muted); border:1px solid var(--line); border-radius:99px; padding:2px 9px; background:var(--paper); white-space:nowrap}
+  .p3-chip.off{border-style:dashed; color:var(--faint)}
+  .p3-legend{font-size:10.5px; color:var(--faint); margin-top:7px}
+  .p3-foot{margin-top:14px; padding-top:12px; border-top:1px solid var(--line); font-size:11.5px; color:var(--faint); line-height:1.5}
+  .p3-foot b{color:var(--muted); font-weight:600}
 
   /* governance / signet embed */
   .gov3{display:flex; flex-direction:column; height:100%; min-height:640px}
@@ -215,7 +262,7 @@
       }
       return '<div class="sess"><div class="sess-scroll"><div class="sess-main"><div class="sess-inner">'
         + '<div class="sess-rail mm3"><span class="microlab" style="display:block; margin-bottom:10px">Business Model Canvas</span>'
-        +   '<div class="bmc-grid">'+cells+'</div></div>'
+        +   '<div class="mm3-canvas"><div class="bmc-grid">'+cells+'</div></div></div>'
         + '<div class="sess-content">'
         +   '<span class="sec-kicker">Section '+(ctx.D.canvas.indexOf(s)+1)+' of 9</span>'
         +   '<h2 class="sec-title">'+ctx.esc(s.nm==="Value Prop"?"Value Proposition":s.nm==="Revenue"?"Revenue Streams":s.nm)+'</h2>'
@@ -301,52 +348,208 @@
     +'<g data-p="sam" style="cursor:pointer"><rect x="630" y="160" width="120" height="32" fill="var(--paper)" stroke="var(--line)"/><text x="690" y="180" text-anchor="middle" font-size="10" fill="var(--muted)">CX · Sam</text></g>'
     +'<text x="380" y="226" text-anchor="middle" font-size="10" font-family="ui-monospace,Menlo,monospace" fill="var(--faint)" letter-spacing="1">ROSTER RECEIVED PRE-CALL · 8 PEOPLE · 1 UNOWNED RESPONSIBILITY</text></g></svg>';
 
+  /* reporting lines, read off the ORGSVG edges above. People only — the unowned
+     Wholesale box has nobody to invite, which is the whole point of it. */
+  var COHORT = { maya:["jonah","priya"], jonah:["deb","rae"], priya:["pk1","sam"],
+                 deb:[], rae:[], pk1:[], sam:[], gap:[] };
+
+  /* the four questions that turn an interview into routing the system can use —
+     asked after the three ownership questions, of everyone */
+  var INTELQ = [
+    "How familiar are you with AI tools — what do you actually use today?",
+    "What software are you in most of the day?",
+    "How do you prefer to be reached, and when?",
+    "If you could hand one recurring task to an assistant tomorrow, what would it be?"
+  ];
+
+  /* Person intelligence — what the four questions above capture. Software chips carry
+     a flag: 1 = named in the system catalog, 0 = surfaced by the interview only. */
+  var PINTEL = {
+    maya:{ ai:3, tools:"ChatGPT occasionally — drafts café emails, never touches numbers with it",
+      sw:[["Shopify",1],["QuickBooks",1],["Gmail",1],["Slack",1],["Wholesale price sheet",1],["Square · market POS",0]],
+      reach:"Text or Slack DM · replies within the hour, most hours",
+      cal:"Café visits Mon + Fri · sample roasts squeezed between production runs",
+      hand:"Building every wholesale quote by hand out of Gmail threads" },
+    jonah:{ ai:2, tools:"None day to day — tried ChatGPT once for a cupping note",
+      sw:[["Google Sheets",1],["Slack",1],["Roast log · paper",1],["WhatsApp · importer chats",0]],
+      reach:"Slack DM · replies fast mornings, off the floor after 2pm",
+      cal:"Roasting blocks Tue–Thu AM · avoid",
+      hand:"Typing the paper roast log into the sheet at the end of every day" },
+    priya:{ ai:4, tools:"Claude + Zapier — already automates her carrier-exception sheet",
+      sw:[["Shopify",1],["Google Sheets",1],["Slack",1],["ShipStation",0]],
+      reach:"Slack DM · replies in minutes, 8am–4pm",
+      cal:"Pack line 1–4pm daily · mornings are open",
+      hand:"Chasing carrier exceptions one order at a time" },
+    deb:{ ai:1, tools:"None — has not used an AI tool",
+      sw:[["Roast log · paper",1],["Slack",1]],
+      reach:"Text · replies at shift breaks",
+      cal:"On the roaster Tue–Thu with Jonah · off Mon",
+      hand:"Re-writing the paper roast log into the shared sheet" },
+    rae:{ ai:4, tools:"ChatGPT daily for first drafts · Canva AI for social",
+      sw:[["Shopify",1],["Gmail",1],["Klaviyo",0],["Instagram",0]],
+      reach:"Email · batches replies twice a day, morning and late afternoon",
+      cal:"Farmers market Sat AM · Friday is prep, keep it clear",
+      hand:"Pulling the weekly subscriber email together from scratch" },
+    sam:{ ai:3, tools:"ChatGPT for the tricky support replies, then rewrites them",
+      sw:[["Shopify",1],["Gmail",1],["Slack",1],["Gorgias",0]],
+      reach:"Slack DM · fastest responder in the company, all day",
+      cal:"Support queue all day · no fixed blocks",
+      hand:"Re-typing café inquiries out of the shared inbox into a list" },
+    pk1:{ ai:1, tools:"None — no company logins beyond the pack screen",
+      sw:[["Shopify (pack screen)",1],["Slack (phone only)",1]],
+      reach:"On the floor · reachable through Priya",
+      cal:"Pack line 1–4pm daily",
+      hand:"Counting finished boxes onto a clipboard at end of shift" }
+    };
+
+  var orgScroll = 0;   /* the org tab scrolls the chart with the content — remember where */
+  function orgPerson(ctx, id){ return (ctx.D.people||[]).filter(function(x){return x.id===id;})[0] || null; }
+  function orgName(ctx, id){ if(id==="gap") return "Wholesale"; var p=orgPerson(ctx,id); return p?p.name:id; }
+  function orgTitle(ctx, id){
+    if(id==="gap") return "Wholesale · unowned";
+    if(id==="maya") return "Maya T. · Founder";
+    if(id==="jonah") return "Jonah K. · Head Roaster";
+    var p = orgPerson(ctx,id); return p ? p.name+" · "+p.role : id;
+  }
+  /* the panel is filled by the interview — Maya is done, Jonah fills on save */
+  function orgCaptured(ctx, id){ return id==="maya" || !!ctx.S.session.saved["org:"+id]; }
+
+  /* tag the chart: selected person + their direct reports = one call */
+  function orgSvgFor(sel, co){
+    var svg = ORGSVG;
+    function tag(id, cls){ svg = svg.split('data-p="'+id+'" style=').join('data-p="'+id+'" class="'+cls+'" style='); }
+    if(sel && sel!=="gap") tag(sel, "p3-on");
+    co.forEach(function(id){ tag(id, "p3-co"); });
+    return svg;
+  }
+
+  function dotScale(n){
+    var h = "";
+    for(var i=1;i<=5;i++) h += '<i class="'+(n && i<=n ? "on" : "")+'"></i>';
+    return '<span class="p3-dots">'+h+'</span>';
+  }
+
+  function intelPanel(ctx, id){
+    if(id==="gap"){
+      return '<div class="p3-intel"><div class="p3-ihead"><span class="microlab">Person intelligence</span></div>'
+        + '<p class="p3-isub">Nobody to interview — and that is the finding. Wholesale has no owner, so there is no calendar, no channel and no task to hand off. The audit routes this to the org queue, not to a person.</p></div>';
+    }
+    var d = PINTEL[id]; if(!d) return "";
+    var on = orgCaptured(ctx, id);
+    function row(lb, q, val, cls){
+      return '<div class="p3-row '+(cls||"")+'"><span class="p3-lb">'+lb+'<i>'+q+'</i></span>'
+        + (on ? '<span class="p3-val">'+val+'</span>' : '<span class="p3-val none">—</span>') + '</div>';
+    }
+    var chips = d.sw.map(function(s){
+      return '<span class="p3-chip'+(s[1]?"":" off")+'">'+ctx.esc(s[0])+'</span>';
+    }).join("");
+    var hasOff = d.sw.filter(function(s){return !s[1];}).length > 0;
+    var swVal = '<span class="p3-chips">'+chips+'</span>'
+      + (hasOff ? '<div class="p3-legend">dashed = named in the interview, not in the system catalog</div>' : "");
+    return '<div class="p3-intel">'
+      + '<div class="p3-ihead"><span class="microlab">Person intelligence</span>'
+      +   '<span class="p3-mock">'+(on?"captured":"awaiting interview")+'</span></div>'
+      + '<p class="p3-isub">What we need to know about '+ctx.esc(orgName(ctx,id))+' before an agent can work alongside them. Every row is an answer to one of questions 4–7.</p>'
+      + '<div class="p3-row first"><span class="p3-lb">AI familiarity<i>Q4</i></span>'
+      +   '<span class="p3-val'+(on?"":" none")+'">'+dotScale(on?d.ai:0)
+      +   (on ? '<span class="p3-scale">'+d.ai+' / 5</span>' : '<span class="p3-scale">—</span>')+'</span></div>'
+      + row("Tools in use", "Q4", ctx.esc(d.tools))
+      + row("Lives in", "Q5", swVal)
+      + row("Reach them", "Q6", ctx.esc(d.reach))
+      + row("Calendar shape", "Q6", ctx.esc(d.cal))
+      + row("Hands off first", "Q7", ctx.esc(d.hand), "hand")
+      + '<p class="p3-foot">'+(on
+          ? 'The last row is the seed: <b>“hands off first”</b> becomes the first candidate in the Agent Builder queue, already carrying who owns it, where they work and how to reach them.'
+          : 'Empty until the interview is saved. Nothing here is inferred — a person’s tools, rhythm and first handoff only ever come from the person.')+'</p>'
+      + '</div>';
+  }
+
   registerTab("org", {
     label:"Org & Responsibilities",
     notes:{advisor:[
       "The chart was drawn before the call from the roster email — the call is for what the chart can’t know.",
-      "Top-down: founder first, then each report. Same three questions every time.",
+      "Click a person and their direct reports light up with them: that is one call, not three. Invite the cohort and run the interview once.",
+      "Top-down: founder first, then each report. Three questions about ownership, four about how they work.",
+      "The panel on the right is what makes a person usable by the system — how AI-fluent they are, what software they live in, how to reach them, and the one task they would hand over tomorrow. That last line seeds the Agent Builder.",
       "When two interviews disagree — Maya says shared, Jonah says hers — the contradiction is a finding, and it books the follow-up itself.",
       "The unowned Wholesale box is the org echo of the constraint. Two lenses, one story."
     ]},
     render:function(ctx){
       var p = ctx.S.org.current || "jonah";
-      var oc = ctx.D.orgCapture[p] || {};
+      var co = COHORT[p] || [];
       var cascade = [["maya","Maya · Founder/CEO"],["jonah","Jonah · Head Roaster"],["priya","Priya · Ops & Fulfillment"],["deb","Deb · Asst. Roaster"]].map(function(x){
         var cls = "lvl" + (x[0]==="maya"||ctx.S.session.saved["org:"+x[0]] ? " done" : x[0]===p ? " now" : "");
         var tick = (x[0]==="maya"||ctx.S.session.saved["org:"+x[0]]) ? " ✓" : "";
         return '<button class="'+cls+'" data-person="'+x[0]+'">'+x[1]+tick+'</button>';
       }).join('<span class="arr">→</span>');
+
+      var coNames = co.map(function(id){ return orgName(ctx,id); });
+      var cohortLine = co.length
+        ? '<b>Call cohort · '+ctx.esc(orgTitle(ctx,p))+'</b><br>With '+co.length+' direct report'+(co.length>1?"s":"")+': '+ctx.esc(coNames.join(" · "))+' — one Google Meet, one interview, and the disagreements surface in the room.'
+        : (p==="gap"
+            ? '<b>Nobody to invite</b><br>Wholesale has no owner, so there is no cohort here — the responsibility itself is the finding.'
+            : '<b>Call cohort · '+ctx.esc(orgTitle(ctx,p))+'</b><br>No direct reports — this one is a one-to-one.');
+      var strip = '<div class="p3-cohort"><span class="p3-cl">'+cohortLine+'</span>'
+        + (co.length ? '<button type="button" class="btn ghost p3-invite" data-invite title="Demo affordance — the Meet invite is mocked">'+IC("video")+'Invite cohort to the call</button>' : '')
+        + '</div>';
+
+      var qs = (ctx.D.orgCapture.jonah.tps||[]).concat(INTELQ);
+      var qhint = '<p class="p3-qhint">Three questions about what they own, then four about how they work — the second set is what fills the panel beside this.</p>';
       var content;
       if(p==="maya"){
         content = '<span class="sec-kicker">Interview 1 of 4 · complete</span><h2 class="sec-title">Maya T. · Founder</h2>'
           + '<p class="sec-context">Confirmed at the interview open — the founder’s world, in her words.</p>'
-          + '<div class="exwrap">'+(ctx.D.orgCapture.maya.ex||[]).map(function(f){return '<div class="fact"><span class="fstat v">verified</span><span class="txt">'+ctx.esc(f[0])+'</span></div>';}).join("")+'</div>';
+          + qhint
+          + qs.map(function(q,i){
+              return '<div class="qb asked" style="cursor:default"><span class="qn">Q'+(i+1)+'</span><span class="qt">'+ctx.esc(q)+'</span></div>';
+            }).join("")
+          + '<div class="qb-hint">all seven asked — the last four are what filled the panel beside this</div>'
+          + '<div class="exwrap"><span class="microlab">Captured from this interview</span>'
+          + (ctx.D.orgCapture.maya.ex||[]).map(function(f){return '<div class="fact"><span class="fstat v">verified</span><span class="txt">'+ctx.esc(f[0])+'</span></div>';}).join("")+'</div>';
       } else if(p==="jonah"){
-        var unit = ctx.D.orgCapture.jonah;
         content = '<span class="sec-kicker">Interview 2 of 4 · now</span><h2 class="sec-title">Jonah K. · Head Roaster</h2>'
-          + '<p class="sec-context">Same three questions as Maya. Fire one, then go quiet.</p>'
-          + bullets(ctx, "org:jonah", unit.tps||[]) + extractedBlock(ctx, "org:jonah", unit)
+          + '<p class="sec-context">Same seven questions as Maya. Fire one, then go quiet.</p>'
+          + qhint + bullets(ctx, "org:jonah", qs) + extractedBlock(ctx, "org:jonah", ctx.D.orgCapture.jonah)
           + (ctx.S.session.saved["org:jonah"] ? '<div class="conflict3"><b>⚑ Contradiction logged:</b> Maya said sample roasting was "shared" — Jonah’s calendar says it’s hers. A follow-up with both is booked automatically.</div>' : "");
+      } else if(p==="gap"){
+        content = '<span class="sec-kicker">No interview · unowned responsibility</span><h2 class="sec-title">Wholesale</h2>'
+          + '<p class="sec-context">Leads, samples, quotes and reorders all move through Maya informally. There is no role to interview here — the box exists because the roster has no name against it.</p>';
       } else {
-        var nm = p==="priya" ? "Priya S. · Ops & Fulfillment" : "Deb · Assistant Roaster";
-        content = '<span class="sec-kicker">Not yet interviewed</span><h2 class="sec-title">'+nm+'</h2>'
-          + '<p class="sec-context">Questions are ready — this interview happens after Jonah’s, or as a scheduled follow-up.</p>';
+        var booked = (p==="priya" || p==="deb");
+        content = '<span class="sec-kicker">'+(booked?"Not yet interviewed":"Follow-up · not yet scheduled")+'</span>'
+          + '<h2 class="sec-title">'+ctx.esc(orgTitle(ctx,p))+'</h2>'
+          + '<p class="sec-context">'+(booked
+              ? 'Questions are ready — this interview happens after Jonah’s, or as a scheduled follow-up.'
+              : 'Not in this call’s cascade. Invite them with their manager’s cohort and the same seven questions run.')+'</p>'
+          + qhint + bullets(ctx, "org:"+p, qs);
       }
+
       var unit2 = (p==="jonah") ? ctx.D.orgCapture.jonah : null;
-      return '<div class="sess">'
-        + '<div class="org3-band"><span class="microlab">Org chart · drawn from the roster you emailed before the call</span>'+ORGSVG+'</div>'
+      return '<div class="sess"><div class="sess-scroll">'
+        + '<div class="org3-band"><span class="microlab">Org chart · drawn from the roster you emailed before the call · click a person to light their call cohort</span>'
+        +   orgSvgFor(p, co) + strip + '</div>'
         + '<div class="ivrail org3-rail"><span class="microlab" style="margin-right:4px">Interview cascade</span>'+cascade+'</div>'
-        + '<div class="sess-scroll"><div class="sess-main"><div class="sess-inner" style="max-width:840px"><div class="sess-content" style="max-width:100%">'+content+'</div></div></div></div>'
-        + (unit2 ? capBar(ctx, "org:jonah", unit2) : "") + '</div>';
+        + '<div class="sess-main"><div class="sess-inner" style="max-width:1180px"><div class="sess-content" style="max-width:100%">'
+        +   '<div class="p3-cols"><div>'+content+'</div><div>'+intelPanel(ctx, p)+'</div></div>'
+        + '</div></div></div>'
+        + '</div>' + (unit2 ? capBar(ctx, "org:jonah", unit2) : "") + '</div>';
     },
     wire:function(root, ctx){
+      /* selections re-render the tab — keep the reader where they were */
+      var sc = root.querySelector(".sess-scroll");
+      if(sc){
+        sc.scrollTop = orgScroll;
+        sc.addEventListener("scroll", function(){ orgScroll = sc.scrollTop; });
+      }
       root.querySelectorAll("[data-person]").forEach(function(el){
         el.addEventListener("click", function(){ ctx.setS(function(s){ s.org.current=el.dataset.person; }); });
       });
+      root.querySelectorAll(".org3-band [data-p]").forEach(function(el){
+        el.addEventListener("click", function(){ ctx.setS(function(s){ s.org.current=el.getAttribute("data-p"); }); });
+      });
       var p = ctx.S.org.current || "jonah";
+      wireBullets(root, ctx, "org:"+p);
       if(p==="jonah"){
-        wireBullets(root, ctx, "org:jonah");
         wireCapBar(root, ctx, "org:jonah", ctx.D.orgCapture.jonah, function(){ ctx.setS(function(s){ s.org.current="priya"; }); });
       }
     }
