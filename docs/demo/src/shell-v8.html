@@ -1,44 +1,102 @@
 <style>
-  /* ===== v8 · research brief hierarchy + weekly review as the ritual ===== */
-  .rb8{max-width:1320px; margin:0 auto; padding:36px 46px 64px}
-  .rb8 .kick{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); display:inline-flex; align-items:center}
-  .rb8 h1{font-size:27px; font-weight:650; letter-spacing:-.02em; margin:6px 0 8px}
-  .rb8 .lead{font-size:14.5px; color:var(--muted); max-width:80ch; margin:0; line-height:1.55}
-  .rb8-grid{display:grid; grid-template-columns:1.5fr 1fr; gap:22px; margin-top:26px; align-items:start}
-  @media (max-width:1080px){.rb8-grid{grid-template-columns:1fr}}
-  .rb8-sec{margin-top:34px}
-  .rb8-sec > .microlab{display:inline-flex; align-items:center; margin-bottom:12px}
-  .rb8-fact{display:flex; align-items:baseline; gap:12px; padding:11px 2px; border-bottom:1px solid var(--line); font-size:13.5px; cursor:pointer}
-  .rb8-fact:last-of-type{border-bottom:0}
-  .rb8-fact:hover{background:var(--raised)}
-  .rb8-fact .txt{flex:1; line-height:1.5}
-  .rb8-fact .meta{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10px; color:var(--faint); white-space:nowrap}
-  .rb8-fact .sig{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:9px; letter-spacing:.08em; color:var(--amber); border:1px solid var(--amber-mark); padding:1px 7px; flex:none}
-  .rb8-src{padding:8px 14px 12px 30px; font-size:12px; color:var(--muted); border-bottom:1px solid var(--line); background:var(--raised)}
-  .rb8-co .conm{font-size:19px; font-weight:650; letter-spacing:-.015em; margin:2px 0 2px}
-  .rb8-co .comta{font-size:12.5px; color:var(--muted)}
-  .rb8-co .kv8{display:flex; gap:12px; padding:7px 0; border-bottom:1px solid var(--line); font-size:12.5px}
-  .rb8-co .kv8:last-child{border-bottom:0}
-  .rb8-co .kv8 .k{width:110px; flex:none; color:var(--faint); font-size:10px; font-family:ui-monospace,"SF Mono",Menlo,monospace; letter-spacing:.06em; text-transform:uppercase; padding-top:2px}
-  .rb8-peer{display:flex; align-items:baseline; gap:12px; padding:10px 2px; border-bottom:1px solid var(--line); font-size:13px}
-  .rb8-peer:last-child{border-bottom:0}
-  .rb8-peer b{font-weight:640}
-  .rb8-peer span{color:var(--muted); font-size:12px; flex:1}
-  .rb8-peer .tag{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:9px; letter-spacing:.08em; color:var(--faint); border:1px solid var(--line-strong); padding:1px 7px; flex:none}
-  .rb8-peer.bic{background:var(--accent-soft); border:1px solid var(--accent); padding:10px 14px; margin-top:6px}
-  .rb8-peer.bic b,.rb8-peer.bic .tag{color:var(--accent); border-color:var(--accent)}
-  .rb8-sigrow{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px}
-  .rb8-sig{border:1px solid var(--line); background:var(--surface); padding:14px 16px}
-  .rb8-sig b{font-size:13.5px; font-weight:640; display:block; margin-bottom:4px}
-  .rb8-sig span{font-size:12px; color:var(--muted); line-height:1.5}
-  .rb8-q{display:flex; gap:14px; align-items:baseline; padding:13px 2px; border-top:1px solid var(--line)}
-  .rb8-q:last-of-type{border-bottom:1px solid var(--line)}
-  .rb8-q .qn{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:11px; color:var(--accent); flex:none}
-  .rb8-q .qb8{flex:1}
-  .rb8-q .qb8 b{font-size:16px; font-weight:600; display:block; line-height:1.4}
-  .rb8-q .qb8 span{font-size:12px; color:var(--faint); display:block; margin-top:3px}
-  .rb8-foot{display:flex; gap:26px; flex-wrap:wrap; margin-top:30px; border-top:1px solid var(--line); padding-top:14px; font-size:12px; color:var(--muted)}
-  .rb8-foot .ok{color:var(--green)}
+  /* ===== v8 · research brief rebuilt (rb9) + weekly review as the ritual ===== */
+  .rb9{max-width:1340px; margin:0 auto; padding:34px 46px 64px}
+  .rb9 .kick{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); display:inline-flex; align-items:center}
+  .rb9 .hd9{display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; margin-bottom:10px}
+  .rb9 .hd9 .microlab{display:inline-flex; align-items:center; color:var(--muted)}
+  .rb9 .hd9 .cnt9{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--faint); margin-left:auto}
+  .rb9-card{background:var(--surface); border:1px solid var(--line); padding:18px 20px}
+  .rb9-card.lead9{box-shadow:var(--shadow)}
+  .rb9-sec{margin-top:36px}
+  .rb9-sec > .microlab{display:inline-flex; align-items:center; margin-bottom:12px; color:var(--muted)}
+
+  /* --- identity hero --- */
+  .rb9-hero{background:var(--surface); border:1px solid var(--line); box-shadow:var(--shadow); padding:26px 30px 24px; margin-top:12px; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:30px; align-items:start}
+  @media (max-width:940px){.rb9-hero{grid-template-columns:1fr; padding:22px 20px}}
+  .rb9-idw{display:flex; gap:20px; align-items:flex-start; min-width:0}
+  .rb9-mark{width:58px; height:58px; flex:none; border:1px solid var(--line-strong); background:var(--raised); display:flex; align-items:center; justify-content:center; font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:17px; font-weight:700; letter-spacing:.06em; color:var(--muted)}
+  .rb9-id{min-width:0}
+  .rb9-id h1{font-size:34px; font-weight:660; letter-spacing:-.028em; line-height:1.08; margin:0 0 8px}
+  @media (max-width:940px){.rb9-id h1{font-size:27px}}
+  .rb9-id .desc9{font-size:14.5px; color:var(--muted); line-height:1.6; margin:0; max-width:64ch}
+  .rb9-chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px}
+  .rb9-chip{display:inline-flex; align-items:baseline; border:1px solid var(--line); background:var(--paper); padding:5px 11px; font-size:12.5px; color:var(--ink); white-space:nowrap}
+  .rb9-chip i{font-style:normal; font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:9px; letter-spacing:.12em; text-transform:uppercase; color:var(--faint); margin-right:8px}
+  .rb9-chip.fic{color:var(--faint); border-style:dashed; font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:9.5px; letter-spacing:.1em}
+  .rb9-mixw{margin-top:18px; max-width:520px}
+  .rb9-mixw .microlab{display:block; margin-bottom:8px}
+  .rb9-stamp .microlab{display:block}
+  .rb9-mix{display:flex; height:8px; overflow:hidden; border:1px solid var(--line)}
+  .rb9-mix span{background:var(--accent); display:block}
+  .rb9-mix span.m2{opacity:.62} .rb9-mix span.m3{opacity:.34}
+  .rb9-leg{display:flex; gap:18px; flex-wrap:wrap; margin-top:8px; font-size:11.5px; color:var(--muted)}
+  .rb9-leg em{font-style:normal; display:inline-block; width:8px; height:8px; background:var(--accent); margin-right:7px}
+  .rb9-leg em.m2{opacity:.62} .rb9-leg em.m3{opacity:.34}
+  .rb9-leg b{font-weight:640; color:var(--ink); font-variant-numeric:tabular-nums}
+  .rb9-stamp{border-left:1px solid var(--line); padding-left:26px; min-width:212px; max-width:260px}
+  @media (max-width:940px){.rb9-stamp{border-left:0; border-top:1px solid var(--line); padding:16px 0 0; max-width:none}}
+  .rb9-stamp .big9{font-size:40px; font-weight:660; letter-spacing:-.03em; line-height:1.1; margin-top:8px; font-variant-numeric:tabular-nums}
+  .rb9-stamp .l9{font-size:12px; color:var(--muted); line-height:1.5}
+  .rb9-stamp .f9{font-size:11.5px; color:var(--faint); line-height:1.5; margin-top:12px; padding-top:12px; border-top:1px solid var(--line)}
+
+  /* --- two-column body: left rail (footprint + peers) / right (the claims) --- */
+  .rb9-grid{display:grid; grid-template-columns:minmax(0,.92fr) minmax(0,1.38fr); gap:22px; margin-top:22px; align-items:stretch}
+  @media (max-width:1080px){.rb9-grid{grid-template-columns:1fr}}
+  .rb9-col{display:flex; flex-direction:column; gap:18px}
+  .rb9-col.right9 > .rb9-card{flex:1; display:flex; flex-direction:column}
+
+  /* claims */
+  .rb9-lead9{font-size:13px; color:var(--muted); line-height:1.55; margin:0 0 4px; max-width:78ch}
+  .rb9-fact{display:flex; align-items:baseline; gap:12px; padding:14px 4px; border-top:1px solid var(--line); font-size:14.5px; cursor:pointer}
+  .rb9-fact:hover{background:var(--raised)}
+  .rb9-fact .txt{flex:1; line-height:1.5; color:var(--ink)}
+  .rb9-fact .meta{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10px; color:var(--faint); white-space:nowrap}
+  .rb9-fact .car{font-size:10px; color:var(--faint); flex:none}
+  .rb9-fact .sig{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:9px; letter-spacing:.08em; color:var(--amber); border:1px solid var(--amber-mark); padding:1px 7px; flex:none}
+  .rb9-src{padding:2px 16px 14px 30px; font-size:12px; color:var(--muted); background:var(--raised); line-height:1.55}
+  .rb9-legend{display:flex; gap:16px; flex-wrap:wrap; margin-top:auto; padding-top:14px; border-top:1px solid var(--line); font-size:11.5px; color:var(--faint)}
+  .rb9-legend > span{padding-top:2px}
+  .rb9-miss{margin-top:20px; border:1px dashed var(--line-strong); background:var(--paper); padding:14px 16px}
+  .rb9-miss .mh9{display:flex; align-items:center; font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:9px; letter-spacing:.12em; text-transform:uppercase; color:var(--faint); margin-bottom:9px}
+  .rb9-miss .mi9{display:flex; gap:10px; font-size:12.5px; color:var(--muted); line-height:1.5; padding:4px 0}
+  .rb9-miss .mi9 em{font-style:normal; flex:none; color:var(--faint)}
+  .rb9-miss .mf9{font-size:11.5px; color:var(--faint); margin:9px 0 0; line-height:1.5}
+
+  /* public footprint */
+  .rb9-fp{display:flex; gap:13px; padding:12px 2px; border-top:1px solid var(--line)}
+  .rb9-fp .ico9{flex:none; color:var(--faint); padding-top:3px; line-height:1}
+  .rb9-fp .ico9 .ic{margin-right:0}
+  .rb9-fp .bd9{min-width:0; flex:1}
+  .rb9-fp .sc9{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:9px; letter-spacing:.12em; text-transform:uppercase; color:var(--faint)}
+  .rb9-fp .vv9{font-size:13.5px; font-weight:620; line-height:1.4; margin-top:2px}
+  .rb9-fp .nn9{font-size:12px; color:var(--muted); line-height:1.5; margin-top:3px}
+  .rb9-fine{font-size:11.5px; color:var(--faint); line-height:1.5; margin:12px 0 0; padding-top:11px; border-top:1px solid var(--line)}
+
+  /* peer set */
+  .rb9-peer{padding:12px 2px; border-top:1px solid var(--line)}
+  .rb9-peer .pt9{display:flex; align-items:baseline; gap:10px}
+  .rb9-peer .pt9 b{font-size:13.5px; font-weight:640; flex:1}
+  .rb9-peer .tag9{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:9px; letter-spacing:.08em; color:var(--faint); border:1px solid var(--line-strong); padding:1px 7px; flex:none}
+  .rb9-peer .pn9{font-size:12px; color:var(--muted); line-height:1.5; margin-top:3px}
+  .rb9-peer.bic{background:var(--accent-soft); border:1px solid var(--accent); padding:12px 14px; margin-top:10px}
+  .rb9-peer.bic .pt9 b,.rb9-peer.bic .tag9{color:var(--accent); border-color:var(--accent)}
+
+  /* market signals */
+  .rb9-sigrow{display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:16px}
+  .rb9-sig{border:1px solid var(--line); background:var(--surface); padding:16px 18px}
+  .rb9-sig .sn9{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:9px; letter-spacing:.12em; text-transform:uppercase; color:var(--faint)}
+  .rb9-sig b{font-size:14px; font-weight:640; letter-spacing:-.01em; display:block; margin:7px 0 5px; line-height:1.35}
+  .rb9-sig span{font-size:12.5px; color:var(--muted); line-height:1.55}
+
+  /* the gaps */
+  .rb9-q{display:flex; gap:16px; align-items:baseline; padding:14px 2px; border-top:1px solid var(--line)}
+  .rb9-q:last-of-type{border-bottom:1px solid var(--line)}
+  .rb9-q .qn9{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:11px; color:var(--accent); flex:none}
+  .rb9-q .qb9{flex:1}
+  .rb9-q .qb9 b{font-size:16.5px; font-weight:600; display:block; line-height:1.42; letter-spacing:-.01em}
+  .rb9-q .qb9 span{font-size:12px; color:var(--faint); display:block; margin-top:4px; line-height:1.5}
+  .rb9-foot{display:flex; gap:26px; flex-wrap:wrap; margin-top:30px; border-top:1px solid var(--line); padding-top:14px; font-size:12px; color:var(--muted)}
+  .rb9-foot .ok{color:var(--green)}
 
   .rv8{max-width:1320px; margin:0 auto; padding:32px 46px 64px}
   .rv8-head{display:flex; align-items:flex-start; gap:20px; flex-wrap:wrap}
@@ -89,6 +147,30 @@
 "use strict";
 (function(){
 
+  /* public-profile seed — everything here is obtainable from public sources (fictional company) */
+  D.brief.profile = {
+    desc:"Small-batch specialty coffee roaster in Asheville, North Carolina. Roasts single-origin lots twice a week and sells three ways — a monthly subscription for home drinkers, wholesale bags to independent cafés across western North Carolina, and weekend cupping events at the roastery.",
+    location:"Asheville, NC",
+    founded:"2016",
+    team:"8 people",
+    revenue:"$1.8M / year",
+    mix:[["Subscriptions",38],["Wholesale",45],["Events",17]]
+  };
+
+  /* public footprint — each row labeled with the source type it came from */
+  D.brief.footprint = [
+    {ic:"globe", sc:"Google Business profile", v:"4.6 ★ · 213 reviews",
+     n:"Roastery and tasting room, open Wed–Sun. Two reviews this quarter mention waiting on samples."},
+    {ic:"users", sc:"LinkedIn", v:"9 people list Driftline · founded 2016",
+     n:"Public headcount runs one ahead of the roster we were sent — profiles outlive employment."},
+    {ic:"grid", sc:"Instagram", v:"≈6,400 followers · posts 3× a week",
+     n:"Weekend cuppings and new-lot drops. Wholesale never appears in the feed; the events line does."},
+    {ic:"doc", sc:"Local press", v:"Asheville Grit — “The 60-kilo week” · Mar 2026",
+     n:"Roastery profile. Quotes the founder on doubling café accounts this year."},
+    {ic:"mail", sc:"Active job post", v:"Part-time wholesale coordinator · live 60 days",
+     n:"Same posting as claim 5 — unfilled for two months, on the side of the business they say is growing."}
+  ];
+
   /* market signals — public data, unverified, fictional */
   D.brief.signals = [
     {b:"Subscription coffee keeps compounding", s:"category reports · a tailwind under the 410-sub base — and a reason churn (unmeasured) matters"},
@@ -101,6 +183,8 @@
     title:"Research Brief", crumb:"diagnostic/research",
     views:["advisor"],
     notes:{advisor:[
+      "The top of the page is the company as the public sees it: what they do, where they are, how the money splits. It reads like a business profile because that is exactly what it is — assembled, not asked for.",
+      "The left rail is the paper trail: Google, LinkedIn, Instagram, one local-press feature, one job post that has been live for two months. Twenty minutes of public research, laid out with its sources showing.",
       "Everything on this page was assembled before anyone at Driftline was asked a single question — and every claim wears its unverified dot until the call decides.",
       "Two rows carry the amber signal tag: the reviews and Maya's own email. That's where the bottleneck candidate on the chain comes from — a hypothesis, raised honestly.",
       "The three questions at the bottom are the gaps: each one exists because the public record couldn't answer it. They're already loaded into the Diagnostic Session — you never re-type them.",
@@ -108,50 +192,99 @@
     ]},
     render:function(ctx){
       var D8 = ctx.D, esc = ctx.esc, open = ctx.S.rb || null;
-      var SIG = {f6:true, f7:true};
+      var P = D8.brief.profile, SIG = {f6:true, f7:true};
+
+      /* ---------- 1 · identity hero: who this company is ---------- */
+      var chips = [["Location",P.location],["Founded",P.founded],["Team",P.team],["Revenue",P.revenue]]
+        .map(function(c){ return '<span class="rb9-chip"><i>'+esc(c[0])+'</i>'+esc(c[1])+'</span>'; }).join("")
+        + '<span class="rb9-chip fic">'+esc(D8.company.note)+'</span>';
+      var mix = '<div class="rb9-mix">'+P.mix.map(function(m,i){
+          return '<span class="m'+(i+1)+'" style="width:'+m[1]+'%"></span>'; }).join("")+'</div>'
+        + '<div class="rb9-leg">'+P.mix.map(function(m,i){
+          return '<span><em class="m'+(i+1)+'"></em>'+esc(m[0])+' <b>'+m[1]+'%</b></span>'; }).join("")+'</div>';
+      var hero = '<div class="rb9-hero">'
+        + '<div class="rb9-idw"><div class="rb9-mark">DL</div><div class="rb9-id">'
+        +   '<h1>'+esc(D8.company.name)+'</h1>'
+        +   '<p class="desc9">'+esc(P.desc)+'</p>'
+        +   '<div class="rb9-chips">'+chips+'</div>'
+        +   '<div class="rb9-mixw"><span class="microlab">Revenue mix · as stated publicly</span>'+mix+'</div>'
+        + '</div></div>'
+        + '<div class="rb9-stamp"><span class="microlab">Brief status</span>'
+        +   '<div class="big9">'+D8.brief.facts.length+'</div>'
+        +   '<div class="l9">claims found · none verified</div>'
+        +   '<div class="f9">Assembled from public sources before anyone at Driftline was asked a single question.<br>Workspace: instinct.app / '+esc(D8.company.slug)+'</div>'
+        + '</div></div>';
+
+      /* ---------- 2 · left rail: public footprint + peer set ---------- */
+      var fp = '<div class="rb9-card">'
+        + '<div class="hd9"><span class="microlab">'+IC("globe",13)+'Public footprint</span><span class="cnt9">'+D8.brief.footprint.length+' sources</span></div>'
+        + D8.brief.footprint.map(function(r){
+            return '<div class="rb9-fp"><span class="ico9">'+IC(r.ic,15)+'</span><div class="bd9">'
+              + '<div class="sc9">'+esc(r.sc)+'</div>'
+              + '<div class="vv9">'+esc(r.v)+'</div>'
+              + '<div class="nn9">'+esc(r.n)+'</div></div></div>';
+          }).join("")
+        + '<p class="rb9-fine">Anyone can pull all five of these in twenty minutes — and none of them says how the business actually runs. That is where the call starts.</p></div>';
+      var peers = '<div class="rb9-card">'
+        + '<div class="hd9"><span class="microlab">'+IC("target",13)+'Measured against</span></div>'
+        + D8.brief.competitors.map(function(c){
+            var bic = c.tier === "bic";
+            return '<div class="rb9-peer'+(bic?" bic":"")+'">'
+              + '<div class="pt9"><b>'+esc(c.name)+'</b><span class="tag9">'+(bic?"THE BEST · BENCHMARK":"CLOSE PEER")+'</span></div>'
+              + '<div class="pn9">'+esc(c.note)+'</div></div>';
+          }).join("")
+        + '<p class="rb9-fine">Two same-size peers and the regional best-in-class. The benchmark sets the bar inside the session — not an industry average.</p></div>';
+
+      /* ---------- 3 · right column: the claims ---------- */
+      var MISSING = [
+        "Renewal rate · what share of last year revenue came back on its own — no public source carries it",
+        "Reorder path · how a wholesale account actually places its next order — invisible from outside",
+        "Pricing authority · who sets what a café pays, and where that is written down"
+      ];
       var facts = D8.brief.facts.map(function(f){
         var isOpen = open === f.id;
-        return '<div class="rb8-fact" data-rb="'+f.id+'" role="button" tabindex="0">'
+        var sect = (D8.canvas.filter(function(c){return c.id===f.sect;})[0]||{nm:f.sect}).nm;
+        return '<div class="rb9-fact" data-rb="'+f.id+'" role="button" tabindex="0">'
           + '<span class="fstat u">unverified</span>'
           + '<span class="txt">'+esc(f.claim)+'</span>'
           + (SIG[f.id] ? '<span class="sig">signal</span>' : '')
-          + '<span class="meta">'+esc(f.src)+' · '+esc(f.conf)+' conf '+(isOpen?'▾':'▸')+'</span></div>'
-          + (isOpen ? '<div class="rb8-src">Source: '+esc(f.src)+' · confidence '+esc(f.conf)+' · maps to canvas section “'+esc((D8.canvas.filter(function(c){return c.id===f.sect;})[0]||{nm:f.sect}).nm)+'” · stays unverified until the call confirms it or throws it out.</div>' : '');
+          + '<span class="meta">'+esc(f.src)+' · '+esc(f.conf)+' conf</span>'
+          + '<span class="car">'+(isOpen?'▾':'▸')+'</span></div>'
+          + (isOpen ? '<div class="rb9-src">Source: '+esc(f.src)+' · confidence '+esc(f.conf)+' · maps to canvas section “'+esc(sect)+'” · stays unverified until the call confirms it or throws it out.</div>' : '');
       }).join("");
-      var co = '<div class="card rb8-co"><span class="microlab">The company</span>'
-        + '<div class="conm">'+esc(D8.company.name)+'</div>'
-        + '<div class="comta">'+esc(D8.company.size)+' · '+esc(D8.company.rev)+' a year · <span style="color:var(--amber)">'+esc(D8.company.note)+'</span></div>'
-        + '<div style="margin-top:12px">'
-        + '<div class="kv8"><span class="k">Money</span><span>'+esc(D8.company.mix)+'</span></div>'
-        + '<div class="kv8"><span class="k">Workspace</span><span>instinct.app / '+esc(D8.company.slug)+'</span></div></div></div>';
-      var peers = '<div class="card"><span class="microlab">'+IC("target",13)+'Measured against</span><div style="margin-top:10px">'
-        + D8.brief.competitors.map(function(c){
-            var bic = c.tier === "bic";
-            return '<div class="rb8-peer'+(bic?" bic":"")+'"><b>'+esc(c.name)+'</b><span>'+esc(c.note)+'</span><span class="tag">'+(bic?"THE BEST · BENCHMARK":"CLOSE PEER")+'</span></div>';
-          }).join("")+'</div></div>';
-      var sigs = '<div class="rb8-sigrow">'+D8.brief.signals.map(function(g){
-        return '<div class="rb8-sig"><b>'+esc(g.b)+'</b><span>'+esc(g.s)+'</span></div>';
+      var claims = '<div class="rb9-card lead9">'
+        + '<div class="hd9"><span class="microlab">'+IC("search",13)+'What public research found</span><span class="cnt9">'+D8.brief.facts.length+' claims · 0 verified</span></div>'
+        + '<p class="rb9-lead9">Every claim carries its source and keeps its grey unverified dot until the call confirms it or throws it out. Click one to see where it came from and which canvas section it lands in.</p>'
+        + facts
+        + '<div class="rb9-miss"><div class="mh9">'+IC("filter",12)+'Looked for · not found in any public source</div>'
+        +   MISSING.map(function(m){ return '<div class="mi9"><em>—</em><span>'+esc(m)+'</span></div>'; }).join("")
+        +   '<p class="mf9">The public record runs out here. Everything above is a claim; everything in this box is a question — and those are the three loaded into the session below.</p></div>'
+        + '<div class="rb9-legend"><span>Grey dot = unverified — the state every claim starts in.</span><span>Signal = a clue pointing at a possible constraint.</span></div></div>';
+
+      /* ---------- 4 · market signals ---------- */
+      var sigs = '<div class="rb9-sigrow">'+D8.brief.signals.map(function(g){
+        var parts = String(g.s).split(" · "), src = parts.shift(), body = parts.join(" · ");
+        return '<div class="rb9-sig"><div class="sn9">'+esc(src)+'</div><b>'+esc(g.b)+'</b><span>'+esc(body)+'</span></div>';
       }).join("")+'</div>';
+
+      /* ---------- 5 · the gaps, with lineage ---------- */
       var LINEAGE = {
         0:"because: the revenue mix and the 410-sub badge are claims, not confirmations — no public source shows what actually renews",
         1:"because: two signals point at the sample path, but nothing public shows what a reorder actually looks like from the inside",
         2:"because: the site and the checkout disagree on shipping — pricing authority is invisible from outside"
       };
-      var qs = '<div style="margin-top:10px">'+D8.brief.questions.rv.map(function(q,i){
-        return '<div class="rb8-q"><span class="qn">Q'+(i+1)+'</span><div class="qb8"><b>'+esc(q)+'</b><span>'+esc(LINEAGE[i]||"")+'</span></div></div>';
+      var qs = '<div>'+D8.brief.questions.rv.map(function(q,i){
+        return '<div class="rb9-q"><span class="qn9">Q'+(i+1)+'</span><div class="qb9"><b>'+esc(q)+'</b><span>'+esc(LINEAGE[i]||"")+'</span></div></div>';
       }).join("")+'</div>'
-      + '<p style="font-size:12px; color:var(--faint); margin:12px 2px 0; max-width:84ch">These three ride into the Diagnostic Session already loaded — same questions, waiting in the Revenue section. You never re-type them; their answers come back as facts with timestamps.</p>';
-      return '<div class="rb8">'
+      + '<p class="rb9-fine" style="max-width:84ch">These three ride into the Diagnostic Session already loaded — same questions, waiting in the Revenue section. You never re-type them; their answers come back as facts with timestamps.</p>';
+
+      return '<div class="rb9">'
         + '<span class="kick">'+IC("search",13)+'Research Brief · before the first call</span>'
-        + '<h1>What the public record says about '+esc(D8.company.name)+'</h1>'
-        + '<p class="lead">Assembled before anyone at Driftline was asked a single question. Every claim below is unverified — and stays that way until the call confirms it or throws it out. Click any claim to see where it came from.</p>'
-        + '<div class="rb8-grid">'
-        +   '<div class="card"><span class="microlab">'+IC("search",13)+'What public research found · '+D8.brief.facts.length+' claims · none verified</span><div style="margin-top:8px">'+facts+'</div></div>'
-        +   '<div>'+co+'<div style="height:16px"></div>'+peers+'</div>'
-        + '</div>'
-        + '<div class="rb8-sec"><span class="microlab">'+IC("globe",13)+'Market signals · context, not facts</span>'+sigs+'</div>'
-        + '<div class="rb8-sec"><span class="microlab">'+IC("zap",13)+'The gaps — what the public record can’t answer</span>'+qs+'</div>'
-        + '<div class="rb8-foot"><span class="ok">✓ Roster received — org chart already rendered (stop 4)</span><span class="ok">✓ Consent for recording confirmed at scheduling</span></div>'
+        + hero
+        + '<div class="rb9-grid"><div class="rb9-col">'+fp+peers+'</div><div class="rb9-col right9">'+claims+'</div></div>'
+        + '<div class="rb9-sec"><span class="microlab">'+IC("bars",13)+'Market signals · context, not facts</span>'+sigs+'</div>'
+        + '<div class="rb9-sec"><span class="microlab">'+IC("zap",13)+'The gaps — what the public record can’t answer</span>'+qs+'</div>'
+        + '<div class="rb9-foot"><span class="ok">✓ Roster received — org chart already rendered (stop 4)</span><span class="ok">✓ Consent for recording confirmed at scheduling</span></div>'
         + '</div>';
     },
     wire:function(root, ctx){
