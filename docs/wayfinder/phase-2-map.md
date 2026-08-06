@@ -45,9 +45,14 @@ value ledger + register + Framework Run harness.
 
 ## Open decisions
 
-Pilot posture (Driftline-class SMB vs. Wesco AP/SOX seed — decides slice 4's first MCP
-server); v0 tenancy (full control-plane/worker split vs. single-tenant simplification until
-client #2).
+- ~~Pilot posture~~ **Decided 2026-08-06: enterprise-first, Wesco-shaped**
+  ([ADR-0013](../adr/0013-enterprise-first-pilot-posture.md)) — AP/SOX seed rule pack,
+  fictional "Cobalt Industrial Supply Co." cast in all fixtures.
+- v0 tenancy (full control-plane/worker split vs. single-tenant simplification until
+  client #2).
+- Supabase provisioning: a new project is $10/mo on Matt's org — Matt's call (new project vs.
+  a schema inside an existing project vs. free tier via dashboard). Migrations validate
+  against local Postgres meanwhile.
 
 ## Out of scope
 
