@@ -41,7 +41,10 @@
   .qx-row{display:flex; gap:12px; align-items:baseline; padding:7px 0; border-top:1px dashed var(--line); font-size:12.5px; line-height:1.5}
   .qx-row .qx-tag{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:9.5px; letter-spacing:.08em; text-transform:uppercase; border:1px solid var(--line-strong); padding:1px 8px; flex:none; color:var(--muted)}
   .qx-row .qx-tag.agent{color:var(--accent); border-color:var(--accent)}
-  .parrow{align-self:center; flex:none; color:var(--faint); font-size:15px; opacity:.6; padding-bottom:34px}
+  /* flow arrow between stages — reads left to right, sits on the bar band */
+  .parrow{align-self:center; flex:none; display:flex; align-items:center; justify-content:center;
+    color:var(--muted); opacity:.85; padding-bottom:36px}
+  .parrow svg{display:block}
   .pseg .bar .warn{position:absolute; top:-26px; left:50%; transform:translateX(-50%); font-size:15px; color:var(--amber); animation:wpulse 1.8s ease-in-out infinite}
   @keyframes wpulse{0%,100%{opacity:.5} 50%{opacity:1}}
   @media (prefers-reduced-motion:reduce){ .pseg .bar{transition:none} .qrow.newly{animation:none} .pseg .bar .warn{animation:none} }
@@ -99,6 +102,12 @@
         ["history","Kept on the queue as history — the before/after is part of the evidence packet."]
       ]}
   };
+  /* the flow arrow: one shaft, one head, unmistakably left to right */
+  var PARROW = '<span class="parrow" aria-hidden="true">'
+    + '<svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" '
+    + 'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
+    + '<path d="M2.5 13h18"/><path d="m14 6.5 6.5 6.5-6.5 6.5"/></svg></span>';
+
   function qxHtml(ctx, id, hot){
     var e = EXPL[id]; if(!e) return "";
     return '<div class="qx'+(hot?" hot":"")+'"><p>'+ctx.esc(e.what)+'</p>'
@@ -119,14 +128,20 @@
     render:function(ctx){
       var st = ctx.S.toc||0;
       var stage = STAGE[st];
+      /* exactly one binding segment — amber belongs to the constraint, and there is only ever one */
+      var bound = false;
       var pipe = SEGS.map(function(g){
-        var cap = g.cap[st], bind = g.id===stage.bind;
-        var relieved = (st>=1 && g.id==="wholesale") || (st>=2 && g.id==="roast") || g.id==="pack";
+        var cap = g.cap[st];
+        var bind = !bound && g.id===stage.bind;
+        if(bind) bound = true;
+        var relieved = !bind && ((st>=1 && g.id==="wholesale") || (st>=2 && g.id==="roast") || g.id==="pack");
         var ms = g.ms[st] || g.ms[0];
         return '<div class="pseg '+(bind?"bind":relieved?"relieved":"")+'">'
-          + '<div class="bar" data-cap="'+cap+'" style="height:8%">'+(bind?'<span class="warn">⚠</span>':'')+'<span class="cap">'+cap+'%</span></div>'
+          + '<div class="bar" data-cap="'+cap+'" style="height:8%">'
+          + (bind?'<span class="warn" title="The binding constraint — the one bottleneck">⚠</span>':'')
+          + '<span class="cap">'+cap+'%</span></div>'
           + '<span class="nm">'+ctx.esc(g.nm)+'</span><span class="ms">'+ctx.esc(ms)+'</span></div>';
-      }).join('<span class="parrow">→</span>');
+      }).join(PARROW);
       var qSel = ctx.S.tocQ || null;
       var order = QUEUE.slice(st).concat(QUEUE.slice(0,st));
       var rows = order.map(function(q,i){
