@@ -20,6 +20,10 @@ understanding.
   the tracker); a new phase opens a new map, and the old one closes with a disposition comment.
   Current: [Phase 2 map (#23)](https://github.com/mattrob333/instinct/issues/23), snapshot in
   docs/wayfinder/.
+- **Build method** (settled 2026-08-07): wayfinder charts the phase; Factory gates each
+  feature; the Standards govern the build — [docs/agents/build-method.md](docs/agents/build-method.md).
+  Product code lives in [`mattrob333/advisor-os`](https://github.com/mattrob333/advisor-os)
+  (branch `dev`); feature plan folders live there too, beside the code.
 
 ## Clickable demo & published artifacts
 

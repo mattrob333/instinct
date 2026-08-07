@@ -7,7 +7,8 @@ parallel deep-design passes run 2026-08-05; the full designs are the three backe
 runtime](specs/backend-agent-runtime.md), [pipelines & integrations](specs/backend-pipelines.md).
 Where a spec and this doc disagree, this doc wins (normalizations in §6).
 
-**Code lands in `advisor-os`** ([ADR-0008](adr/0008-instinct-repo-is-docs-only.md)) — this repo
+**Code lands in [`advisor-os`](https://github.com/mattrob333/advisor-os)** (branch `dev`;
+[ADR-0008](adr/0008-instinct-repo-is-docs-only.md)) — this repo
 carries the design. The clickable demo remains the reference rendering for every surface named
 here.
 

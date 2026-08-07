@@ -12,6 +12,9 @@
 This repository is the **system of record for the design of Instinct** — the docs, the
 architecture, the decisions, and the map of the source repositories the product is being unified
 from. It is documentation, not application code ([ADR-0008](docs/adr/0008-instinct-repo-is-docs-only.md)).
+**The product code lives in [`mattrob333/advisor-os`](https://github.com/mattrob333/advisor-os)**
+(branch `dev`) — built to this repo's architecture ([07-backend](docs/07-backend.md)), governed by
+the [build method](docs/agents/build-method.md). This repo decides; that repo executes.
 
 ## Read this repo in order
 
