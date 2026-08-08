@@ -1,11 +1,13 @@
 # The Compiler Arrives: What Happens When Business Frameworks Learn to Run
 
-> **Framing essay #2** — Matt Roberson, August 2026. Sequel to
-> [*Nobody Is Using AI Agents Because Nobody Has Written the Program*](nobody-has-written-the-program.md):
-> that essay made the compiler claim; this one walks the whole instruction set — fifteen
-> classic frameworks as one continuous, interlocking system. Kept verbatim as the **north-star
-> narrative for the PRO tier** (the full framework stack running with AI). The vocabulary map
-> to repo canon is at the bottom; codification is deliberately pending Matt's go-ahead.
+> **Framing essay #2** — Matt Roberson, August 2026 (revised 2026-08-08; this version
+> supersedes the first draft — the revision names Instinct publicly, adds the capability-boundary
+> and audit-as-exhaust passages to the RACI section, and closes with the first-wave waitlist
+> call). Sequel to
+> [*Nobody Is Using AI Agents Because Nobody Has Written the Program*](nobody-has-written-the-program.md).
+> Kept verbatim as the **north-star narrative for the PRO tier** (the full framework stack
+> running with AI). The vocabulary map to repo canon is at the bottom; codification pending
+> Matt's go-ahead.
 
 There's a scene that plays out in every speedrunning community when a new game drops. For the first few weeks, everyone plays it the way the designers intended. Then somebody notices that the game is actually a system, that its rules interlock in ways the designers never fully mapped, and that if you understand the whole machine you can move through it in ways that look like sorcery to a casual player.
 
@@ -93,7 +95,7 @@ But look at what every company is already sitting on. Every sales call recorded.
 
 An agent reads all of it. Extracts jobs, separates real pains from passing annoyances, weighs frequency and intensity, and maps the whole corpus against the value proposition. What comes back isn't a canvas on a wall. It's a ranked list of unmet jobs with receipts.
 
-And that list slides directly into the Kano model, which sorts features by their effect on satisfaction. Must-be features that earn no credit but destroy trust when absent. Performance features where better linearly means happier. Delighters that nobody asked for and everybody remembers. Kano is the difference between building what's loud and building what moves the needle. Fed by a real corpus instead of a survey of forty people, it becomes a prioritization engine with actual statistical footing.
+And that list slides directly into the Kano model, which sorts features by their effect on satisfaction. Must-be features that earn no credit but destroy trust when absent. Performance features where better linearly means happier. Delighters that nobody asked for and everybody remembers. Kano is the difference between building what's loud and building what moves the needle. Fed by a real corpus instead of a survey of forty people, it becomes a prioritization engine with a real evidence base underneath it.
 
 The customer layer's output: what to build, in what order, and why. The machine now knows the terrain, the inventory, the line, and the build order. One question left before execution, and it's the one that kills most strategies.
 
@@ -117,7 +119,7 @@ Now the problem nobody warns you about.
 
 Run everything above and you don't get clarity. You get a hundred true things. Five Forces says buyer power is climbing. VRIO says two advantages are eroding. JTBD surfaced six unmet jobs. Ansoff likes a quadrant. 7S found three misalignments. Every finding is valid, every finding implies action, and a hundred valid actions is indistinguishable from noise. The old world's problem was too little analysis. The new world's problem is too much, unranked.
 
-Eliyahu Goldratt solved this in 1984 with an insight so simple it reads like a fortune cookie until you watch it demolish a company's entire improvement portfolio. Every system has exactly one binding constraint at any given moment. One bottleneck that sets the throughput of the whole machine. And every improvement made anywhere other than the constraint is an illusion. It looks like progress, it shows up in local metrics, and it changes nothing about what the system actually produces. Speed up a non-bottleneck and you've manufactured inventory in front of the bottleneck, not output.
+Eliyahu Goldratt solved this in 1984 with an insight so simple it reads like a fortune cookie until you watch it demolish a company's entire improvement portfolio. At any given moment, one dominant constraint governs the throughput of the whole system. One bottleneck that sets what the machine can produce, no matter what happens everywhere else. And every improvement made anywhere other than the constraint is an illusion. It looks like progress, it shows up in local metrics, and it changes nothing about what the system actually produces. Speed up a non-bottleneck and you've manufactured inventory in front of the bottleneck, not output.
 
 Goldratt's loop: find the constraint, exploit it fully, subordinate everything else to it, elevate it if you must, and when it breaks, go back to step one, because the constraint has moved and yesterday's whole plan just expired.
 
@@ -139,9 +141,13 @@ An agent is a tireless, fast, capable executor with no judgment about its own li
 
 That is a RACI question. Asked with stakes.
 
-Run as code, the matrix becomes the permission model of the whole system. Every task the conductor sequences gets routed: Responsible might be an agent, executing within explicitly enumerated authority. Accountable is always, non-negotiably, a named human, because accountability is the one thing in this entire story that cannot be delegated to software. Consulted defines the escalation path, the rule-bound moments where an agent must stop and get a human's signed judgment before proceeding. Informed becomes the audit trail, generated as a byproduct of the work instead of reconstructed after something breaks.
+Run as code, RACI becomes the backbone of the delegation model. Every task the conductor sequences gets routed: Responsible might be an agent. Accountable is always, non-negotiably, a named human, because accountability is the one thing in this entire story that cannot be delegated to software. Consulted defines the escalation path. Informed defines who the system keeps in the loop.
 
-Look at what the sleepy old chart just turned into. Enumerated powers: agents do only what's affirmatively granted, never whatever they weren't forbidden. Human authority above machine authority, with review the system can't veto. Published standards instead of case-by-case discretion, because an approval process nobody wrote down isn't governance, it's vibes with extra steps. The agent is never the judge of its own scope.
+But be precise here, because a responsibility matrix by itself doesn't stop anything. Knowing an agent is Responsible for a task tells you nothing about which systems it may touch, which credentials it may use, how much it may spend, or where it must stop. So the backbone gets a second layer attached to every delegated task: an explicit capability boundary that enumerates what the agent is affirmatively permitted to do, rule-bound approval gates where the agent must pause and obtain a human's signed judgment before proceeding, and an attestation record of who authorized what, who approved what, and what actually happened, written as a byproduct of the work itself.
+
+That last piece deserves a plain description, because it's the part enterprises will care about most. Every finding the system produces and every action an agent takes carries its lineage: the sources it drew from, the assumptions it made, the confidence it holds, the human who signed off. When the SOC 2 auditor shows up, or the regulator, or the board, the evidence isn't reconstructed from Slack archaeology after the fact. It's an export. The audit trail was never a separate project. It was the exhaust of doing the work correctly.
+
+Look at what the sleepy old chart just anchored. Enumerated powers: agents do only what's affirmatively granted, never whatever they weren't forbidden. Human authority above machine authority, with review the system can't veto. Published standards instead of case-by-case discretion, because an approval process nobody wrote down isn't governance, it's vibes with extra steps. The agent is never the judge of its own scope.
 
 Constitutional design, rediscovered inside a responsibility matrix, exactly when we needed a way to give powerful non-human actors real work without handing them the building.
 
@@ -151,7 +157,15 @@ Pull back and watch it run end to end.
 
 The Business Model Canvas decomposes the company into first principles and becomes the save file. Five Forces and PESTLE read the terrain continuously and stream it in. SWOT crosses into TOWS to generate candidate moves; VRIO scores the inventory and tells the truth about the moat. Ansoff, Three Horizons, and Blue Ocean route the line. JTBD reads every conversation the company has ever had, the Value Proposition Canvas maps the gaps, Kano sequences the build. 7S scans for the organizational friction that kills strategies in their sleep. The Balanced Scorecard and OKRs bind all of it to live numbers and become the shared memory. Theory of Constraints conducts, pointing the entire apparatus at the one bottleneck that governs throughput and telling everything else to wait its turn. And RACI routes the resulting work to a mixed workforce of humans and agents, with authority enumerated, accountability human, and every action attested.
 
-None of these ideas is new. The newest one in the stack is old enough to have grandchildren. What's new is that they finally connect, because for the first time there's a processor fast enough and cheap enough to run them as the continuous, interlocking system their inventors were sketching all along.
+Most of these ideas are old enough to have grandchildren, and even the newest ones aren't new. What's new is that they finally connect, because for the first time there's a processor fast enough and cheap enough to run them as the continuous, interlocking system their inventors were sketching all along.
+
+## What We're Building
+
+That system has a name. It's called Instinct, and it's what my company is building right now.
+
+The distinction that matters: AI is the processor. Instinct is the compiler and runtime. Raw model capability is abundant and getting cheaper by the quarter, but a processor with no program just generates output. Instinct turns fragmented company evidence into shared state, runs these frameworks as connected programs against it, identifies the constraint that governs throughput right now, and routes the resulting work to people and agents through explicit authority, approval gates, and human accountability, with the audit trail written as exhaust.
+
+It's not a library of prompt-generated canvases. It's a loop. Observe, model, diagnose, prioritize, delegate, measure, and back to observe, because the constraint moves the moment you relieve it. The output isn't another strategy deck. It's an operating plan that updates as the business does.
 
 The frameworks were never wallpaper. They were pseudocode. Porter and Goldratt and Osterwalder and Drucker's whole lineage were writing programs for a machine that took seventy years to ship.
 
@@ -160,6 +174,8 @@ It shipped. The compiler is here, it's cheap, and it runs all night.
 The companies that win the next decade won't be the ones with the smartest people or even the best agents. They'll be the ones whose business is legible enough to run. You can't speedrun a game with no map, no save file, and no idea which resource is binding.
 
 So the work, unglamorous as it sounds, starts with nine boxes and the truth.
+
+We're opening Instinct to a first wave of companies who want their business run this way, working directly with us while the system hardens. If that's you, join the waitlist. The map gets drawn either way. The only question is whether yours is one of the first.
 
 ---
 
@@ -174,5 +190,7 @@ So the work, unglamorous as it sounds, starts with nine boxes and the truth.
 | Listening at scale (JTBD, VPC, Kano) | Session capture + corpus + Fireflies intake; the "unread forty thousand pages" = the workspace corpus once integrations mature | Capture **specced/built**; corpus-scale JTBD is a PRO run |
 | Wiring (7S, BSC, OKRs as live state) | 7S ≈ org audit + systems catalog + responsibilities (partially built); "scorecard as shared memory" = measures bound to sources + the Weekly Review + Home | Partially built; measure-binding is the retainer's engine |
 | The conductor (ToC) | The constraint queue — already the product's spine; codification insight: **the conductor schedules which frameworks get the floor** | **Built** as priority queue; scheduling rule is the codification step |
-| RACI as the permission model | The entire governance layer: Responsible = agent within a signed manifest; Accountable = named human owner; Consulted = gates + second approvers (SoD); Informed = the evidence ledger, generated as a byproduct | **Built this week** (compiler, notary, attestations, receipts) |
-| "Legible enough to run" | The first essay's thesis; the Diagnostic as prerequisite for everything | Canon (01-vision) |
+| RACI + capability boundary + audit-as-exhaust | The entire governance layer: Responsible = agent within a signed manifest (the capability boundary = scopes + prohibitions); Accountable = named human owner; Consulted = gates + second approvers (SoD); Informed = the evidence ledger; "it's an export" = the Agent Audit Register (ADR-0010) + `export_workspace()` | **Built this week** (compiler, notary, attestations, receipts); register generation is milestone M6 |
+| "AI is the processor. Instinct is the compiler and runtime." | The one-sentence positioning of the whole architecture (07-backend) | Canon — candidate pull-quote for 01-vision/04-market |
+| The loop (observe → model → diagnose → prioritize → delegate → measure) | The product's spine (02-system-flow) + the Weekly Operating Review | Canon |
+| First-wave waitlist | The beta cohort / design-partner motion (05-business path step 1; Wesco track) | Sales motion — landing/waitlist page is future work, not yet ticketed |
