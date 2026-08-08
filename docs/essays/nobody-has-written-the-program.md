@@ -3,7 +3,8 @@
 > **Framing essay** — Matt Roberson, August 2026. Written outside the repo, kept verbatim as
 > the narrative companion to [01-vision](../01-vision.md): the compiler metaphor that explains
 > what Instinct is to someone who has never seen it. The essay uses public-facing prose;
-> the vocabulary map to repo canon is at the bottom.
+> the vocabulary map to repo canon is at the bottom. Sequel: [*The Compiler
+> Arrives*](the-compiler-arrives.md) — the full framework stack as one running system.
 
 There is a question going around right now that deserves a real answer. For all the money,
 models, and hype, why isn't the general public using AI agents? Your friends and family stare

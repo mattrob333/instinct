@@ -28,7 +28,7 @@ the [build method](docs/agents/build-method.md). This repo decides; that repo ex
 | 5 | [Business](docs/05-business.md) | Offers, channel, moat, and the path to acquisition or IPO |
 | 6 | [Roadmap](docs/06-roadmap.md) | Build phases and exit criteria; what we are deliberately not building yet |
 | 7 | [Backend](docs/07-backend.md) | The backend architecture of record: three planes + one ledger, the single write path, pipelines, harness, MCP topology, build order |
-| — | [The essay](docs/essays/nobody-has-written-the-program.md) | The framing narrative: business frameworks as the intermediate representation, the model as program state, ToC as the scheduler, agents as the runtime — *"We do not bring AI to your business. We bring your business to AI."* |
+| — | [The essays](docs/essays/) | The framing narratives: [#1 Nobody Has Written the Program](docs/essays/nobody-has-written-the-program.md) (frameworks as the IR, agents as the runtime) and [#2 The Compiler Arrives](docs/essays/the-compiler-arrives.md) (the full fifteen-framework stack running as one system — the PRO-tier north star) |
 | — | [Source Repos](docs/source-repos.md) | Every prior repo: URL, what it holds, what gets harvested — plus pattern sources (e.g. Waveforge) whose ideas were adopted without their code |
 | — | [Component Register](docs/components/README.md) | Per-service lookup: internal name → service → what the customer sees |
 | — | [Clickable Demo](docs/demo/README.md) | The end-to-end clickable prototype (single HTML file), its source layers, rebuild instructions, and where the next session picks up |
