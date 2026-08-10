@@ -106,11 +106,23 @@ Verify with Playwright (chromium is pre-installed in the Claude remote env at
 | v5.3 | Constraint Reveal gate is now the **order form**: base-audit deliverables (canvas, chain, systems, org) + selectable add-on workflows (Watering Holes Map, Content OS, Positioning Sprint) and a Run All button, with queued add-ons shown after the verdict; **scroll preserved on same-screen re-renders** (chain clicks no longer jump to top — fixed in `render()`); **org chart people are clickable** with role/responsibility/task panels; **Corpus section (05)** on the Company Model with mock upload — the documents the Agent Builder compiles from; systems-table row-height bug fixed (`.app` class collision) |
 | v5.4 | **The closer** (shell-v8 + reveal patch): Constraint Reveal becomes a two-column close — order form left, "Complete the diagnostic" panel right with email capture, order summary, ROI line per add-on, and post-run "captured model sent → book the findings walk-through" strip (second-call strategy); **Research Brief rebuilt** with real hierarchy, signal tags on the two constraint clues, a Market Signals row, and question **lineage** ("exists because the public record can't answer it — already loaded into the session"); **Weekly Review rebuilt as the ritual** (attendee avatars, Invite, Join-the-call, Fireflies-capturing chip, keep-the-model-fresh refresh buttons); **inline icon set** (`IC()` in shell-app) used in section kickers app-wide; session BMC minimap ~20% bigger, saved sections get green dots, progress bar removed; bottleneck-candidate honesty copy on the chain tab (+ spec rule); Audit Register: per-row equal-height record blocks + **filter-by-system** chips |
 | v5.5 | **Value-ledger card** on the Weekly Review (per [ADR-0012](../adr/0012-managed-role-delivery-model.md) / [managed-delivery spec](../specs/managed-delivery.md)): five task rows with est. human time returned, 4× *baseline confirmed* / 1× *baseline needed* pills, total rendered as a client-confirmed floor ("11.0h · @$75/hr ≈ $825"), never-invent-a-number footer |
+| v5.7 | **Rail groups** ([ADR-0015](../adr/0015-dashboard-ia-engagement-vs-workspace.md)): the flat 11-stop journey is grouped into **The practice** (Home) / **The engagement** (Intake → Constraint Reveal, the per-prospect funnel ending at the paid diagnostic) / **Company workspace** (Company Model → Weekly Review, the per-client place the retainer buys). Keyed by screen id in `shell-app`'s nav builder so layer-rewritten JOURNEYs keep their groups; full restructure (company switcher on engagement surfaces) deliberately deferred |
 | v5.6 | **UI pass, four screens** (Opus-agent fan-out, file-exclusive): Research Brief opens on an **identity hero** (name, plain-English what-they-do, meta chips, revenue-mix bar) with columns flipped and a new **public-footprint** card (Google Business, LinkedIn, Instagram, press, job post); session **BMC canvas pops** (card-fill cells, board mat + shadow) and the **org tab** gains call-cohort highlighting ("invite cohort"), all-nodes clickable, and a **person-intelligence panel** (AI familiarity, tools, lives-in, contact rhythm, calendar, "hands off first") filled by new interview questions Q4–Q7; Constraint Reveal naming unified on **"Complete the diagnostic"** (the word "audit" retired from the stop) with **green ROI chips** derived from the captured model (≈$31k/yr per café account) mirrored on the order card; Priorities gets 26px SVG flow arrows and a one-bottleneck render latch; **Signet identity bar** (signed-in requester/notary bound to the session toggle), author role chips on every message, public-square channel topic, composer identity hints — plus a stale pre-Driftline cast name fixed (current) |
 
 ---
 
 ## Next session — pick up here
+
+**IA decisions settled 2026-08-10 ([ADR-0015](../adr/0015-dashboard-ia-engagement-vs-workspace.md)):**
+engagement = funnel, workspace = place; Pulse (living-system view) is the retainer's
+headline and the workspace's future landing view; Agent Builder is the advisor's bench
+with a client requester-lens + **in-house notary** as the install-tier upsell (the
+graduation path); the engagement archives into the Audit Register as entry #001 on
+conversion. The rail groups shipped (v5.7); the deferred work in that ADR: workspace
+Pulse screen (Fig. 02 shape), Company Model lineage view (Fig. 01 shape), company
+switcher on engagement surfaces. Explainer figures live in
+[`docs/explainers/`](../explainers/README.md) — re-grade their amber + self-host fonts
+before embedding anywhere official.
 
 Shipped through **v5.0**: Agent Builder stop (above Agents), advisor-portfolio Home, Systems
 folded into the Company Model page, per-agent detail pages, and the Audit Register (ADR-0010).

@@ -273,9 +273,14 @@ function render(){
   const view = views.includes(S.view) ? S.view : views[0];
   const ctx = { D, S, view, go, setS, esc, pill, spark };
 
+  /* Rail groups (keyed by screen id, not index — layers rewrite JOURNEY's contents):
+     the practice (advisor's own view) / the engagement (per-prospect funnel, ends at the
+     paid diagnostic) / company workspace (per-client place — what the retainer buys). */
+  const NAVGROUPS = { home:"The practice", intake:"The engagement", model:"Company workspace" };
   const nav = JOURNEY.map((id,i)=>{
     const s = SCREENS[id]; if(!s) return "";
-    return `<button class="navlink ${id===S.route?"on":""}" data-go="${id}">
+    const grp = NAVGROUPS[id] ? `<span class="lb navgrp">${NAVGROUPS[id]}</span>` : "";
+    return grp + `<button class="navlink ${id===S.route?"on":""}" data-go="${id}">
       <span class="stepno">${String(i+1).padStart(2,"0")}</span><span class="nm">${s.title}</span>
       ${S.visited[id]&&id!==S.route?`<span class="done">✓</span>`:""}</button>`;
   }).join("");
@@ -287,7 +292,7 @@ function render(){
     <aside class="rail">
       <div class="brand">Instinct <small>DEMO</small></div>
       <div class="co"><b>${D.company.name}</b>${D.company.size} · ${D.company.rev}<br><span style="color:var(--amber)">${D.company.note}</span></div>
-      <nav class="navsec"><span class="lb">The journey</span>${nav}</nav>
+      <nav class="navsec">${nav}</nav>
       <div class="railfoot">Seed data · deterministic<br><button data-reset>Reset demo</button></div>
     </aside>
     <div class="main">
