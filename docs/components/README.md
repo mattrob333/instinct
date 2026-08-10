@@ -26,6 +26,7 @@ Three levels, and keeping them apart is most of the clarity:
 | **Governance** | Authority, rule packs, approval gates, attestations, evidence packets | **Agent Builder** | Signet / Notary | Spec v0.2 + Claude Design prototype |
 | **Collaboration** | Human-and-agent rooms, outputs, decisions, open items | **Workrooms** | Buzz fork | Prototype — 156 persona packs converted |
 | **Maintenance** | Intake, conflict detection, staleness, review queues, freshness | **Memory** | Fireflies intake (unbuilt) | Standard defined — [05-second-brain-standard](../specs/company-model.md) |
+| **Pulse** | The workspace front door: continuous intake (systems + watch feeds + rituals) → framework classification → constraint check → routed, governed work | **Pulse** | living-system explainer → demo v5.8 stop 06 | Demo built ([ADR-0015](../adr/0015-dashboard-ia-engagement-vs-workspace.md)); product not started |
 
 Eleven services, ten product areas — plus **Home**, which is a view over all of them rather than a
 service of its own.

@@ -1,0 +1,350 @@
+<style>
+  /* ============ v9 · THE PULSE (workspace front door, ADR-0015) ============ */
+  .px-banner{border:1px solid var(--line); border-left:3px solid var(--amber-mark); background:var(--surface); padding:14px 20px; display:flex; flex-wrap:wrap; gap:6px 26px; align-items:baseline; margin-bottom:14px}
+  .px-banner .cl{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:9.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--amber)}
+  .px-banner .cv{font-size:17px; font-weight:650; color:var(--ink)}
+  .px-banner .cm{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:12px; color:var(--amber); font-variant-numeric:tabular-nums}
+  .px-banner .cn{font-size:12px; color:var(--muted); flex-basis:100%}
+  .px-banner.flash{animation:pxflash 1.1s ease}
+  @keyframes pxflash{0%{background:var(--amber-soft)}100%{background:var(--surface)}}
+  .px-controls{display:flex; align-items:center; gap:10px; margin-bottom:16px; flex-wrap:wrap}
+  .px-live{display:inline-flex; align-items:center; gap:7px; font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:10.5px; color:var(--muted)}
+  .px-dot{width:8px; height:8px; border-radius:50%; background:var(--green); animation:pxpulse 1.5s infinite}
+  .px-dot.off{animation:none; background:var(--faint)}
+  @keyframes pxpulse{0%,100%{opacity:1}50%{opacity:.25}}
+  @media (prefers-reduced-motion:reduce){.px-dot{animation:none}.px-banner.flash{animation:none; background:var(--amber-soft)}}
+
+  .px-cols{display:grid; grid-template-columns:1fr 1.3fr 1.1fr; gap:14px; align-items:start}
+  @media (max-width:1080px){.px-cols{grid-template-columns:1fr}}
+  .px-col{background:var(--surface); border:1px solid var(--line)}
+  .px-colhead{display:flex; justify-content:space-between; align-items:baseline; gap:8px; padding:10px 14px; border-bottom:1px solid var(--line)}
+  .px-colhead .t{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:9.5px; letter-spacing:.13em; text-transform:uppercase; color:var(--muted)}
+  .px-colhead .s{font-size:10.5px; color:var(--faint)}
+  .px-colbody{padding:10px 14px; max-height:480px; overflow-y:auto; scrollbar-width:thin}
+
+  .px-ev{border-left:2px solid var(--line-strong); padding:5px 0 5px 10px; margin-bottom:10px; animation:pxin .3s ease}
+  .px-ev.mkt{border-left-color:var(--faint)}
+  .px-ev.hum{border-left-color:var(--accent)}
+  .px-ev .es{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:9px; letter-spacing:.12em; text-transform:uppercase; color:var(--faint)}
+  .px-ev .et{font-size:12.5px; color:var(--ink); margin-top:1px}
+  .px-ev .em{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:9px; color:var(--faint); margin-top:2px}
+  @keyframes pxin{from{opacity:0; transform:translateY(-5px)}to{opacity:1; transform:none}}
+  @media (prefers-reduced-motion:reduce){.px-ev,.px-rb,.px-task{animation:none}}
+
+  .px-rb{margin-bottom:13px; animation:pxin .3s ease}
+  .px-rb .rt{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:9px; color:var(--faint); margin-bottom:3px; letter-spacing:.06em}
+  .px-rl{font-size:12px; color:var(--ink); padding:1.5px 0 1.5px 14px; position:relative; line-height:1.45}
+  .px-rl::before{content:"›"; position:absolute; left:1px; color:var(--accent)}
+  .px-rl .fw{color:var(--accent); font-weight:600}
+  .px-rl.sd{color:var(--muted); font-size:11px}
+  .px-rl.sd::before{content:"Δ"; color:var(--faint)}
+  .px-rl.vd{border-left:2px solid var(--line-strong); background:var(--raised); padding:5px 8px 5px 11px; margin-top:3px; border-radius:0 6px 6px 0}
+  .px-rl.vd::before{content:""}
+  .px-rl.vd.amber{border-left-color:var(--amber-mark); background:var(--amber-soft); color:var(--ink)}
+
+  .px-task{border:1px solid var(--line); background:var(--paper); padding:10px 12px; margin-bottom:10px; animation:pxin .3s ease; cursor:pointer; border-radius:6px}
+  .px-task:hover{border-color:var(--line-strong)}
+  .px-task .tw{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:8.5px; letter-spacing:.13em; text-transform:uppercase; display:inline-block; padding:1px 7px; border:1px solid currentColor; border-radius:4px; margin-bottom:5px}
+  .px-task.agent .tw{color:var(--accent)}
+  .px-task.human .tw{color:var(--ink)}
+  .px-task .tt{font-size:12.5px; color:var(--ink); line-height:1.4}
+  .px-task .ts{font-size:10.5px; color:var(--faint); margin-top:4px; font-family:ui-monospace,"SF Mono",Menlo,monospace}
+  .px-task .ts .g{color:var(--accent)} .px-task .ts .ok{color:var(--green)}
+  .px-task.gated{border-style:dashed; border-color:var(--accent)}
+  .px-task.done{opacity:.75}
+  .px-detail{border-top:1px dashed var(--line); margin-top:9px; padding-top:9px; cursor:default}
+  .px-detail .dl{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:8.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--faint); margin:8px 0 4px}
+  .px-detail .dl:first-child{margin-top:0}
+  .px-detail p{margin:0; font-size:11.5px; color:var(--muted); line-height:1.45}
+  .px-detail .raci{display:flex; flex-wrap:wrap; gap:5px}
+  .px-detail .raci span{font-size:10.5px; border:1px solid var(--line); border-radius:99px; padding:1px 8px; color:var(--muted)}
+  .px-detail .raci span b{color:var(--ink); font-weight:640}
+  .px-trail .tr{display:flex; gap:8px; align-items:baseline; font-size:11px; color:var(--muted); padding:2px 0}
+  .px-trail .tr::before{content:"·"; color:var(--faint)}
+  .px-trail .tr.done{color:var(--green)}
+  .px-trail .tr .via{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:9.5px; color:var(--faint); margin-left:auto}
+
+  .px-src{margin-bottom:16px}
+  .px-src .card{padding:14px 16px}
+  .px-src .sr{display:flex; gap:10px; align-items:baseline; padding:5px 0; border-bottom:1px dashed var(--line); font-size:12px}
+  .px-src .sr:last-child{border-bottom:0}
+  .px-src .sr b{font-weight:600; color:var(--ink); white-space:nowrap}
+  .px-src .sr span{color:var(--faint); font-size:11px}
+  .px-src .sr .sc{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:9.5px; color:var(--muted); margin-left:auto; white-space:nowrap}
+  .px-src .upnote{font-size:11px; color:var(--faint); margin:10px 0 0}
+  .px-src .upnote b{color:var(--accent); font-weight:600}
+  .px-endstrip{border:1px dashed var(--line-strong); padding:10px 16px; font-size:12px; color:var(--muted); margin-top:4px; display:flex; align-items:center; gap:12px}
+
+  /* My Work rows on the Company Model person panel */
+  .mw-row{display:flex; gap:10px; align-items:baseline; padding:6px 0; border-bottom:1px dashed var(--line); font-size:12.5px}
+  .mw-row:last-child{border-bottom:0}
+  .mw-row b{font-weight:600; color:var(--ink)}
+  .mw-row .mw-st{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:9px; letter-spacing:.1em; text-transform:uppercase; white-space:nowrap; min-width:92px}
+  .mw-row .mw-st.gate{color:var(--accent)} .mw-row .mw-st.done{color:var(--green)} .mw-row .mw-st.q{color:var(--faint)}
+  .mw-row .mw-via{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:9.5px; color:var(--faint); margin-left:auto; white-space:nowrap}
+  .mw-none{font-size:11.5px; color:var(--faint)}
+</style>
+<script>
+"use strict";
+/* ============ v9 · THE PULSE ============
+   The workspace's front door (ADR-0015): the living system recast to Driftline.
+   Three columns = live previews of the stops below: intake (why the model stays
+   fresh) · reasoning (why Priorities looks the way it does) · work queue (the
+   Roster in motion; every attestation is an Audit Register row). Amber appears
+   only on the constraint banner and constraint-touching verdicts. Deterministic
+   scripted reel — same walk, same story, every time (no clocks, no random). */
+(function(){
+
+/* ---------- feed registries (the Sources drawer) ---------- */
+D.pulseSources = {
+  systems:[
+    ["Shopify","orders · subs · payments","orders:read"],
+    ["Slack","comms · agent runtime","channels:post"],
+    ["QuickBooks","ledger · invoices","reports:read"],
+    ["Google Workspace","email · quotes (today)","gmail:read"],
+    ["Roast log","production record","paper → ⚑ manual"]
+  ],
+  watch:[
+    ["Regional café owners group","new-café + supplier chatter","daily"],
+    ["r/Coffee · r/barista threads","brand + freshness mentions","daily"],
+    ["Google & Yelp reviews","Driftline + competitor set","daily"],
+    ["Harbor & Vine watch","site, socials, programs","weekly"],
+    ["SCA regional events calendar","wholesale meet-points","weekly"]
+  ],
+  rituals:[
+    ["Weekly review","Fireflies capture → facts with provenance","weekly"],
+    ["Production huddle","roast plan + capacity signals","Mon/Thu"],
+    ["Farmers-market debrief","retail + sampling signals","weekly"]
+  ]
+};
+
+/* ---------- My Work (Company Model person panel + Pulse routing) ---------- */
+D.workq = {
+  maya:[{t:"Approve wholesale quote — Fern & Frond (gate G-1)", st:"awaiting you", cls:"gate", via:"in-app gate · Slack nudge"}],
+  sam:[{t:"Confirm sample box contents — Fern & Frond", st:"done · attested", cls:"done", via:"Slack DM → button → ledger"}],
+  jonah:[{t:"Document roast profiles — unblocks a 3rd roast day", st:"queued", cls:"q", via:"routed at ToC re-sequence"}]
+};
+
+/* ---------- the scripted reel ---------- */
+var REEL = [
+  {tm:"T+09:04", kind:"mkt", src:"WATCH · GOOGLE REVIEWS", ev:"New review ★★★☆ — “love the beans, took ages to get samples for our café.”",
+   logic:[
+     {t:'classify → <span class="fw">JTBD</span> pain signal · <span class="fw">Scorecard</span> sample-SLA'},
+     {t:"pain “slow samples” corroborated — third independent source", cls:"sd"},
+     {t:"constraint check → touches WHOLESALE SAMPLE-TO-QUOTE"},
+     {t:"verdict: corroborates the NOW queue row · interventions P1/P2 already active · no new work", cls:"vd amber"}]},
+  {tm:"T+09:17", kind:"hum", src:"CAFÉ INQUIRY · SAM (CX)", ev:"Fern & Frond Café (Eastside, opening month) asks for samples and wholesale pricing.",
+   logic:[
+     {t:'classify → <span class="fw">BMC</span> segments · <span class="fw">JTBD</span> hire-for'},
+     {t:"lead logged · routed to the wholesale desk", cls:"sd"},
+     {t:"constraint check → HITS the constraint directly"},
+     {t:"verdict: create work · route via RACI", cls:"vd amber"}],
+   tasks:["quote","gate"]},
+  {tm:"T+09:41", kind:"hum", src:"ROAST LOG · DEB", ev:"Batch #412 logged — roaster utilization 87% this week.",
+   logic:[
+     {t:'classify → <span class="fw">Value chain</span> roast stage · <span class="fw">Scorecard</span>'},
+     {t:"utilization 84% → 87%", cls:"sd"},
+     {t:"constraint check → NEXT queue row (roast capacity), not the current constraint"},
+     {t:"verdict: watch item · queue order unchanged", cls:"vd"}]},
+  {tm:"T+10:02", kind:"mkt", src:"WATCH · HARBOR & VINE", ev:"Harbor & Vine announces a standing-order program for café accounts.",
+   logic:[
+     {t:'classify → <span class="fw">Five Forces</span> rivalry · <span class="fw">TOWS</span> threat cross'},
+     {t:"rivalry pressure ↑ · cost of delay on standing orders ↑", cls:"sd"},
+     {t:"constraint check → indirect — raises the price of the current lag"},
+     {t:"verdict: advance P3 standing-order conversions · no new ticket, priority raised", cls:"vd amber"}]},
+  {tm:"T+10:26", kind:"mkt", src:"QUICKBOOKS", ev:"Green coffee spot price +6% on the Peru lot.",
+   logic:[
+     {t:'classify → <span class="fw">BMC</span> cost structure · <span class="fw">Five Forces</span> supplier power'},
+     {t:"margin pressure noted · importer-contract option strengthened", cls:"sd"},
+     {t:"constraint check → does not touch the constraint"},
+     {t:"verdict: parked with reasons attached · re-surfaces at the next routing pass", cls:"vd"}]},
+  {tm:"T+10:48", kind:"hum", src:"APPROVAL · MAYA", ev:"Quote for Fern & Frond approved — gate G-1 cleared.",
+   logic:[
+     {t:"gate cleared → signed judgment recorded"},
+     {t:"attestation #a41f — who authorized, what scope, when", cls:"sd"},
+     {t:"verdict: agent proceeds inside the approved boundary", cls:"vd"}],
+   advance:{quote:"executing", gate:"signed"}},
+  {tm:"T+11:15", kind:"mkt", src:"SHOPIFY", ev:"Fern & Frond places a first order — and accepts a standing weekly order.",
+   logic:[
+     {t:'classify → <span class="fw">Scorecard</span> recurring-revenue KR · <span class="fw">BMC</span> revenue'},
+     {t:"sample → first order on this lead: 2.1 days · standing wholesale +1", cls:"sd"},
+     {t:"constraint check → the constraint metric is moving (9.2d avg → 7.8d rolling)"},
+     {t:"verdict: P1 is working · keep routing against it", cls:"vd amber"}],
+   advance:{quote:"done"}},
+  {tm:"T+11:52", kind:"hum", src:"WEEKLY REVIEW · FIREFLIES", ev:"Three leads have now run the 48-hour sample flow — rolling average 2.3 days.",
+   logic:[
+     {t:'classify → <span class="fw">Theory of Constraints</span> re-evaluation triggered'},
+     {t:"wholesale throughput unblocked · queue draining", cls:"sd"},
+     {t:"constraint check → SAMPLE-TO-QUOTE is no longer binding"},
+     {t:"verdict: THE CONSTRAINT HAS MOVED · re-sequencing the whole plan", cls:"vd amber"}],
+   move:{cv:"ROAST CAPACITY", cm:"84% utilized · 60kg × 2 runs/wk", cn:"Two roast days cap growth near $2.4M. Wholesale retires to history — exactly what the NEXT row predicted the day the diagnostic ran."}},
+  {tm:"T+12:10", kind:"hum", src:"TOC RE-SEQUENCE", ev:"Queue re-ranked against the new constraint.",
+   logic:[
+     {t:'classify → <span class="fw">Theory of Constraints</span> · <span class="fw">RACI</span> routing'},
+     {t:"interventions re-ranked · roast-capacity relief drafted", cls:"sd"},
+     {t:"verdict: create work against ROAST CAPACITY", cls:"vd amber"}],
+   tasks:["profiles","third"]}
+];
+
+/* ---------- ticket definitions ---------- */
+var TICKETS = {
+  quote:{who:"agent", nm:"Wholesale Desk", t:"Assemble sample box + draft quote from the price sheet (rule P-2.3)",
+    lineage:"Created by T+09:17 café inquiry → BMC/JTBD classify → constraint check: hits",
+    raci:[["R","Wholesale Desk (agent)"],["A","Maya"],["C","—"],["I","Sam"]],
+    scopes:["pricing:read","gmail:draft","shopify:orders.read"],
+    gate:"G-1 · outgoing quote needs Maya’s signature (rule P-2.3)",
+    trail:{gated:[["routed → Slack DM to Sam + agent workroom","slack"],["gate → awaiting Maya (Accountable)","in-app"]],
+           executing:[["routed → Slack DM to Sam + agent workroom","slack"],["gate signed · attestation #a41f","ledger"],["executing — box ships today","agent"]],
+           done:[["routed → Slack DM to Sam + agent workroom","slack"],["gate signed · attestation #a41f","ledger"],["completed · attested → Audit Register","ledger"]]},
+    st:{gated:'<span class="g">awaiting approval — gate G-1</span>', executing:'<span class="g">executing in approved scope</span>', done:'<span class="ok">done · attested</span>'}},
+  gate:{who:"human", nm:"Maya · Founder", t:"Approve the outgoing quote — you are Accountable (gate G-1)",
+    lineage:"Opened by the quote ticket’s gate → RACI names Maya as A",
+    raci:[["A","Maya"]], scopes:[],
+    gate:"The gate lives in-app — approvals never happen in a mirror tool",
+    trail:{open:[["delivered → in-app gate + Slack nudge","slack"]],
+           signed:[["delivered → in-app gate + Slack nudge","slack"],["signed · attestation #a41f","ledger"]]},
+    st:{open:'<span class="g">waiting on you</span>', signed:'<span class="ok">signed · attested</span>'}},
+  profiles:{who:"human", nm:"Jonah · Head Roaster", t:"Document the roast profiles — unblocks a 3rd roast day",
+    lineage:"Created at ToC re-sequence → roast capacity is the new constraint",
+    raci:[["R","Jonah"],["A","Maya"],["I","Deb"]], scopes:[],
+    gate:"None — documentation task; lands in the corpus when done",
+    trail:{open:[["delivered → Slack DM + My Work (org chart)","slack"]]},
+    st:{open:'<span class="g">queued</span>'}},
+  third:{who:"agent", nm:"Ops Research", t:"Model a 3rd roast day + 90kg upgrade economics (ledger read-only)",
+    lineage:"Created at ToC re-sequence → sized against the new constraint",
+    raci:[["R","Ops Research (agent)"],["A","Maya"],["C","Jonah"]],
+    scopes:["quickbooks:reports.read","sheets:write.draft"],
+    gate:"Output is a draft — the capex decision stays human",
+    trail:{open:[["queued in agent workroom","agent"]]},
+    st:{open:'<span class="g">queued</span>'}}
+};
+
+/* ---------- state ---------- */
+S.pulse = { i:0, running:true, sourcesOpen:false, open:null,
+  events:[], logic:[], tasks:[], tstate:{},
+  con:{cv:"WHOLESALE SAMPLE-TO-QUOTE", cm:"9.2d → 48h target", cn:"Sample-to-quote lag caps wholesale throughput, with the founder as the key person. Everything below is judged against this line.", flash:false} };
+
+function pulseStep(){
+  var p = S.pulse;
+  if(p.i >= REEL.length){ p.running = false; return; }
+  var s = REEL[p.i];
+  p.events.unshift(s); if(p.events.length > 8) p.events.pop();
+  p.logic.unshift(s); if(p.logic.length > 6) p.logic.pop();
+  if(s.tasks) s.tasks.forEach(function(k){
+    if(p.tasks.indexOf(k) === -1) p.tasks.unshift(k);
+    p.tstate[k] = p.tstate[k] || (k==="quote" ? "gated" : "open");
+  });
+  if(s.advance) Object.keys(s.advance).forEach(function(k){ p.tstate[k] = s.advance[k]; });
+  if(s.move){ p.con = {cv:s.move.cv, cm:s.move.cm, cn:s.move.cn, flash:true}; }
+  else p.con.flash = false;
+  p.i++;
+}
+
+if(!window.__pulseTimer){
+  window.__pulseTimer = setInterval(function(){
+    if(S.route === "pulse" && S.pulse.running) setS(pulseStep);
+  }, 3800);
+}
+
+/* ---------- render ---------- */
+function srcCard(title, sub, rows){
+  return '<div class="card"><h5>'+title+'</h5>'
+    + rows.map(function(r){ return '<div class="sr"><b>'+r[0]+'</b><span>'+r[1]+'</span><span class="sc">'+r[2]+'</span></div>'; }).join("")
+    + (sub ? '<p class="upnote">'+sub+'</p>' : "") + '</div>';
+}
+
+function taskCard(ctx, key){
+  var p = ctx.S.pulse, tk = TICKETS[key], st = p.tstate[key];
+  var openD = p.open === key;
+  var detail = "";
+  if(openD){
+    var trail = tk.trail[st] || tk.trail.open || [];
+    detail = '<div class="px-detail">'
+      + '<div class="dl">Why this exists</div><p>'+tk.lineage+'</p>'
+      + '<div class="dl">RACI</div><div class="raci">'+tk.raci.map(function(r){ return '<span><b>'+r[0]+'</b> '+r[1]+'</span>'; }).join("")+'</div>'
+      + (tk.scopes.length ? '<div class="dl">Scopes</div><div class="scopes">'+tk.scopes.map(function(s){ return '<span class="scope">'+s+'</span>'; }).join("")+'</div>' : "")
+      + '<div class="dl">Gate</div><p>'+tk.gate+'</p>'
+      + '<div class="dl">Projection trail — the ticket lives here, the work happens where people already are</div>'
+      + '<div class="px-trail">'+trail.map(function(t){ return '<div class="tr'+(t[1]==="ledger"?" done":"")+'">'+t[0]+'<span class="via">'+t[1]+'</span></div>'; }).join("")+'</div>'
+      + '</div>';
+  }
+  return '<div class="px-task '+tk.who+(st==="gated"?" gated":"")+(st==="done"||st==="signed"?" done":"")+'" data-task="'+key+'">'
+    + '<span class="tw">'+(tk.who==="agent"?"AGENT · "+tk.nm:"HUMAN · "+tk.nm)+'</span>'
+    + '<div class="tt">'+tk.t+'</div>'
+    + '<div class="ts">status: '+(tk.st[st]||tk.st.open)+' · <span style="text-decoration:underline dotted">'+(openD?"close":"inspect")+'</span></div>'
+    + detail + '</div>';
+}
+
+registerScreen("pulse", {
+  title:"Pulse", crumb:"pulse", live:false,
+  views:["advisor","client"],
+  notes:{advisor:[
+    "This is what the retainer buys: the diagnostic, still running. Nothing on this screen is a report — it is the system operating.",
+    "Left column: three feed registries — the System Catalog you captured on the call, the watch feeds installed from the Watering Holes Map, and the org’s own rituals. Open Sources to show where every event comes from.",
+    "Center: no event is answered directly. Classified against the frameworks, written to the model, then one question — does it move the constraint? Most events wait. That discipline is the product.",
+    "Right: the few events that touch the constraint become governed tickets. Click one — RACI, scopes, the gate, and the projection trail. The ticket lives here; the work is delivered where people already are (Slack today). Approvals only ever happen in-app.",
+    "Wait for T+11:52 — the constraint moves, the banner flashes, and the plan re-sequences itself. That is the moment the whole demo argues for."
+  ], client:[
+    "Your company’s feed: what came in, what the system made of it, and who is doing what about it — with every number traceable and every approval signed by your own people."
+  ]},
+  render:function(ctx){
+    var p = ctx.S.pulse;
+    var src = p.sourcesOpen
+      ? '<div class="px-src grid3">'
+        + srcCard("Internal systems — the System Catalog", "Captured on the diagnostic call · Company Model §04", D.pulseSources.systems)
+        + srcCard("Watch feeds — the outside world", "Installed from the <b>Watering Holes Map</b> (add-on, bought at the Constraint Reveal)", D.pulseSources.watch)
+        + srcCard("Org rituals — the human stream", "The meetings the model listens to", D.pulseSources.rituals)
+        + '</div>'
+      : "";
+    var done = !p.running && p.i >= REEL.length;
+    return '<div class="padwrap">'
+      + '<h1 class="h-page">'+IC("zap",15)+'Pulse</h1>'
+      + '<p class="sub-page">The workspace’s front door: everything streaming in, judged against one question, and routed. The three columns are the stops below this one, in motion — intake keeps the <b>Company Model</b> fresh, the reasoning is why <b>Priorities</b> looks the way it does, and every attested ticket is a row in the <b>Audit Register</b>.</p>'
+      + '<div class="px-banner'+(p.con.flash?" flash":"")+'"><span class="cl">Current binding constraint</span><span class="cv">'+p.con.cv+'</span><span class="cm">'+p.con.cm+'</span><span class="cn">'+p.con.cn+'</span></div>'
+      + '<div class="px-controls">'
+      +   '<span class="px-live"><span class="px-dot'+(p.running?"":" off")+'"></span>'+(done?"REEL COMPLETE":(p.running?"LIVE — events arriving":"PAUSED"))+'</span>'
+      +   '<button class="btn" data-px-toggle>'+(p.running?"Pause":"Resume")+'</button>'
+      +   '<button class="btn" data-px-step '+(p.running||done?"disabled":"")+'>Step ›</button>'
+      +   '<button class="btn ghost" data-px-src>'+(p.sourcesOpen?"Hide sources":"Sources — where the feeds come from")+'</button>'
+      +   (done?'<button class="btn" data-px-reset>Replay the reel</button>':"")
+      + '</div>'
+      + src
+      + '<div class="px-cols">'
+      +   '<div class="px-col"><div class="px-colhead"><span class="t">'+IC("globe",12)+'Continuous intake</span><span class="s">systems · watch feeds · rituals</span></div><div class="px-colbody">'
+      +     (p.events.length ? p.events.map(function(e){ return '<div class="px-ev '+e.kind+'"><div class="es">'+e.src+'</div><div class="et">'+e.ev+'</div><div class="em">'+e.tm+'</div></div>'; }).join("") : '<p class="mw-none">Waiting for the first event…</p>')
+      +   '</div></div>'
+      +   '<div class="px-col"><div class="px-colhead"><span class="t">'+IC("target",12)+'Reasoning · shared model</span><span class="s">classify → update → constraint check</span></div><div class="px-colbody">'
+      +     (p.logic.length ? p.logic.map(function(s){ return '<div class="px-rb"><div class="rt">EVENT · '+s.tm+' · '+s.src+'</div>'+s.logic.map(function(l){ return '<div class="px-rl '+(l.cls||"")+'">'+l.t+'</div>'; }).join("")+'</div>'; }).join("") : '<p class="mw-none">Reasoning appears as events arrive.</p>')
+      +   '</div></div>'
+      +   '<div class="px-col"><div class="px-colhead"><span class="t">'+IC("flow",12)+'Work queue</span><span class="s">the ledger — delivered where people work</span></div><div class="px-colbody">'
+      +     (p.tasks.length ? p.tasks.map(function(k){ return taskCard(ctx,k); }).join("") : '<p class="mw-none">No routed work yet — most events update the model and wait. That is the point.</p>')
+      +   '</div></div>'
+      + '</div>'
+      + (done ? '<div class="px-endstrip">'+IC("refresh",13)+'The reel is deterministic — replay it and the same story tells itself. In the product this column never ends.</div>' : "")
+      + '</div>';
+  },
+  wire:function(root, ctx){
+    var b;
+    if((b=root.querySelector("[data-px-toggle]"))) b.addEventListener("click", function(){ setS(function(s){ s.pulse.running = !s.pulse.running; }); });
+    if((b=root.querySelector("[data-px-step]"))) b.addEventListener("click", function(){ if(!S.pulse.running) setS(pulseStep); });
+    if((b=root.querySelector("[data-px-src]"))) b.addEventListener("click", function(){ setS(function(s){ s.pulse.sourcesOpen = !s.pulse.sourcesOpen; }); });
+    if((b=root.querySelector("[data-px-reset]"))) b.addEventListener("click", function(){ setS(function(s){
+      s.pulse = { i:0, running:true, sourcesOpen:s.pulse.sourcesOpen, open:null, events:[], logic:[], tasks:[], tstate:{},
+        con:{cv:"WHOLESALE SAMPLE-TO-QUOTE", cm:"9.2d → 48h target", cn:"Sample-to-quote lag caps wholesale throughput, with the founder as the key person. Everything below is judged against this line.", flash:false} };
+    }); });
+    root.querySelectorAll("[data-task]").forEach(function(el){
+      el.addEventListener("click", function(ev){
+        if(ev.target.closest(".px-detail")) return;
+        var k = el.getAttribute("data-task");
+        setS(function(s){ s.pulse.open = (s.pulse.open === k ? null : k); });
+      });
+    });
+  }
+});
+
+/* ---------- journey: Pulse opens the Company workspace group ---------- */
+var mi = JOURNEY.indexOf("model");
+if(mi > -1 && JOURNEY.indexOf("pulse") === -1) JOURNEY.splice(mi, 0, "pulse");
+
+})();
+</script>

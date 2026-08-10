@@ -228,6 +228,16 @@
               + '<p class="pd">'+ctx.esc(pp.def||"")+'</p>'
               + '<span class="plab">Responsibilities</span><div class="chips">'+(pp.resp||[]).map(function(r){ return '<span class="chip resp">'+ctx.esc(r)+'</span>'; }).join("")+'</div>'
               + '<span class="plab">Tasks</span><div class="chips">'+(pp.tasks||[]).map(function(t){ return '<span class="chip">'+ctx.esc(t)+'</span>'; }).join("")+'</div>'
+              /* My Work: what the Pulse has routed to this person right now (ADR-0015 —
+                 the org chart is the delegation address book; approvals stay in-app). */
+              + '<span class="plab">My work · routed from the Pulse</span>'
+              + (function(){
+                  var wq = (ctx.D.workq||{})[pid];
+                  if(!wq || !wq.length) return '<p class="mw-none">No routed work right now — the Pulse routes here the moment a ticket names them.</p>';
+                  return wq.map(function(w){
+                    return '<div class="mw-row"><span class="mw-st '+w.cls+'">'+ctx.esc(w.st)+'</span><b>'+ctx.esc(w.t)+'</b><span class="mw-via">'+ctx.esc(w.via)+'</span></div>';
+                  }).join("");
+                })()
               + '</div>';
           })()
         + '</div>'

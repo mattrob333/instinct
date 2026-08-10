@@ -276,10 +276,14 @@ function render(){
   /* Rail groups (keyed by screen id, not index — layers rewrite JOURNEY's contents):
      the practice (advisor's own view) / the engagement (per-prospect funnel, ends at the
      paid diagnostic) / company workspace (per-client place — what the retainer buys). */
-  const NAVGROUPS = { home:"The practice", intake:"The engagement", model:"Company workspace" };
+  const NAVGROUPS = { home:"The practice", intake:"The engagement", pulse:"Company workspace", model:"Company workspace" };
+  let lastGroup = null;
+  lastGroup = null;
   const nav = JOURNEY.map((id,i)=>{
     const s = SCREENS[id]; if(!s) return "";
-    const grp = NAVGROUPS[id] ? `<span class="lb navgrp">${NAVGROUPS[id]}</span>` : "";
+    const g = NAVGROUPS[id];
+    const grp = (g && g !== lastGroup) ? `<span class="lb navgrp">${g}</span>` : "";
+    if(g) lastGroup = g;
     return grp + `<button class="navlink ${id===S.route?"on":""}" data-go="${id}">
       <span class="stepno">${String(i+1).padStart(2,"0")}</span><span class="nm">${s.title}</span>
       ${S.visited[id]&&id!==S.route?`<span class="done">✓</span>`:""}</button>`;
