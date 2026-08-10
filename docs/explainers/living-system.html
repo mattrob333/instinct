@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Living System — Continuous Diagnosis in Real Time</title>
+<style>
+  :root{
+    --bg:#0B0D10;
+    --panel:#101318;
+    --panel2:#151922;
+    --line:#E8E6E1;
+    --dim:#6B7280;
+    --faint:#2A2F3A;
+    --amber:#FFB020;
+    --amber-dim:rgba(255,176,32,.13);
+    --ok:#7BC96F;
+    --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--line);font-family:var(--mono);font-size:13px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:linear-gradient(rgba(232,230,225,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(232,230,225,.025) 1px,transparent 1px);
+    background-size:48px 48px}
+  .wrap{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:0 20px 100px}
+
+  header{padding:44px 0 18px;border-bottom:1px solid var(--faint)}
+  .eyebrow{color:var(--amber);font-size:11px;letter-spacing:.22em;text-transform:uppercase}
+  h1{font-size:clamp(22px,3.8vw,34px);font-weight:600;margin:12px 0 8px;line-height:1.15}
+  .sub{color:var(--dim);max-width:76ch;font-size:12.5px}
+
+  /* constraint banner */
+  .constraint{
+    margin:20px 0 24px;border:1px solid var(--amber);background:var(--amber-dim);
+    padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;
+  }
+  .constraint .c-label{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber)}
+  .constraint .c-value{font-size:16px;font-weight:600}
+  .constraint .c-note{font-size:11px;color:var(--dim)}
+  .constraint.flash{animation:cflash 1.2s ease}
+  @keyframes cflash{0%{background:rgba(255,176,32,.45)}100%{background:var(--amber-dim)}}
+
+  /* controls */
+  .controls{display:flex;gap:10px;align-items:center;margin-bottom:18px;flex-wrap:wrap}
+  .controls button{font-family:var(--mono);font-size:11px;letter-spacing:.08em;background:transparent;border:1px solid var(--line);color:var(--line);padding:6px 14px;cursor:pointer}
+  .controls button:hover{border-color:var(--amber);color:var(--amber)}
+  .controls .live{display:inline-flex;align-items:center;gap:7px;font-size:11px;color:var(--dim)}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--amber);animation:pulse 1.4s infinite}
+  .dot.paused{animation:none;background:var(--dim)}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+
+  /* columns */
+  .cols{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:18px;align-items:start}
+  @media(max-width:1000px){.cols{grid-template-columns:1fr}}
+  .col{background:var(--panel);border:1px solid var(--faint);min-height:200px}
+  .col-head{padding:10px 14px;border-bottom:1px solid var(--faint);display:flex;justify-content:space-between;align-items:baseline}
+  .col-title{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber)}
+  .col-sub{font-size:10px;color:var(--dim)}
+  .col-body{padding:10px 14px;max-height:520px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--faint) transparent}
+
+  /* feed items */
+  .feed-item{border-left:2px solid var(--faint);padding:6px 0 6px 10px;margin-bottom:10px;animation:slidein .35s ease}
+  .feed-item.research{border-left-color:var(--dim)}
+  .feed-item.human{border-left-color:var(--line)}
+  .feed-item .f-src{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--dim)}
+  .feed-item .f-text{font-size:12px;margin-top:2px}
+  .feed-item .f-time{font-size:9px;color:var(--dim);margin-top:2px}
+  @keyframes slidein{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+  /* reasoning log */
+  .r-block{margin-bottom:14px;animation:slidein .35s ease}
+  .r-trigger{font-size:10px;color:var(--dim);margin-bottom:4px}
+  .r-line{font-size:12px;padding:2px 0 2px 16px;position:relative;color:var(--line)}
+  .r-line::before{content:"›";position:absolute;left:2px;color:var(--amber)}
+  .r-line .fw{color:var(--amber)}
+  .r-line.state{color:var(--dim);font-size:11px}
+  .r-line.state::before{content:"Δ";color:var(--dim)}
+  .r-line.verdict{border-left:2px solid var(--amber);background:var(--amber-dim);padding:5px 8px 5px 12px;margin-top:4px}
+  .r-line.verdict::before{content:""}
+
+  /* task queue */
+  .task{border:1px solid var(--faint);padding:9px 11px;margin-bottom:10px;animation:slidein .35s ease;position:relative}
+  .task .t-who{font-size:9px;letter-spacing:.15em;text-transform:uppercase;display:inline-block;padding:1px 7px;border:1px solid currentColor;margin-bottom:5px}
+  .task.agent .t-who{color:var(--amber)}
+  .task.human .t-who{color:var(--line)}
+  .task .t-text{font-size:12px}
+  .task .t-status{font-size:10px;color:var(--dim);margin-top:5px}
+  .task .t-status .st{color:var(--amber)}
+  .task .t-status .done{color:var(--ok)}
+  .task.gated{border-style:dashed;border-color:var(--amber)}
+  .task.gated::after{content:"⏸ APPROVAL GATE";position:absolute;top:-8px;right:8px;font-size:9px;color:var(--amber);background:var(--bg);padding:0 5px;letter-spacing:.1em}
+  .task.attested::after{content:"✓ ATTESTED";position:absolute;top:-8px;right:8px;font-size:9px;color:var(--ok);background:var(--bg);padding:0 5px;letter-spacing:.1em}
+
+  footer{margin-top:56px;border-top:1px solid var(--faint);padding-top:14px;color:var(--dim);font-size:11px;max-width:80ch}
+  footer b{color:var(--amber);font-weight:600}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Fig. 02 — Live Operation</div>
+  <h1>The Living System</h1>
+  <p class="sub">The pipeline in Fig. 01 isn't run once. It runs continuously. Research streams in from the outside; initiatives and meetings stream in from the human team. The system classifies every event against the frameworks, updates shared state, re-checks the constraint, and routes new work to agents and humans — with approval gates and an attestation trail written as it goes. Watch it operate.</p>
+</header>
+
+<div class="constraint" id="constraintBanner">
+  <span class="c-label">Current binding constraint</span>
+  <span class="c-value" id="constraintValue">DELIVERY CAPACITY</span>
+  <span class="c-note" id="constraintNote">Onboarding throughput governs system output. Everything else waits.</span>
+</div>
+
+<div class="controls">
+  <button id="toggleBtn">PAUSE</button>
+  <button id="stepBtn">STEP ›</button>
+  <span class="live"><span class="dot" id="liveDot"></span><span id="liveLabel">LIVE — events arriving</span></span>
+</div>
+
+<div class="cols">
+  <section class="col">
+    <div class="col-head"><span class="col-title">Continuous Intake</span><span class="col-sub">research · meetings · initiatives</span></div>
+    <div class="col-body" id="feedCol"></div>
+  </section>
+
+  <section class="col">
+    <div class="col-head"><span class="col-title">Agent Reasoning · Shared State</span><span class="col-sub">classify → update → re-check constraint</span></div>
+    <div class="col-body" id="logicCol"></div>
+  </section>
+
+  <section class="col">
+    <div class="col-head"><span class="col-title">Work Queue</span><span class="col-sub">routed to agents &amp; humans</span></div>
+    <div class="col-body" id="taskCol"></div>
+  </section>
+</div>
+
+<footer>
+  <b>Reading the operation:</b> no event is answered directly. Each one is classified against the frameworks it touches, written to shared state, and then judged against one question — does this move the constraint? Most events update the map and wait. The few that touch the constraint become work, routed by RACI: agents execute inside enumerated capability boundaries, humans hold accountability and approval gates, and the attestation record accumulates as exhaust. When the constraint breaks, the system re-sequences everything — watch for it.
+</footer>
+</div>
+
+<script>
+const feedCol=document.getElementById("feedCol");
+const logicCol=document.getElementById("logicCol");
+const taskCol=document.getElementById("taskCol");
+const cBanner=document.getElementById("constraintBanner");
+const cValue=document.getElementById("constraintValue");
+const cNote=document.getElementById("constraintNote");
+const toggleBtn=document.getElementById("toggleBtn");
+const stepBtn=document.getElementById("stepBtn");
+const liveDot=document.getElementById("liveDot");
+const liveLabel=document.getElementById("liveLabel");
+
+let clockMin=0;
+function stamp(){
+  clockMin+=Math.floor(Math.random()*9)+3;
+  const h=String(9+Math.floor(clockMin/60)).padStart(2,"0");
+  const m=String(clockMin%60).padStart(2,"0");
+  return `T+${h}:${m}`;
+}
+function cap(el,max){while(el.children.length>max)el.removeChild(el.lastChild);}
+
+function addFeed(kind,src,text){
+  const d=document.createElement("div");
+  d.className=`feed-item ${kind}`;
+  d.innerHTML=`<div class="f-src">${src}</div><div class="f-text">${text}</div><div class="f-time">${stamp()}</div>`;
+  feedCol.prepend(d);cap(feedCol,10);
+}
+function addLogic(trigger,lines){
+  const d=document.createElement("div");
+  d.className="r-block";
+  d.innerHTML=`<div class="r-trigger">EVENT · ${trigger}</div>`+
+    lines.map(l=>`<div class="r-line ${l.cls||""}">${l.t}</div>`).join("");
+  logicCol.prepend(d);cap(logicCol,8);
+}
+function addTask(who,text,gated){
+  const d=document.createElement("div");
+  d.className=`task ${who}${gated?" gated":""}`;
+  d.innerHTML=`<span class="t-who">${who==="agent"?"AGENT":"HUMAN"}</span>
+    <div class="t-text">${text}</div>
+    <div class="t-status">status: <span class="st">${gated?"awaiting human approval":"queued"}</span></div>`;
+  taskCol.prepend(d);cap(taskCol,9);
+  return d;
+}
+function advanceTask(d,label,done){
+  if(!d||!d.isConnected)return;
+  const st=d.querySelector(".t-status");
+  st.innerHTML=`status: <span class="${done?"done":"st"}">${label}</span>`;
+  if(done){d.classList.remove("gated");d.classList.add("attested");}
+}
+
+/* ------- scripted scenario reel ------- */
+const SCENARIOS=[
+ {feed:["research","MARKET FEED","Competitor Meridian raises $40M Series B, hiring 12 AEs"],
+  logic:[
+    {t:`classify → <span class="fw">FIVE FORCES</span> · threat of rivalry`},
+    {t:"state Δ rivalry force 3.1 → 3.4 · entrant velocity flagged",cls:"state"},
+    {t:`constraint check → does not touch DELIVERY CAPACITY`},
+    {t:"verdict: state updated · watch item · no work created",cls:"verdict"}],
+  },
+ {feed:["human","SALES STANDUP · TRANSCRIPT","Lost 3 deals this week — all cited 6-week onboarding time"],
+  logic:[
+    {t:`classify → <span class="fw">JTBD</span> pain signal + <span class="fw">SCORECARD</span> KR-7 (time-to-live)`},
+    {t:"state Δ pain 'slow onboarding' intensity ↑ · 14 corroborating tickets found",cls:"state"},
+    {t:`constraint check → HITS the constraint directly`},
+    {t:"verdict: create work · route via RACI",cls:"verdict"}],
+  tasks:[["agent","Draft onboarding automation spec from the 14 ticket patterns + call corpus",true],
+         ["human","VP Delivery: review & approve automation scope (Accountable)",false]]},
+ {feed:["research","RESEARCH FEED","New SOC 2 guidance published for AI-assisted workflows"],
+  logic:[
+    {t:`classify → <span class="fw">PESTLE</span> · legal/regulatory`},
+    {t:"state Δ compliance requirement added to capability boundaries",cls:"state"},
+    {t:`constraint check → indirect · tightens agent approval gates`},
+    {t:"verdict: update RACI capability layer · notify Accountable humans",cls:"verdict"}],
+  tasks:[["agent","Re-validate all active agent capability envelopes against new guidance",false]]},
+ {feed:["human","LEADERSHIP MEETING","New initiative proposed: launch mid-market tier in Q4"],
+  logic:[
+    {t:`classify → <span class="fw">ANSOFF</span> market development + <span class="fw">THREE HORIZONS</span> H2`},
+    {t:"state Δ initiative logged · VRIO check: 2 of 3 required capabilities defensible",cls:"state"},
+    {t:`constraint check → does NOT relieve DELIVERY CAPACITY · would add load`},
+    {t:"verdict: sequence AFTER constraint relieved · initiative parked with reasons attached",cls:"verdict"}],
+  },
+ {feed:["human","CS TEAM · TICKETS","Spike: 9 tickets on data-import failures from new cohort"],
+  logic:[
+    {t:`classify → <span class="fw">KANO</span> must-be failure · <span class="fw">VPC</span> pain unrelieved`},
+    {t:"state Δ must-be defect logged against onboarding flow",cls:"state"},
+    {t:`constraint check → compounds DELIVERY CAPACITY`},
+    {t:"verdict: create work · agent fix within enumerated scope",cls:"verdict"}],
+  tasks:[["agent","Patch import validator + regression suite (scope: repo/import, no schema writes)",true]]},
+ {feed:["research","MARKET FEED","Buyer survey: 61% of mid-market now requires audit trail for AI vendors"],
+  logic:[
+    {t:`classify → <span class="fw">FIVE FORCES</span> buyer power + <span class="fw">BLUE OCEAN</span> raise/create candidate`},
+    {t:"state Δ 'attestation as differentiator' value-curve candidate strengthened",cls:"state"},
+    {t:`constraint check → future routing input · not current constraint`},
+    {t:"verdict: state updated · flagged for next routing pass",cls:"verdict"}],
+  },
+ {feed:["human","APPROVAL","VP Delivery approved onboarding automation scope"],
+  logic:[
+    {t:`gate cleared → signed judgment recorded`},
+    {t:"state Δ attestation ledger: who authorized, what scope, when",cls:"state"},
+    {t:"verdict: agent proceeds inside approved boundary",cls:"verdict"}],
+  resolve:[["Draft onboarding automation spec","executing in approved scope",false]]},
+ {feed:["human","DELIVERY STANDUP","Onboarding automation live — time-to-live down from 6 weeks to 9 days"],
+  logic:[
+    {t:`classify → <span class="fw">SCORECARD</span> KR-7 moving · <span class="fw">TOC</span> re-evaluation triggered`},
+    {t:"state Δ delivery throughput +210% · queue draining",cls:"state"},
+    {t:`constraint check → DELIVERY CAPACITY no longer binding`},
+    {t:"verdict: CONSTRAINT HAS MOVED · re-sequencing entire plan",cls:"verdict"}],
+  resolve:[["Patch import validator","merged · attested",true],["Draft onboarding automation spec","shipped · attested",true]],
+  newConstraint:["DEMAND GENERATION","Pipeline volume now governs output. The parked mid-market initiative just moved to the front."]},
+ {feed:["human","LEADERSHIP MEETING","Mid-market initiative un-parked — now first in sequence"],
+  logic:[
+    {t:`classify → <span class="fw">TOC</span> re-sequence · <span class="fw">ANSOFF</span> market development activated`},
+    {t:"state Δ initiative status parked → active · H2 allocation adjusted",cls:"state"},
+    {t:"verdict: create work against NEW constraint",cls:"verdict"}],
+  tasks:[["agent","Build mid-market ICP list from corpus + market feed (read-only scope)",false],
+         ["human","CMO: own demand plan for mid-market tier (Accountable)",false]]},
+];
+
+let idx=0, running=true, timer=null;
+const liveTasks={};
+
+function step(){
+  const s=SCENARIOS[idx%SCENARIOS.length];
+  addFeed(...s.feed);
+  setTimeout(()=>{ addLogic(s.feed[1]+" · "+s.feed[2].slice(0,42)+"…", s.logic); },600);
+  if(s.tasks){setTimeout(()=>{s.tasks.forEach(t=>{liveTasks[t[1].slice(0,30)]=addTask(t[0],t[1],t[2]);});},1400);}
+  if(s.resolve){setTimeout(()=>{s.resolve.forEach(r=>{
+    const key=Object.keys(liveTasks).find(k=>r[0].startsWith(k.slice(0,20))||k.startsWith(r[0].slice(0,20)));
+    if(key)advanceTask(liveTasks[key],r[1],r[2]);
+  });},1600);}
+  if(s.newConstraint){setTimeout(()=>{
+    cValue.textContent=s.newConstraint[0];
+    cNote.textContent=s.newConstraint[1];
+    cBanner.classList.remove("flash");void cBanner.offsetWidth;cBanner.classList.add("flash");
+  },2200);}
+  idx++;
+}
+
+function schedule(){
+  if(!running)return;
+  timer=setTimeout(()=>{step();schedule();},4200);
+}
+toggleBtn.addEventListener("click",()=>{
+  running=!running;
+  toggleBtn.textContent=running?"PAUSE":"RESUME";
+  liveDot.classList.toggle("paused",!running);
+  liveLabel.textContent=running?"LIVE — events arriving":"PAUSED — use STEP to advance";
+  if(running)schedule();else clearTimeout(timer);
+});
+stepBtn.addEventListener("click",()=>{if(!running)step();});
+
+step();
+schedule();
+</script>
+</body>
+</html>

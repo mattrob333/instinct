@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Compiler Pipeline — How Data Flows Through the Frameworks</title>
+<style>
+  :root{
+    --bg:#0B0D10;
+    --panel:#101318;
+    --panel2:#151922;
+    --line:#E8E6E1;
+    --dim:#6B7280;
+    --faint:#2A2F3A;
+    --amber:#FFB020;
+    --amber-dim:rgba(255,176,32,.14);
+    --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--line);
+    font-family:var(--mono);
+    font-size:14px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* faint blueprint grid */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:
+      linear-gradient(rgba(232,230,225,.025) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(232,230,225,.025) 1px,transparent 1px);
+    background-size:48px 48px;
+  }
+  .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 20px 120px}
+
+  /* ---------- header ---------- */
+  header{padding:56px 0 8px;border-bottom:1px solid var(--faint)}
+  .eyebrow{color:var(--amber);font-size:11px;letter-spacing:.22em;text-transform:uppercase}
+  h1{font-size:clamp(24px,4.4vw,40px);font-weight:600;letter-spacing:-.01em;margin:14px 0 10px;line-height:1.15}
+  .sub{color:var(--dim);max-width:70ch;font-size:13px}
+  .legend{display:flex;flex-wrap:wrap;gap:18px;margin:22px 0 26px;font-size:11px;color:var(--dim)}
+  .legend span{display:inline-flex;align-items:center;gap:7px}
+  .swatch{width:12px;height:12px;border:1px solid var(--line);display:inline-block}
+  .swatch.amber{background:var(--amber);border-color:var(--amber)}
+  .swatch.dashed{border-style:dashed}
+
+  /* ---------- layout ---------- */
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:36px;align-items:start;margin-top:8px}
+  @media(max-width:900px){.layout{grid-template-columns:1fr}}
+
+  /* ---------- pipeline spine ---------- */
+  .pipeline{position:relative;padding-left:34px}
+  .pipeline::before{
+    content:"";position:absolute;left:11px;top:24px;bottom:24px;width:2px;
+    background:repeating-linear-gradient(to bottom,var(--amber) 0 6px,transparent 6px 12px);
+    opacity:.55;
+  }
+  .stage{margin:0 0 34px;position:relative}
+  .stage::before{
+    content:attr(data-num);
+    position:absolute;left:-34px;top:2px;width:22px;height:22px;
+    border:1px solid var(--amber);color:var(--amber);background:var(--bg);
+    font-size:10px;display:flex;align-items:center;justify-content:center;
+  }
+  .stage-title{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);margin-bottom:2px}
+  .stage-role{font-size:11px;color:var(--dim);margin-bottom:12px}
+  .nodes{display:flex;flex-wrap:wrap;gap:10px}
+
+  .node{
+    background:var(--panel);border:1px solid var(--faint);
+    padding:10px 14px;cursor:pointer;user-select:none;
+    transition:border-color .15s,background .15s,transform .1s;
+    position:relative;min-width:150px;
+  }
+  .node:hover{border-color:var(--dim)}
+  .node:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+  .node .n-name{font-size:13px;font-weight:600}
+  .node .n-out{font-size:10px;color:var(--dim);margin-top:3px}
+  .node.selected{border-color:var(--amber);background:var(--amber-dim)}
+  .node.selected::after{content:"● SELECTED";position:absolute;top:-8px;right:8px;font-size:9px;color:var(--amber);background:var(--bg);padding:0 4px;letter-spacing:.12em}
+  .node.is-source{border-color:var(--line)}
+  .node.is-source::after{content:"▲ FEEDS THIS";position:absolute;top:-8px;right:8px;font-size:9px;color:var(--line);background:var(--bg);padding:0 4px;letter-spacing:.12em}
+  .node.is-dest{border-style:dashed;border-color:var(--amber)}
+  .node.is-dest::after{content:"▼ CONSUMES";position:absolute;top:-8px;right:8px;font-size:9px;color:var(--amber);background:var(--bg);padding:0 4px;letter-spacing:.12em}
+  .node.dimmed{opacity:.35}
+
+  /* intake chips */
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{font-size:11px;color:var(--dim);border:1px dashed var(--faint);padding:5px 10px}
+
+  /* feedback loop marker */
+  .loopback{
+    margin-top:-6px;padding:12px 14px;border:1px dashed var(--amber);
+    color:var(--amber);font-size:11px;letter-spacing:.06em;background:var(--panel);
+  }
+
+  /* ---------- inspector ---------- */
+  .inspector{
+    position:sticky;top:20px;
+    background:var(--panel);border:1px solid var(--faint);
+    padding:22px 22px 26px;min-height:420px;
+  }
+  @media(max-width:900px){.inspector{position:static;min-height:0}}
+  .inspector .i-empty{color:var(--dim);font-size:12px}
+  .i-stage{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+  .i-name{font-size:20px;font-weight:600;margin:6px 0 2px;color:var(--line)}
+  .i-tag{font-size:11px;color:var(--amber);margin-bottom:16px}
+  .i-sec{margin-top:16px;border-top:1px solid var(--faint);padding-top:12px}
+  .i-label{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);margin-bottom:7px}
+  .i-sec ul{list-style:none}
+  .i-sec li{font-size:12px;color:var(--line);padding:2px 0 2px 16px;position:relative}
+  .i-sec li::before{content:"—";position:absolute;left:0;color:var(--dim)}
+  .i-sec li .src{color:var(--dim)}
+  .i-insight{font-size:12.5px;color:var(--line);border-left:2px solid var(--amber);padding:8px 0 8px 12px;background:var(--amber-dim)}
+  .i-feeds{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+  .i-feeds button{
+    font-family:var(--mono);font-size:11px;color:var(--amber);
+    background:transparent;border:1px solid var(--amber);padding:4px 10px;cursor:pointer;
+  }
+  .i-feeds button:hover{background:var(--amber-dim)}
+  .i-feeds .terminal{color:var(--dim);border-color:var(--faint);cursor:default}
+  .i-close{margin-top:20px;font-size:11px;color:var(--dim);background:none;border:none;cursor:pointer;font-family:var(--mono);text-decoration:underline}
+
+  footer{margin-top:70px;border-top:1px solid var(--faint);padding-top:16px;color:var(--dim);font-size:11px;max-width:78ch}
+  footer b{color:var(--amber);font-weight:600}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Fig. 01 — System Schematic</div>
+  <h1>How Data Flows Through the Frameworks</h1>
+  <p class="sub">Every classic framework is a program: defined inputs, a transformation, specified outputs. Run by hand, they were snapshots. Run as code against shared state, each one's output becomes the next one's input. Select any framework to inspect what it reads, what it computes, and what consumes its result.</p>
+  <div class="legend">
+    <span><i class="swatch amber"></i>selected framework</span>
+    <span><i class="swatch"></i>feeds the selection (upstream)</span>
+    <span><i class="swatch dashed" style="border-color:var(--amber)"></i>consumes its output (downstream)</span>
+  </div>
+</header>
+
+<div class="layout">
+  <main class="pipeline" id="pipeline"><!-- built by JS --></main>
+
+  <aside class="inspector" id="inspector" aria-live="polite">
+    <div class="i-empty">
+      <div class="i-label">Inspector</div>
+      <p style="margin-top:8px">No framework selected.</p>
+      <p style="margin-top:8px">Click any node in the pipeline to see its inputs, the transformation it performs, the insight it produces, and which frameworks downstream consume that output.</p>
+      <p style="margin-top:8px;color:var(--amber)">Start with 01 · Business Model Canvas — everything else reads from it.</p>
+    </div>
+  </aside>
+</div>
+
+<footer>
+  <b>Reading the schematic:</b> data enters once at intake, is structured by the Business Model Canvas into shared state, and every framework thereafter reads from and writes back to that same state. Theory of Constraints reads all of it and selects the one finding that governs throughput. RACI routes the resulting work to humans and agents. Execution results flow back to state, and the loop runs again — because the constraint moves the moment it's relieved.
+</footer>
+</div>
+
+<script>
+const INTAKE = [
+  "Leadership interviews","CRM / win-loss data","Ledger & financials","Contracts",
+  "Support tickets","Call transcripts","Org chart & roles","Market & competitor signals"
+];
+
+const STAGES = [
+  {num:"01", key:"state",    title:"The Save File",       role:"Decompose the business into structured state"},
+  {num:"02", key:"terrain",  title:"Terrain",             role:"Read the market and the macro environment"},
+  {num:"03", key:"inventory",title:"The Honest Mirror",   role:"Score what you actually have"},
+  {num:"04", key:"routing",  title:"Routing",             role:"Choose the growth line"},
+  {num:"05", key:"customer", title:"The Customer Layer",  role:"Find the jobs, gaps, and build order"},
+  {num:"06", key:"wiring",   title:"Wiring",              role:"Bind strategy to live measures and the org"},
+  {num:"07", key:"conductor",title:"The Conductor",       role:"Select the one thing that matters now"},
+  {num:"08", key:"delegate", title:"Delegation",          role:"Route work to humans and agents"}
+];
+
+const FW = {
+  bmc:{stage:"state",name:"Business Model Canvas",out:"9-box shared state",tag:"First-principles decomposition · the save file",
+    reads:[["All intake sources","interviews, ledger, contracts, CRM, org chart"],["Leadership's five conflicting answers","reconciled into one"]],
+    does:"Decomposes the company into nine irreducible components: segments, value propositions, channels, relationships, revenue streams, key resources, key activities, partners, cost structure.",
+    insight:"One agreed, machine-readable model of what the business actually is — plus the leadership disagreements surfaced while reconciling it, which are often worth the whole exercise.",
+    feeds:["fiveforces","pestle","swot","vrio","vpc","sevens","bsc"]},
+
+  fiveforces:{stage:"terrain",name:"Porter's Five Forces",out:"5 force scores + dominant pressure",tag:"Industry power map · continuous scan",
+    reads:[["Customer concentration","ledger, CRM"],["Switching costs & contract terms","contracts"],["Win/loss reasons","CRM"],["Entrant & substitute signals","market intel, job postings, funding news"],["Supplier alternatives","contracts, procurement"]],
+    does:"Scores rivalry, new entrants, substitutes, buyer power, and supplier power as live dials instead of an annual photograph. Identifies which force is squeezing hardest.",
+    insight:"How hard it is to make money in this market right now, and where the power sits — a terrain reading that tells downstream frameworks where to look.",
+    feeds:["swot","ansoff","blueocean"]},
+
+  pestle:{stage:"terrain",name:"PESTLE",out:"tagged macro opportunities & threats",tag:"Macro weather scan",
+    reads:[["Regulatory & political signals","market intel"],["Economic indicators","rates, spend data"],["Technology curves","market intel"],["Legal & environmental shifts","market intel"]],
+    does:"Categorizes external macro factors — political, economic, social, technological, legal, environmental — and tags each as opportunity or threat with direction of travel.",
+    insight:"Which weather systems above the terrain are moving toward you or away — the external forces no internal analysis can see.",
+    feeds:["swot","threehorizons"]},
+
+  swot:{stage:"inventory",name:"SWOT → TOWS",out:"strategy candidates (SO/ST/WO/WT)",tag:"Cross-quadrant strategy generator",
+    reads:[["Strengths & weaknesses","BMC resources and activities"],["Opportunities & threats","Five Forces + PESTLE outputs"]],
+    does:"SWOT gathers the four quadrants; TOWS systematically crosses them. Which strengths capture which opportunities. Which weaknesses expose you to which threats. Candidates fall out of the intersections.",
+    insight:"A generated slate of concrete strategy options — not a sticky-note brainstorm, but combinations tested against terrain data.",
+    feeds:["ansoff","toc"]},
+
+  vrio:{stage:"inventory",name:"VRIO",out:"defensible-advantage shortlist",tag:"Four-gate moat filter",
+    reads:[["Capability inventory","BMC key resources & activities"],["Competitor observables","market intel, public data"]],
+    does:"Runs every claimed advantage through four gates: Valuable, Rare, Inimitable, Organized-to-capture. Scores where belief and evidence disagree — with no career to protect.",
+    insight:"The short list of things actually defensible, and the longer, uncomfortable list of things that merely feel special. The only honest input to a growth strategy.",
+    feeds:["ansoff","blueocean","toc"]},
+
+  ansoff:{stage:"routing",name:"Ansoff Matrix",out:"growth vector + risk profile",tag:"2×2 growth bet selector",
+    reads:[["Defensible advantages","VRIO shortlist"],["Terrain pressure","Five Forces"],["Strategy candidates","TOWS"]],
+    does:"Maps product (existing/new) against market (existing/new) and does honest expected-value math per quadrant: penetrate, develop markets, develop products, or diversify.",
+    insight:"Which growth bet the evidence actually supports — and what would have to be true for a riskier quadrant to make sense.",
+    feeds:["threehorizons","toc"]},
+
+  threehorizons:{stage:"routing",name:"Three Horizons",out:"time-phased allocation view",tag:"Portfolio starvation detector",
+    reads:[["Chosen growth vector","Ansoff"],["Macro trajectories","PESTLE"],["Actual resource allocation","ledger, org data"]],
+    does:"Splits the portfolio across core business (H1), scaling ventures (H2), and future options (H3), then compares real allocation of money, people, and attention against what the strategy claims.",
+    insight:"Whether you're quietly starving the future to feed the measurable present — the cash cow with no calves, caught early.",
+    feeds:["bsc","toc"]},
+
+  blueocean:{stage:"routing",name:"Blue Ocean / ERRC",out:"candidate value curves",tag:"Market-redrawing search",
+    reads:[["Competitive factor space","Five Forces, market intel"],["Defensible capabilities","VRIO"]],
+    does:"Structured search across what the industry competes on: Eliminate, Reduce, Raise, Create. Generates candidate value curves a human strategist would need a sabbatical to enumerate.",
+    insight:"Alternative maps — ways to stop competing in the existing market and redraw its boundaries instead.",
+    feeds:["kano","toc"]},
+
+  jtbd:{stage:"customer",name:"Jobs To Be Done",out:"ranked jobs, pains, gains — with receipts",tag:"Corpus-scale listening",
+    reads:[["Every sales call & transcript","recorded corpus"],["Support tickets","full history"],["Churn surveys & lost-deal notes","CRM"]],
+    does:"Reads the thousands of customer interviews the company already conducted without noticing. Extracts functional, emotional, and social jobs; separates real pains from passing annoyances; weighs frequency and intensity.",
+    insight:"What progress customers are actually hiring you for — from the whole corpus, not the eight interviews that confirmed the roadmap.",
+    feeds:["vpc"]},
+
+  vpc:{stage:"customer",name:"Value Proposition Canvas",out:"gap list: unmet jobs vs. current offer",tag:"Fit-mapping",
+    reads:[["Ranked jobs, pains, gains","JTBD"],["Current offer","BMC value propositions"]],
+    does:"Lays customer jobs, pains, and gains against products, pain relievers, and gain creators — and finds the mismatches. Pains unrelieved. Gain creators mapped to gains nobody mentioned.",
+    insight:"The gaps between what customers hire you for and what you actually ship — as a list, not an opinion.",
+    feeds:["kano"]},
+
+  kano:{stage:"customer",name:"Kano Model",out:"prioritized build order",tag:"Satisfaction-impact sorter",
+    reads:[["Gap list","Value Proposition Canvas"],["Evidence weights","JTBD corpus"],["Value-curve candidates","Blue Ocean"]],
+    does:"Sorts candidate features into must-be, performance, and delighter categories by their effect on satisfaction — fed by a real evidence base instead of a survey of forty people.",
+    insight:"The difference between building what's loud and building what moves the needle: a build order with reasons attached.",
+    feeds:["bsc","toc"]},
+
+  sevens:{stage:"wiring",name:"McKinsey 7S",out:"7 alignment gap scores",tag:"Why-the-ship-won't-turn scan",
+    reads:[["The chosen strategy","routing layer outputs"],["Structure, systems, staff, skills","org chart, comp plans, process docs"]],
+    does:"For each of seven interlocking elements — strategy, structure, systems, shared values, skills, style, staff — computes the gap between what the new strategy requires and what exists today.",
+    insight:"Where the organization will silently vote to keep everything the same: the comp plan rewarding old behavior, the missing skills, the org chart routing decisions the old way.",
+    feeds:["toc","raci"]},
+
+  bsc:{stage:"wiring",name:"Balanced Scorecard / OKRs",out:"live strategy state — shared memory",tag:"Strategy bound to sources",
+    reads:[["Objectives & measures","strategy + Kano build order + Three Horizons allocation"],["Live numbers","ledger, CRM, ticket queue, pipeline — bound directly, never hand-carried"]],
+    does:"Translates strategy into measures across financial, customer, process, and learning perspectives; cascades OKRs; binds every measure to its actual source system. Flags the key result that stopped moving in week three, not week thirteen.",
+    insight:"The scorecard stops describing the business and becomes state the business writes to — the shared memory every other framework reads.",
+    feeds:["toc"]},
+
+  toc:{stage:"conductor",name:"Theory of Constraints",out:"THE constraint + ranked interventions",tag:"The conductor · 14 instruments report to it",
+    reads:[["Every finding upstream","all frameworks via shared state"],["Live throughput data","Balanced Scorecard"]],
+    does:"Reads a hundred true things and answers the one question the others can't: which matters right now. Finds the dominant constraint governing system throughput, ranks interventions by effect on it, and tells everything else to wait.",
+    insight:"Improvement anywhere except the constraint is an illusion — local progress, zero system output. The constraint chooses the roadmap. When it moves, the whole plan re-sequences.",
+    feeds:["raci"]},
+
+  raci:{stage:"delegate",name:"RACI + Capability Layer",out:"routed, governed, attested work",tag:"Delegation backbone · humans and agents",
+    reads:[["Ranked interventions","Theory of Constraints"],["Org roles & authority","org chart, 7S"],["Agent capability envelopes","enumerated grants"]],
+    does:"Routes every task: Responsible may be an agent; Accountable is always a named human; Consulted defines escalation gates where an agent must stop for signed judgment; Informed defines the loop. Then attaches what RACI alone can't enforce — capability boundaries, approval rules, credentials, and an attestation record written as exhaust of the work.",
+    insight:"Enumerated powers for agents, human authority above machine authority, published standards instead of discretion — and when the auditor shows up, the evidence is an export, not archaeology.",
+    feeds:[]}
+};
+
+const ORDER = ["bmc","fiveforces","pestle","swot","vrio","ansoff","threehorizons","blueocean","jtbd","vpc","kano","sevens","bsc","toc","raci"];
+
+// invert feeds -> sources
+const SOURCES = {};
+ORDER.forEach(k=>SOURCES[k]=[]);
+ORDER.forEach(k=>FW[k].feeds.forEach(f=>SOURCES[f].push(k)));
+
+const pipeline = document.getElementById("pipeline");
+const inspector = document.getElementById("inspector");
+let selected = null;
+
+// build stage 00 intake
+function buildPipeline(){
+  let html = `
+    <section class="stage" data-num="00">
+      <div class="stage-title">Intake</div>
+      <div class="stage-role">Raw evidence the company already has</div>
+      <div class="chips">${INTAKE.map(c=>`<span class="chip">${c}</span>`).join("")}</div>
+    </section>`;
+  STAGES.forEach(s=>{
+    const nodes = ORDER.filter(k=>FW[k].stage===s.key);
+    html += `
+    <section class="stage" data-num="${s.num}">
+      <div class="stage-title">${s.title}</div>
+      <div class="stage-role">${s.role}</div>
+      <div class="nodes">
+        ${nodes.map(k=>`
+          <div class="node" tabindex="0" role="button" aria-pressed="false" data-key="${k}">
+            <div class="n-name">${FW[k].name}</div>
+            <div class="n-out">→ ${FW[k].out}</div>
+          </div>`).join("")}
+      </div>
+    </section>`;
+  });
+  html += `<div class="loopback">↺ FEEDBACK — execution results write back to shared state · constraint moves · loop runs again</div>`;
+  pipeline.innerHTML = html;
+
+  pipeline.querySelectorAll(".node").forEach(n=>{
+    n.addEventListener("click",()=>select(n.dataset.key));
+    n.addEventListener("keydown",e=>{
+      if(e.key==="Enter"||e.key===" "){e.preventDefault();select(n.dataset.key);}
+    });
+  });
+}
+
+function select(key){
+  selected = (selected===key) ? null : key;
+  paint();
+  renderInspector();
+  if(selected && window.innerWidth<=900){
+    inspector.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+}
+
+function paint(){
+  pipeline.querySelectorAll(".node").forEach(n=>{
+    const k = n.dataset.key;
+    n.classList.remove("selected","is-source","is-dest","dimmed");
+    n.setAttribute("aria-pressed","false");
+    if(!selected) return;
+    if(k===selected){n.classList.add("selected");n.setAttribute("aria-pressed","true");}
+    else if(SOURCES[selected].includes(k)) n.classList.add("is-source");
+    else if(FW[selected].feeds.includes(k)) n.classList.add("is-dest");
+    else n.classList.add("dimmed");
+  });
+}
+
+function renderInspector(){
+  if(!selected){
+    inspector.innerHTML = `<div class="i-empty">
+      <div class="i-label">Inspector</div>
+      <p style="margin-top:8px">No framework selected.</p>
+      <p style="margin-top:8px">Click any node in the pipeline to see its inputs, the transformation it performs, the insight it produces, and which frameworks downstream consume that output.</p>
+      <p style="margin-top:8px;color:var(--amber)">Start with 01 · Business Model Canvas — everything else reads from it.</p>
+    </div>`;
+    return;
+  }
+  const f = FW[selected];
+  const stage = STAGES.find(s=>s.key===f.stage);
+  const srcs = SOURCES[selected];
+  inspector.innerHTML = `
+    <div class="i-stage">Stage ${stage.num} · ${stage.title}</div>
+    <div class="i-name">${f.name}</div>
+    <div class="i-tag">${f.tag}</div>
+
+    <div class="i-sec">
+      <div class="i-label">Reads (inputs)</div>
+      <ul>${f.reads.map(r=>`<li>${r[0]} <span class="src">· ${r[1]}</span></li>`).join("")}</ul>
+      ${srcs.length?`<div class="i-feeds" style="margin-top:8px">${srcs.map(s=>`<button data-goto="${s}">▲ ${FW[s].name}</button>`).join("")}</div>`:""}
+    </div>
+
+    <div class="i-sec">
+      <div class="i-label">Transformation</div>
+      <p style="font-size:12.5px">${f.does}</p>
+    </div>
+
+    <div class="i-sec">
+      <div class="i-label">New insight produced</div>
+      <div class="i-insight">${f.insight}</div>
+    </div>
+
+    <div class="i-sec">
+      <div class="i-label">Output feeds</div>
+      ${f.feeds.length
+        ? `<div class="i-feeds">${f.feeds.map(d=>`<button data-goto="${d}">▼ ${FW[d].name}</button>`).join("")}</div>`
+        : `<div class="i-feeds"><span class="terminal" style="font-size:11px;border:1px solid var(--faint);padding:4px 10px">END OF PIPELINE → work executes · results write back to state → loop</span></div>`}
+    </div>
+
+    <button class="i-close">clear selection</button>
+  `;
+  inspector.querySelectorAll("[data-goto]").forEach(b=>{
+    b.addEventListener("click",()=>select(b.dataset.goto));
+  });
+  inspector.querySelector(".i-close").addEventListener("click",()=>select(selected));
+}
+
+buildPipeline();
+</script>
+</body>
+</html>
