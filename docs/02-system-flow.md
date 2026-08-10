@@ -6,6 +6,12 @@ here, and every stage names what it consumes and produces. Vocabulary per [CONTE
 **Design constraint over the whole flow:** a trained salesperson in the advisor network must be
 able to run stages 1–5 without an expert in the room. The product carries the expertise.
 
+**Two lifecycles, one seam ([ADR-0015](adr/0015-dashboard-ia-engagement-vs-workspace.md)):**
+stages 1–5 are the **Engagement** — a per-prospect funnel that runs once and ends at the paid
+diagnostic; stages 6–8 are the **Workspace** — the per-client place the retainer buys. The
+seam is conversion: the engagement's captured model seeds the workspace (no second discovery
+call), and the engagement itself archives in as the Audit Register's first entry.
+
 ```mermaid
 flowchart TB
     S1[1 · Intake] --> S2[2 · Research]
@@ -118,8 +124,17 @@ likely reference adapter, but Instinct does not depend on it.
 
 ## Stage 8 — Operate & Improve (the retainer)
 
-Three permanent mechanisms:
+Four permanent mechanisms:
 
+- **The Pulse** ([ADR-0015](adr/0015-dashboard-ia-engagement-vs-workspace.md)) — the
+  workspace's front door and its continuous mechanism: intake streams in from three feed
+  registries (the System Catalog, the watch feeds installed from the Watering Holes Map,
+  and the org's own rituals); every event is classified against the frameworks, written to
+  the model, and judged against one question — does it move the constraint? Most events
+  update the map and wait. The few that do become governed tickets: RACI-routed, scope-bound,
+  gated, delivered where people already work (Slack today), with approvals only ever in-app
+  and attestations written as exhaust. When the constraint moves, the plan re-sequences.
+  Demo v5.8 stop 06 is the reference rendering.
 - **Weekly Operating Review** — the alignment meeting: client team plus advisor, a structured
   question set, transcript fed into Memory. Adjustments propagate to agents, responsibilities,
   and tasks; the constraint is confirmed or replaced; stale facts get resolved. This ritual is
@@ -128,8 +143,9 @@ Three permanent mechanisms:
   runs the framework library against current initiatives, producing board- and CEO-grade strategy
   reports on demand. Its outputs filter down the org chart as tasks — the forward-deployed
   strategy layer.
-- **Home** — the at-a-glance view: throughput numbers and their trend, current constraint, top
-  priorities, open approvals, material changes since last review, stale/conflicting knowledge.
+- **Home** — the *practice-level* view (ADR-0015): the advisor's portfolio of companies —
+  stage, current constraint, signals, and what's waiting on them (open approvals, upcoming
+  reviews). Per-company at-a-glance state lives on that company's Pulse.
 
 **Produces:** an operating model that stays true, and the evidence that throughput moved.
 **Services:** Maintenance + Framework/Strategist + Collaboration.
@@ -145,3 +161,7 @@ Three permanent mechanisms:
 | Build | Agent manifests (portable IP) |
 | Deploy | Adapter configs per runtime |
 | Operate | Review history, throughput series, updated model — the compounding asset |
+
+Plus the seam itself: **conversion** (engagement → workspace) leaves the Audit Register's
+entry #001 — the captured model's provenance, who said what on the diagnostic call, when
+(ADR-0015). The audit story starts on day zero.

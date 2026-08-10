@@ -139,6 +139,16 @@ parallel, a fixture agent request compiles, gets ruled, gets signed by a client 
 provably cannot use, boots read-only, and leaves a chained refusal receipt when it steps out of
 bounds.
 
+**The Pulse rides this table's back half ([ADR-0015](adr/0015-dashboard-ia-engagement-vs-workspace.md)).**
+The workspace front door demoed in v5.8 is the customer-facing surface of machinery this
+build order already sequences: the outbox events Inngest consumes (§3 — `model.revision.published`,
+`constraint.promoted`, `attestation.staled`, …) are its intake column; pipeline classification
+plus the constraint re-check are its reasoning column; M4's routed work, M5's approval gates,
+and M6's attestation/value rows are its work queue. It becomes visible read-only at **M4**,
+gains its gates at **M5**, and completes (attested tickets → Audit Register rows, value
+ledger) at **M6**. The demo's deterministic reel is its acceptance spec — including the
+constraint-move re-sequence.
+
 ## 6 · Normalizations (cross-spec rulings)
 
 The three passes converged almost completely; where they differ, these rulings are canonical:

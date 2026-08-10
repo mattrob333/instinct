@@ -32,12 +32,40 @@ the [build method](docs/agents/build-method.md). This repo decides; that repo ex
 | — | [Source Repos](docs/source-repos.md) | Every prior repo: URL, what it holds, what gets harvested — plus pattern sources (e.g. Waveforge) whose ideas were adopted without their code |
 | — | [Component Register](docs/components/README.md) | Per-service lookup: internal name → service → what the customer sees |
 | — | [Clickable Demo](docs/demo/README.md) | The end-to-end clickable prototype (single HTML file), its source layers, rebuild instructions, and where the next session picks up |
+| — | [Explainers](docs/explainers/README.md) | Interactive companion figures to the essays: Fig. 01 framework dataflow, Fig. 02 the living system (the Pulse's ancestor) |
 | — | [Specs](docs/specs/) | Engineering depth: [diagnostic](docs/specs/diagnostic.md), [company model](docs/specs/company-model.md), [prototype plan](docs/specs/prototype-plan.md), backend ([data model](docs/specs/backend-data-model.md) · [agent runtime](docs/specs/backend-agent-runtime.md) · [pipelines](docs/specs/backend-pipelines.md)), [managed delivery](docs/specs/managed-delivery.md) |
 | — | [ADRs](docs/adr/) | Every decision that shapes the system, with its reasoning, one file each |
 
 **Fast paths.** New to the project → CONTEXT, 1, 2. Building it → 2, 3, 7, Specs, Source Repos.
 Selling it → 1, 4, 5. Seeing it → open [docs/demo/instinct-demo.html](docs/demo/instinct-demo.html)
 in a browser (fully offline, seed data for the fictional Driftline Coffee Roasters).
+
+## State of the build — 2026-08-10
+
+Where everything stands, for anyone (human or agent) picking this up cold:
+
+- **Design of record (this repo):** the IA is settled through
+  [ADR-0015](docs/adr/0015-dashboard-ia-engagement-vs-workspace.md) — the **Engagement**
+  (per-prospect funnel, ends at the paid diagnostic) creates the **Workspace** (per-client
+  place, what the retainer buys), whose front door is the **Pulse**. Agent Builder is the
+  advisor's bench, with a client requester-lens + in-house notary as the install-tier upsell
+  (the graduation path). ADRs run 0001–0015; CONTEXT.md carries the vocabulary.
+- **Clickable demo:** [v5.8](docs/demo/README.md) — 12 stops in three rail groups, including
+  the Pulse (stop 06) with its deterministic constraint-move reel. The demo is the acceptance
+  spec for every product surface. Live artifact links in the demo README.
+- **Product code ([`advisor-os`](https://github.com/mattrob333/advisor-os), branch `dev`):**
+  backend through slice 3 — contracts frozen (v1.1.0), 9 SQL migrations on a live Supabase
+  project, hash-chained evidence ledger + outbox, compiler with re-derivation, notary service
+  with the Notary Desk UI (Gates 1–2 approved), Hono API, console app. ~500 tests green.
+  Next in sequence: real inbound auth, then **M4 runtime v0** — which is where the Pulse
+  first lights up for real ([07-backend §5](docs/07-backend.md)).
+- **Marketing site ([`Business-Workflows-Website`](https://github.com/mattrob333/Business-Workflows-Website),
+  branch `dev`):** *The Strategy Stack* v1 built — 27 static routes: five-act scrollytelling
+  homepage, the 17-framework interactive graph, six full framework pages, the twelve-step
+  flagship run, chapters/examples/waitlist. Governed by its own in-repo LAW; awaiting a
+  hosting decision + waitlist endpoint to ship.
+- **Tracker:** GitHub Issues here; current wayfinder map is
+  [Phase 2 — Backend v0 (#23)](https://github.com/mattrob333/instinct/issues/23).
 
 ## The product in one table
 

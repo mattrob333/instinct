@@ -28,7 +28,10 @@ the [Component Register](docs/components/README.md) maps each one to its replace
 | **Org Audit** | Roster → org chart → per-person role, responsibilities, and tasks. A mandatory stage of every engagement, not an upsell ([ADR-0002](docs/adr/0002-org-audit-mandatory.md)). |
 | **Constraint** | The current limiter on throughput. Instinct is constraint-first: no automation is prescribed before the constraint is identified. |
 | **Prescription** | The intervention plan produced by gap analysis. An agent is one intervention type among several (process change, role clarification, measure, integration). |
-| **Weekly Operating Review** | The recurring alignment meeting — client team plus advisor. Its transcript is intake: adjustments flow to agents, responsibilities, and tasks; outcomes update the model. This ritual *is* the retainer. |
+| **Weekly Operating Review** | The recurring alignment meeting — client team plus advisor. Its transcript is intake: adjustments flow to agents, responsibilities, and tasks; outcomes update the model. This ritual *is* the retainer's ceremony; the Pulse is its continuous counterpart. |
+| **Engagement** | The per-prospect funnel: Intake → Research → Session → Org Audit → Constraint Reveal, ending at the **paid diagnostic**. Runs once and ends — by *creating* the Workspace: the captured model seeds it, and the engagement archives in as the Audit Register's first entry ([ADR-0015](docs/adr/0015-dashboard-ia-engagement-vs-workspace.md)). |
+| **Pulse** | The Workspace's front door: continuous intake (systems, watch feeds, org rituals) classified against the frameworks, checked against one question — *does this move the constraint?* — and routed as governed work. The diagnostic, still running; the retainer's headline surface ([ADR-0015](docs/adr/0015-dashboard-ia-engagement-vs-workspace.md)). |
+| **Watch Feeds** | The external intake register — forums, buyer groups, review sites, competitor channels — installed from the Watering Holes Map add-on at workspace activation. One of the Pulse's three feed registries (System Catalog · watch feeds · org rituals). |
 
 ## The model
 

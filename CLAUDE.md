@@ -20,6 +20,13 @@ understanding.
   the tracker); a new phase opens a new map, and the old one closes with a disposition comment.
   Current: [Phase 2 map (#23)](https://github.com/mattrob333/instinct/issues/23), snapshot in
   docs/wayfinder/.
+- **IA of record:** [ADR-0015](docs/adr/0015-dashboard-ia-engagement-vs-workspace.md) —
+  Engagement (funnel) → creates → Workspace (place, front door = the **Pulse**). Vocabulary
+  for all of it is in CONTEXT.md.
+- **Marketing site:** *The Strategy Stack* lives in
+  [`mattrob333/Business-Workflows-Website`](https://github.com/mattrob333/Business-Workflows-Website)
+  (branch `dev`, governed by its own `docs/00-LAW.md`). Interactive explainer figures for the
+  essays live here in [docs/explainers/](docs/explainers/README.md).
 - **Build method** (settled 2026-08-07): wayfinder charts the phase; Factory gates each
   feature; the Standards govern the build — [docs/agents/build-method.md](docs/agents/build-method.md).
   Product code lives in [`mattrob333/advisor-os`](https://github.com/mattrob333/advisor-os)

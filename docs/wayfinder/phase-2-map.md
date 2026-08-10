@@ -43,6 +43,13 @@ Build order thereafter (07-backend §5, slices 2–6 unticketed until their turn
 → notary + live Research Brief → runtime v0 + simulated call → consequential actions + email →
 value ledger + register + Framework Run harness.
 
+> **2026-08-10 · ADR-0015 names the back half's surface.** The Pulse (workspace front door,
+> demo v5.8 stop 06) is the customer-facing rendering of M4–M6: outbox→Inngest intake,
+> classification + constraint re-check, routed/gated/attested work. Slice-4 planning should
+> treat the demo's Pulse reel as its acceptance spec alongside 07-backend §5's done-means.
+> The demo through v5.6 was this map's acceptance spec; v5.7–v5.8 extend it (rail groups +
+> the Pulse) without changing the destination.
+
 ## Open decisions
 
 - ~~Pilot posture~~ **Decided 2026-08-06: enterprise-first, Wesco-shaped**
