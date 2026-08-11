@@ -169,7 +169,10 @@
   footer b{color:var(--amber);font-weight:600}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<!-- non-blocking: a pending stylesheet blocks script execution, and this file must boot
+     offline (demo iframe embed) and under the artifact CSP. Online it upgrades to Plex Mono;
+     otherwise the ui-monospace fallback stack applies. -->
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 </head>
 <body>
 <div class="wrap">

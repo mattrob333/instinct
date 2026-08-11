@@ -39,6 +39,9 @@ lineage and pulse views (see the design discussion in the tracker / session note
   banner is correct; most other amber would re-grade to the flow/ink palette.
 - **Google Fonts via CDN** (`fonts.googleapis.com`). Self-host (as the demo and the
   Strategy Stack site do) before embedding anywhere with a CSP or offline requirement.
+  Fig. 01·B loads them **non-blocking** (`media="print"` swap) — a pending stylesheet
+  blocks script execution, which offline meant the bench never booted; it now falls back
+  to the system mono stack when the CDN is unreachable.
 - Palette and vocabulary are close to, but not identical with, `CONTEXT.md` — treat the
   canonical vocabulary as governing if wording diverges.
 
