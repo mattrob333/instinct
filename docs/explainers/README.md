@@ -9,6 +9,9 @@ figures to the essays. Open any file in a browser; no build step.
 | [framework-bench.html](framework-bench.html) | Fig. 01·B — The Framework Bench | Fig. 01 made *runnable*: each framework personified as an analyst agent with a voice, tools, and working documents; eight evidence buckets (interview templates + paste/upload, persisted); talk to any agent — replies grounded in the loaded evidence via live model calls — and a `[SATISFIED]` cascade wakes the agents downstream, ending in a handoff to the Agent Builder. The engagement's research-brief engine drawn as a bench of specialists ([ADR-0017](../adr/0017-framework-bench-agents-are-analyst-class.md)). |
 | [living-system.html](living-system.html) | Fig. 02 — Live Operation | The pipeline running continuously: events stream in (research, meetings, tickets), an agent classifies each against the frameworks, updates shared state, re-checks the constraint, and routes work to agents and humans — approval gates, attestation trail, and a constraint move mid-reel. |
 
+Fig. 01·B is published as a live artifact (republish with the `url` parameter to keep the
+link stable): https://claude.ai/code/artifact/ee1a7980-0749-4101-9bf1-eb627be169f6
+
 They pair with the essays: Fig. 01 is *"Nobody Has Written the Program"* drawn as a
 schematic; Fig. 02 is *"The Compiler Arrives"* running. Candidate uses: marketing-site
 embeds, presenter material during the Constraint Reveal, and reference for the product's
