@@ -93,6 +93,7 @@ Verify with Playwright (chromium is pre-installed in the Claude remote env at
 
 | Version | What changed |
 |---|---|
+| v5.9-exp | **Framework Bench stop** *(branch `experiment/framework-bench` only — not on the mainline demo)*: [Fig. 01·B](../explainers/framework-bench.html) embedded via `BENCH_B64` iframe (shell-v10) as stop 03, between Intake and Research Brief — the engagement's engine room: evidence buckets → analyst agents → constraint → Agent Builder handoff ([ADR-0017](../adr/0017-framework-bench-agents-are-analyst-class.md)). Journey → 13 stops. Embedded = browsable roster + buckets + templates; live agent chat needs the claude.ai artifact runtime (see explainers README). Placement under test |
 | v1.0 | Agent-fleet first pass — 10 screens, seed data, view switching |
 | v2.0 | Intake stop zero, constraint reveal, session sub-tabs (rejected on layout — rebuilt by hand) |
 | v3.x | Session rebuilt: real BMC quadrant composition, chat-composer capture, Signet embed, tab progress marks |

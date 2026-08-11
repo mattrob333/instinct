@@ -1,0 +1,61 @@
+<style>
+  /* ============ v10 · FRAMEWORK BENCH (experimental stop — engagement engine room) ============ */
+  .bx{display:flex; flex-direction:column; gap:0; height:calc(100vh - 190px); min-height:700px}
+  .bx-act{border:1px solid var(--line); border-bottom:0; background:var(--surface); padding:12px 20px; display:flex; flex-wrap:wrap; gap:8px 30px; align-items:center}
+  .bx-act .cl{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:9.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--amber); display:block}
+  .bx-act .cv{font-size:12.5px; color:var(--ink)}
+  .bx-act .cell{min-width:180px; flex:1}
+  .bx-act .link{flex:0 0 auto; margin-left:auto}
+  .bx-act .btn{display:inline-block; font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:11px; letter-spacing:.08em; color:var(--ink); border:1px solid var(--line-strong); padding:7px 14px; text-decoration:none}
+  .bx-act .btn:hover{border-color:var(--amber); color:var(--amber)}
+  .bx iframe{flex:1; width:100%; border:1px solid var(--line); border-top:1px solid var(--line); background:#0B0D10; min-height:600px}
+  .bx .empty{border:1px solid var(--line); padding:40px; color:var(--muted); font-size:13px}
+  .bx .empty b{display:block; color:var(--ink); margin-bottom:6px}
+</style>
+<script>
+(function(){
+  /* Experimental stop (branch: experiment/framework-bench). The Framework Bench —
+     Fig. 01·B embedded as the engagement's engine room, between Intake and the
+     Research Brief. Analyst-class agents per ADR-0017; live chat runs in the
+     full-screen artifact, the embed is the browsable roster + buckets. */
+
+  registerScreen("bench", {
+    title:"Framework Bench", crumb:"framework-bench",
+    views:["advisor","client"],
+    notes:{advisor:[
+      "Experimental stop — the Research Brief's engine room, drawn as a bench of fifteen specialists on one evidence base. The flow is real; the placement between Intake and Research is what this branch is testing.",
+      "Stage 00 is the intake you just ran, made concrete: eight evidence buckets, each with a client interview guide and a copyable template. Load what you have in any order — the agents run on partial evidence and ask for what's missing.",
+      "Only the Cartographer starts online. Satisfy it in chat and it wakes seven agents downstream — the cascade is the progress bar. Whatever the bench drafts stays unverified until the diagnostic call confirms it; the session is still where facts are made.",
+      "Live agent chat only runs in the claude.ai artifact runtime (it proxies the model calls keylessly). Embedded here — and in the published full-screen copy — you get the full roster, buckets, and templates; to demo the chat, open a claude.ai artifact of the bench and we can point this button at it.",
+      "The last stage executes nothing: RACI hands agent-shaped interventions to the Agent Builder, three stops ahead. Analyst agents hold no powers; issued agents hold only signed ones (ADR-0017). That one sentence is the audit story."
+    ],
+    client:[
+      "Fifteen specialists read the evidence you already have — decks, transcripts, exports, ticket themes. Nobody hands you a blank worksheet.",
+      "Every claim the bench drafts is marked unverified until your team confirms it on the call. The agents ask for what's missing; you decide what's true.",
+      "None of these analysts can touch your systems — they read evidence and draft analysis. Anything that acts on the world is built and signed later, by your own notary, in the Agent Builder."
+    ]},
+    render:function(ctx){
+      var client = ctx.view === "client";
+      return '<div class="bx">'
+        + '<div class="bx-act">'
+        +   '<div class="cell"><span class="cl">Experimental · Fig. 01·B</span><span class="cv"><b>The Framework Bench</b> — the engagement’s engine room: evidence buckets in, fifteen analyst agents on one shared state, constraint out</span></div>'
+        +   '<div class="cell"><span class="cl">'+(client?'Your guarantee':'The handoff')+'</span><span class="cv">'+(client
+              ? 'Analyst agents read evidence and draft analysis — nothing here can act on your systems, and nothing is fact until your team verifies it.'
+              : 'RACI ends in the Agent Builder: analysis stops where issuance begins (ADR-0017). What the bench drafts, the Research Brief carries to the call.')+'</span></div>'
+        +   '<div class="cell link"><a class="btn" href="https://claude.ai/code/artifact/ee1a7980-0749-4101-9bf1-eb627be169f6" target="_blank" rel="noopener">Open full screen ↗</a></div>'
+        + '</div>'
+        + '<iframe id="benchframe" title="The Framework Bench"></iframe></div>';
+    },
+    wire:function(root){
+      var f = root.querySelector("#benchframe");
+      if(f && window.BENCH_B64 && !f.srcdoc){
+        try { f.srcdoc = decodeURIComponent(escape(atob(window.BENCH_B64))); }
+        catch(e){ f.outerHTML = '<div class="empty"><b>Embedded view unavailable here</b>Use "Open full screen" above — the working bench lives there.</div>'; }
+      }
+    }
+  });
+
+  var bi = JOURNEY.indexOf("intake");
+  if(bi > -1 && JOURNEY.indexOf("bench") === -1) JOURNEY.splice(bi + 1, 0, "bench");
+})();
+</script>
