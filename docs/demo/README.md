@@ -19,6 +19,7 @@ reference for what gets built in `advisor-os`, not product code itself.
 | [`design-direction.html`](design-direction.html) | The design-direction document that preceded the demo: palette, type, layout principles, annotated screens. |
 | [`signet-dark.html`](signet-dark.html) | Matt's real Signet Notary working demo, reskinned to the Instinct dark palette. Embedded in the demo's Governance stop via base64 iframe. |
 | [`src/`](src/) | The demo's source layers + assembly script. Edit here, then reassemble. |
+| [`wesco-demo.html`](wesco-demo.html) | **Standalone enterprise governance demo** (2026-08-11): hand-written single file, *not* assembled from `src/` layers. Fictional Meridian Supply Co.; five guided stops (request chat with violation flag → human-vs-bot SoD screen with mitigating controls → notary sign-off → roster with leaver cascade → COSO/SOC 2 audit register). Built to send to the Wesco contact per [the build plan](../partners/wesco-demo-build-plan.md). |
 
 ## Live artifact URLs
 

@@ -133,7 +133,51 @@ approach; (2) the boss is "she" with "a ton of questions" — the brief's §2 ho
 table is the answer sheet, rehearse it on the prep call; (3) timeline unknown until Ryan's
 doc lands — Phase A is safe to start regardless.
 
-## 6 · Decisions needed from Matt
+## 6 · Status — standalone demo shipped 2026-08-11
+
+[`docs/demo/wesco-demo.html`](../demo/wesco-demo.html) covers items 1–7 and 9 of §3 in a
+single hand-written file (not assembled from the Instinct demo's layers): enterprise seed
+(Meridian Supply Co.), violation chat beat, human-vs-bot SoD screen with the
+mitigating-control path, privileged-creator twist, four-gate compression + notary signing,
+fleet roster with vendor chips / SOX-app filter / kill switches / leaver cascade, and the
+COSO / SOC 2-labelled register with stopwatch + evidence-packet export. Terminology is
+placeholder pending Ryan's use-case doc. Packageable: one file, fully offline.
+
+## 7 · The free MVP (Jake's give-to-get play) — recommendation
+
+Context: budget decision lands in 2–3 weeks; PwC SOX audit is active *now*; Ryan's stated
+pain is **visibility** ("I don't have visibility into those people that are asking… nothing
+that tracks it to this level"). The wedge should serve that pain before the budget exists.
+
+**Ship: the Non-Human Account Register + intake** — a deployable tool where agent/bot
+requests are logged (who's asking, for what, which of the 8 SOX apps, owner, runtime,
+expiry) and existing bots are inventoried, producing the audit-ready register and an
+evidence-packet export on demand.
+
+Why this and not the full compiler:
+
+- **Zero integrations required.** Anything that wants Saviynt/AD/ServiceNow API access
+  triggers Wesco's vendor-security review — months, and unwinnable for a free tool. A
+  register needs none; SoD pre-checks ride on **file imports** (Saviynt ruleset / user
+  entitlement CSV exports Ryan's team can already pull) — real checks, no connection.
+- **Client-side / tenant-resident by construction.** Built so data never leaves their
+  environment (local-first app or static deploy in their tenant) — the security-review
+  answer is "nothing to review."
+- **It serves the PwC audit this quarter.** The register *is* the artifact the auditors
+  are asking about (non-human account inventory, ownership, access). Ryan gets something
+  to show PwC before he has budget — that's the good-faith value.
+- **It seeds the paid product.** Every record entered is data the full Signet compiler
+  imports on day one of the paid engagement; switching vendors means abandoning their own
+  register.
+- **Guardrail (brief §4):** a free *tool* is fine; a free *pilot* is not — no internal
+  owner. Give the tool with a written scope, a named owner (Ryan), and an explicit
+  graduation path so it stays a wedge, not a support burden.
+
+Build shape, if approved: v0 = intake form + register + register/packet export +
+CSV-import SoD pre-check (requester entitlements vs requested scopes → violation flag).
+That last piece is the compiler's first real vertical slice, proven on their own data.
+
+## 8 · Decisions needed from Matt
 
 1. Approve the separate `wesco-demo.html` target (vs a seed toggle in the one demo).
 2. Name the fictional enterprise cast/company (placeholder: Meridian Supply Co.).
