@@ -1,11 +1,12 @@
 # Explainers — interactive figures for the thesis
 
-Two self-contained HTML explainers, authored by Matt (with Fable, in a separate session)
-as companion figures to the essays. Open either file in a browser; no build step.
+Self-contained HTML explainers, authored by Matt (with AI, in companion sessions) as
+figures to the essays. Open any file in a browser; no build step.
 
 | File | Figure | What it shows |
 |---|---|---|
 | [framework-dataflow.html](framework-dataflow.html) | Fig. 01 — System Schematic | How data flows through the frameworks: intake → BMC ("the save file") → terrain/inventory/routing/customer/wiring layers → Theory of Constraints (the conductor) → RACI + capability layer. Click any node to inspect what it reads, computes, and feeds. |
+| [framework-bench.html](framework-bench.html) | Fig. 01·B — The Framework Bench | Fig. 01 made *runnable*: each framework personified as an analyst agent with a voice, tools, and working documents; eight evidence buckets (interview templates + paste/upload, persisted); talk to any agent — replies grounded in the loaded evidence via live model calls — and a `[SATISFIED]` cascade wakes the agents downstream, ending in a handoff to the Agent Builder. The engagement's research-brief engine drawn as a bench of specialists ([ADR-0017](../adr/0017-framework-bench-agents-are-analyst-class.md)). |
 | [living-system.html](living-system.html) | Fig. 02 — Live Operation | The pipeline running continuously: events stream in (research, meetings, tickets), an agent classifies each against the frameworks, updates shared state, re-checks the constraint, and routes work to agents and humans — approval gates, attestation trail, and a constraint move mid-reel. |
 
 They pair with the essays: Fig. 01 is *"Nobody Has Written the Program"* drawn as a
@@ -22,6 +23,13 @@ lineage and pulse views (see the design discussion in the tracker / session note
   figure doesn't draw) are live only as the Pulse's eight-id **classification vocabulary**;
   no framework output is computed or stored. Execution is roadmap Phase 4. The figure's
   footer now says so; any embed must keep that disclosure — canonical wording in the ADR.
+  Fig. 01·B is the *conversational prototype* of execution (ADR-0007: prototype before
+  infrastructure) — its footer carries the prototype variant of the disclosure.
+- **Fig. 01·B's live chat needs the claude.ai artifact runtime.** The agent chat calls the
+  Anthropic API keylessly, which only the claude.ai artifact runtime proxies; anywhere else
+  (local file, this repo's pages, an embed) it degrades honestly — roster, buckets, and
+  templates all work, chat reports no model connection. Bucket storage falls back
+  `window.storage` → `localStorage` → in-memory.
 - **Amber usage predates the amber law.** Both figures use amber as a general accent
   (eyebrows, selection states, agent chips, stage numbers). In the Instinct design
   system amber is reserved for the binding constraint only — Fig. 02's constraint

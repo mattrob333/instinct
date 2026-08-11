@@ -49,7 +49,7 @@ Where everything stands, for anyone (human or agent) picking this up cold:
   (per-prospect funnel, ends at the paid diagnostic) creates the **Workspace** (per-client
   place, what the retainer buys), whose front door is the **Pulse**. Agent Builder is the
   advisor's bench, with a client requester-lens + in-house notary as the install-tier upsell
-  (the graduation path). ADRs run 0001–0016; CONTEXT.md carries the vocabulary.
+  (the graduation path). ADRs run 0001–0017; CONTEXT.md carries the vocabulary.
 - **Clickable demo:** [v5.8](docs/demo/README.md) — 12 stops in three rail groups, including
   the Pulse (stop 06) with its deterministic constraint-move reel. The demo is the acceptance
   spec for every product surface. Live artifact links in the demo README.

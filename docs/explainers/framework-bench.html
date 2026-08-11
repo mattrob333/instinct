@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Framework Bench — The Frameworks Are Alive Now</title>
+<style>
+  :root{
+    --bg:#0B0D10;
+    --panel:#101318;
+    --panel2:#171B24;
+    --line:#E8E6E1;
+    --dim:#6B7280;
+    --faint:#2A2F3A;
+    --amber:#FFB020;
+    --amber-dim:rgba(255,176,32,.13);
+    --ok:#7BC96F;
+    --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--line);font-family:var(--mono);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:linear-gradient(rgba(232,230,225,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(232,230,225,.025) 1px,transparent 1px);
+    background-size:48px 48px}
+  .wrap{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:0 20px 120px}
+
+  header{padding:52px 0 8px;border-bottom:1px solid var(--faint)}
+  .eyebrow{color:var(--amber);font-size:11px;letter-spacing:.22em;text-transform:uppercase}
+  h1{font-size:clamp(24px,4.2vw,38px);font-weight:600;margin:14px 0 10px;line-height:1.15}
+  .sub{color:var(--dim);max-width:74ch;font-size:13px}
+  .toprow{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center;margin:20px 0 26px}
+  .legend{display:flex;flex-wrap:wrap;gap:16px;font-size:11px;color:var(--dim)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .swatch{width:11px;height:11px;border:1px solid var(--line);display:inline-block}
+  .swatch.amber{background:var(--amber);border-color:var(--amber)}
+  .swatch.dashed{border-style:dashed;border-color:var(--amber)}
+
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:34px;align-items:start;margin-top:6px}
+  @media(max-width:920px){.layout{grid-template-columns:1fr}}
+
+  /* ---------- pipeline ---------- */
+  .pipeline{position:relative;padding-left:34px}
+  .pipeline::before{content:"";position:absolute;left:11px;top:24px;bottom:24px;width:2px;
+    background:repeating-linear-gradient(to bottom,var(--amber) 0 6px,transparent 6px 12px);opacity:.55}
+  .stage{margin:0 0 32px;position:relative}
+  .stage::before{content:attr(data-num);position:absolute;left:-34px;top:2px;width:22px;height:22px;
+    border:1px solid var(--amber);color:var(--amber);background:var(--bg);font-size:10px;
+    display:flex;align-items:center;justify-content:center}
+  .stage-title{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);margin-bottom:2px}
+  .stage-role{font-size:11px;color:var(--dim);margin-bottom:12px}
+  .nodes{display:flex;flex-wrap:wrap;gap:12px}
+
+  /* ---------- live intake ---------- */
+  .chips{display:flex;flex-wrap:wrap;gap:9px}
+  .chip{font-size:11px;font-weight:600;color:var(--line);border:1px solid var(--faint);padding:7px 12px;position:relative;
+    display:inline-flex;align-items:center;gap:8px;background:var(--panel);cursor:pointer;transition:border-color .15s}
+  .chip:hover{border-color:var(--dim)}
+  .chip.chip-sel{border-color:var(--amber);background:var(--amber-dim)}
+  .chip .count{color:var(--dim);font-size:10px;font-weight:400}
+  .intake-note{font-size:10px;color:var(--dim);margin-top:9px;letter-spacing:.06em}
+  .intake-note b{color:var(--amber);font-weight:600}
+  .chip .count{color:var(--dim);font-size:9px;letter-spacing:.1em;font-weight:400}
+  .chip .count.loaded{color:var(--ok)}
+
+  /* ---------- bucket editor ---------- */
+  .guide{font-size:12px;color:var(--line)}
+  .guide li{margin-bottom:4px}
+  .tmpl{background:var(--bg);border:1px dashed var(--faint);padding:10px 12px;font-size:11px;color:var(--dim);white-space:pre-wrap;max-height:170px;overflow-y:auto;scrollbar-width:thin}
+  .bucket-area{width:100%;min-height:130px;background:var(--bg);border:1px solid var(--faint);color:var(--line);
+    font-family:var(--mono);font-size:12px;line-height:1.5;padding:10px 12px;outline:none;resize:vertical}
+  .bucket-area:focus{border-color:var(--amber)}
+  .bucket-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+  .bucket-btns button,.bucket-btns label{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;padding:6px 12px;cursor:pointer;
+    background:transparent;border:1px solid var(--faint);color:var(--line)}
+  .bucket-btns button:hover,.bucket-btns label:hover{border-color:var(--amber);color:var(--amber)}
+  .bucket-btns .primary{border-color:var(--amber);color:var(--amber)}
+  .bucket-btns input[type=file]{display:none}
+  .bucket-status{font-size:10px;color:var(--dim);margin-top:7px;letter-spacing:.06em}
+  .bucket-status.ok{color:var(--ok)}
+
+  /* ---------- chat ---------- */
+  .chatToggle{margin-top:18px;width:100%;font-family:var(--mono);font-size:12px;letter-spacing:.08em;
+    background:var(--amber);color:#0B0D10;border:1px solid var(--amber);font-weight:600;padding:11px 14px;cursor:pointer}
+  .chatToggle:hover{background:transparent;color:var(--amber)}
+  .chat{margin:14px -22px -26px;border-top:1px solid var(--faint);background:var(--bg)}
+  .chat-msgs{max-height:420px;min-height:180px;overflow-y:auto;padding:20px 22px 12px;scrollbar-width:thin;scrollbar-color:var(--faint) transparent}
+  .msg{font-size:13px;margin-bottom:18px;line-height:1.65;white-space:pre-wrap}
+  .msg .who{font-size:9px;letter-spacing:.18em;display:block;margin-bottom:5px}
+  .msg.agent{padding:12px 14px;background:var(--panel);border:1px solid var(--faint);border-left:2px solid var(--amber)}
+  .msg.agent .who{color:var(--amber)}
+  .msg.user{padding:0 0 0 14px;color:var(--line);opacity:.9}
+  .msg.user .who{color:var(--dim)}
+  .msg.thinking{color:var(--dim);font-style:italic;padding-left:14px}
+  .chat-input{display:flex;border-top:1px solid var(--faint);background:var(--panel)}
+  .chat-input input{flex:1;background:transparent;border:none;color:var(--line);font-family:var(--mono);font-size:13px;padding:14px 16px;outline:none}
+  .chat-input input::placeholder{color:var(--dim)}
+  .chat-input button{font-family:var(--mono);font-size:11px;letter-spacing:.08em;background:transparent;border:none;border-left:1px solid var(--faint);color:var(--amber);padding:0 20px;cursor:pointer}
+  .chat-input button:hover{background:var(--amber-dim)}
+
+  /* ---------- agent nodes ---------- */
+  .node{background:var(--panel);border:1px solid var(--faint);padding:11px 14px;cursor:pointer;user-select:none;
+    transition:border-color .15s,background .15s,opacity .2s;position:relative;min-width:190px}
+  .node:hover{border-color:var(--dim)}
+  .node:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+  .node .n-top{display:flex;align-items:center;gap:9px}
+  .node .n-icon{width:26px;height:26px;flex:0 0 26px;display:flex;align-items:center;justify-content:center;
+    border:1px solid var(--faint);color:var(--amber);font-size:13px}
+  .node .n-name{font-size:13px;font-weight:600}
+  .node .n-out{font-size:10px;color:var(--dim);margin-top:5px}
+  .node .n-status{font-size:9px;letter-spacing:.14em;margin-top:6px;color:var(--dim)}
+  .node .n-status::before{content:"○ ";color:var(--dim)}
+  .node.online .n-status{color:var(--ok)}
+  .node.online .n-status::before{content:"● ";color:var(--ok)}
+  .node.standby{opacity:.55}
+  .node.waking{border-color:var(--amber);animation:wake 1s ease}
+  @keyframes wake{0%{background:rgba(255,176,32,.5);opacity:1}100%{background:var(--panel)}}
+  .chatToggle:disabled{background:transparent;color:var(--dim);border-color:var(--faint);cursor:default}
+  .msg.sys{color:var(--amber);font-size:11.5px;letter-spacing:.04em;border:1px dashed var(--amber);background:var(--amber-dim);padding:9px 12px}
+
+  .node.selected{border-color:var(--amber);background:var(--amber-dim)}
+  .node.selected::after{content:"● SELECTED";position:absolute;top:-8px;right:8px;font-size:9px;color:var(--amber);background:var(--bg);padding:0 5px;letter-spacing:.12em}
+  .node.is-source{border-color:var(--line)}
+  .node.is-source::after{content:"▼ SUPPLIES";position:absolute;top:-8px;right:8px;font-size:9px;color:var(--line);background:var(--bg);padding:0 5px;letter-spacing:.12em}
+  .node.is-dest{border-style:dashed;border-color:var(--amber)}
+  .node.is-dest::after{content:"▲ ENABLED";position:absolute;top:-8px;right:8px;font-size:9px;color:var(--amber);background:var(--bg);padding:0 5px;letter-spacing:.12em}
+  .node.dimmed{opacity:.32}
+
+  .loopback{margin-top:-4px;padding:12px 14px;border:1px dashed var(--amber);color:var(--amber);font-size:11px;letter-spacing:.06em;background:var(--panel)}
+
+  /* ---------- inspector / agent card ---------- */
+  .inspector{position:sticky;top:18px;background:var(--panel);border:1px solid var(--faint);padding:0;min-height:460px;max-height:calc(100vh - 36px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--faint) transparent}
+  .inspector.chatting{height:calc(100vh - 36px);display:flex;flex-direction:column;overflow:hidden}
+  .inspector.chatting .i-pad{display:flex;flex-direction:column;flex:1;min-height:0}
+  .inspector.chatting .chat{display:flex;flex-direction:column;flex:1;min-height:0}
+  .inspector.chatting .chat-msgs{flex:1;max-height:none}
+  @media(max-width:920px){.inspector{position:static;min-height:0;max-height:none}.inspector.chatting{height:78vh}}
+  .i-pad{padding:20px 22px 26px}
+  .i-empty{color:var(--dim);font-size:12px}
+  .agent-head{background:var(--panel2);border-bottom:1px solid var(--faint);padding:18px 22px;display:flex;gap:14px;align-items:flex-start}
+  .agent-icon{width:44px;height:44px;flex:0 0 44px;border:1px solid var(--amber);color:var(--amber);
+    display:flex;align-items:center;justify-content:center;font-size:20px}
+  .i-stage{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+  .i-name{font-size:19px;font-weight:600;margin:3px 0 2px}
+  .i-role{font-size:11px;color:var(--amber)}
+  .agent-badge{margin-left:auto;font-size:9px;letter-spacing:.16em;color:var(--ok);border:1px solid var(--ok);padding:2px 8px;white-space:nowrap}
+  .voice{margin:16px 0 0;border-left:2px solid var(--amber);background:var(--amber-dim);padding:10px 12px;font-size:12.5px;font-style:italic}
+  .voice::before{content:"“"}.voice::after{content:"”"}
+  .i-sec{margin-top:15px;border-top:1px solid var(--faint);padding-top:11px}
+  .i-label{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);margin-bottom:7px}
+  .i-sec ul{list-style:none}
+  .i-sec li{font-size:12px;padding:2px 0 2px 16px;position:relative}
+  .i-sec li::before{content:"—";position:absolute;left:0;color:var(--dim)}
+  .i-sec li .src{color:var(--dim)}
+  .toolchips{display:flex;flex-wrap:wrap;gap:6px}
+  .toolchips span{font-size:10.5px;border:1px solid var(--faint);color:var(--line);padding:3px 9px;background:var(--panel2)}
+  .toolchips span::before{content:"⌁ ";color:var(--amber)}
+  .docchips{display:flex;flex-wrap:wrap;gap:6px}
+  .docchips span{font-size:10.5px;border:1px dashed var(--faint);color:var(--dim);padding:3px 9px}
+  .docchips span::before{content:"▤ ";color:var(--dim)}
+  .i-insight{font-size:12.5px;border-left:2px solid var(--amber);padding:8px 0 8px 12px;background:var(--amber-dim)}
+  .i-feeds{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+  .i-feeds button{font-family:var(--mono);font-size:11px;color:var(--amber);background:transparent;border:1px solid var(--amber);padding:4px 10px;cursor:pointer}
+  .i-feeds button:hover{background:var(--amber-dim)}
+  .i-feeds .terminal{color:var(--dim);border:1px solid var(--faint);padding:4px 10px;font-size:11px}
+  .i-close{margin:20px 0 0;font-size:11px;color:var(--dim);background:none;border:none;cursor:pointer;font-family:var(--mono);text-decoration:underline}
+
+  footer{margin-top:64px;border-top:1px solid var(--faint);padding-top:15px;color:var(--dim);font-size:11px;max-width:80ch}
+  footer b{color:var(--amber);font-weight:600}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Fig. 01·B — The Framework Bench</div>
+  <h1>The Frameworks Are Alive Now</h1>
+  <p class="sub">These used to be posterboard in a consultant's office. Run as code, each framework becomes a teammate: an agent with its own expertise, its own tools, its own working documents — reading from shared state, writing back to it, and waking the agents downstream. Select one to meet it, then open a line and talk to it directly.</p>
+  <div class="toprow">
+    <div class="legend">
+      <span><i class="swatch amber"></i>selected agent</span>
+      <span><i class="swatch"></i>▼ supplies — its data flows down into the selection</span>
+      <span><i class="swatch dashed"></i>▲ enabled — unlocked by the selection above</span>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <main class="pipeline" id="pipeline"></main>
+
+  <aside class="inspector" id="inspector" aria-live="polite">
+    <div class="i-pad i-empty" id="emptyState">
+      <div class="i-label">Agent Card</div>
+      <p style="margin-top:8px">No agent selected.</p>
+      <p style="margin-top:8px">Click any framework to meet the agent behind it — its expertise, the tools it calls, the documents it keeps, and the agents it wakes downstream. Then talk to it directly.</p>
+      <p style="margin-top:8px;color:var(--amber)">The intake sources up top are clickable too — each one tells you what it carries and who reads it.</p>
+    </div>
+  </aside>
+</div>
+
+<footer>
+  <b>Why this matters:</b> nothing here is filled out by hand. Intake streams in continuously, the Canvas agent structures it into shared state, and every agent downstream wakes when its inputs exist — terrain readers, moat scorers, corpus listeners, the conductor, the dispatcher. One evidence base, fifteen specialists, zero blank worksheets.
+  <span style="display:block;margin-top:12px"><b>Status:</b> working prototype — these agents run at conversation fidelity against the evidence you load. In the product today, frameworks classify Pulse events; typed framework execution into the company model is roadmap Phase 4 (ADR-0016).</span>
+</footer>
+</div>
+
+<script>
+/* storage: window.storage (claude.ai artifact runtime) -> localStorage -> in-memory (sandboxed iframe) */
+if(!window.storage){
+  const mem={};let ls=null;
+  try{ls=window.localStorage;ls.setItem("__fb","1");ls.removeItem("__fb");}catch(e){ls=null;}
+  window.storage={
+    get:async k=>{const v=ls?ls.getItem("fb:"+k):(k in mem?mem[k]:null);return v==null?null:{value:v};},
+    set:async(k,v)=>{if(ls)ls.setItem("fb:"+k,v);else mem[k]=v;}
+  };
+}
+const INTAKE=[
+ {name:"Leadership interviews",
+  desc:"Structured conversations with the exec team — usually your point of contact, ideally the CEO. Where the conflicting answers about what the business is get captured and reconciled.",
+  from:"Run it live in your client interview, or hand them the template to fill (or have an AI that knows their business fill it, then paste it back).",
+  guide:["Interview your point of contact — CEO if you can get them","Ask each question below verbatim, capture answers in their words","If two leaders answer differently, record BOTH answers — the disagreement is data","20–30 minutes is enough for a first pass"],
+  template:`LEADERSHIP INTERVIEW — {company} — {name, title} — {date}
+
+1. In one paragraph: what does this business do, and for whom?
+2. Who are your 2–3 real customer segments? Which one pays the bills?
+3. Why do customers pick you over the alternative? (their words, not the website's)
+4. How does money actually come in? (streams, rough % each)
+5. What are the 3 resources/capabilities you could not operate without?
+6. Who are your critical partners/suppliers?
+7. What is the single biggest thing limiting growth right now?
+8. What are the 12-month goals, in priority order?
+9. What is broken internally that everyone knows about and nobody fixes?
+10. If a competitor wanted to kill you, what would they attack?`,
+  readers:["bmc"]},
+
+ {name:"CRM / win-loss data",
+  desc:"Every deal, its outcome, and the stated reason. Buyer power, switching behavior, and lost-deal patterns live here.",
+  from:"Lightweight now: paste a recent deal list. Full version later: live CRM sync (HubSpot/Salesforce API).",
+  guide:["Ask the client to export or paste their last 20–30 closed deals","Won AND lost — the lost ones carry most of the signal","The 'reason' column matters more than the amount","No CRM? Have sales leadership reconstruct it from memory — imperfect beats empty"],
+  template:`DEAL LOG — {company}
+
+Format, one per line:
+[WON/LOST] | {deal name} | {approx value} | {reason in one sentence}
+
+Example:
+LOST | Acme Corp | $48k | chose incumbent, cited 6-week onboarding
+WON  | Basin Mfg | $62k | referral, needed audit trail for compliance`,
+  readers:["bmc","fiveforces","jtbd"]},
+
+ {name:"Ledger & financials",
+  desc:"Revenue concentration, cost structure, and where money actually goes versus where the strategy says it goes.",
+  from:"Lightweight now: summary numbers from the client's bookkeeper or last close. Full version later: accounting-system feed.",
+  guide:["No statements needed for a first pass — rough percentages work","Revenue concentration is the key number: top customer, top 5 customers","Ask where the money goes: top 5 cost lines","Flag anything leadership was surprised by when they looked"],
+  template:`FINANCIAL SNAPSHOT — {company} — trailing 12 months
+
+Revenue streams and rough % of total:
+- {stream}: {%}
+Top customer as % of revenue: {%}
+Top 5 customers as % of revenue: {%}
+Top 5 cost lines and rough % of spend:
+- {cost}: {%}
+Gross margin (rough): {%}
+Anything surprising when you pulled these numbers: {notes}`,
+  readers:["bmc","fiveforces","threehorizons","bsc"]},
+
+ {name:"Contracts",
+  desc:"Terms, switching costs, supplier alternatives, and lock-in — the fine print that sets real bargaining power.",
+  from:"Lightweight now: a summary of key customer and supplier agreements. Full version later: contract-repo parsing.",
+  guide:["Ask for the SHAPE of agreements, not the documents","Customer side: term length, auto-renew, cancellation notice, price-lock","Supplier side: who could you not replace in 90 days?","Exclusivity or minimum commitments anywhere? That's power data"],
+  template:`CONTRACT SUMMARY — {company}
+
+CUSTOMER AGREEMENTS (typical):
+Term length: | Auto-renew: | Cancellation notice: | Price protection:
+Any customer with non-standard leverage: {who/what}
+
+SUPPLIER AGREEMENTS:
+Suppliers you could not replace in 90 days: {list}
+Exclusivity or minimum commitments: {list}
+Contracts expiring in next 6 months worth knowing about: {list}`,
+  readers:["bmc","fiveforces"]},
+
+ {name:"Support tickets",
+  desc:"The unfiltered record of where the product fails people. Must-be defects and recurring pains, with frequency attached.",
+  from:"Lightweight now: paste representative tickets or the support lead's top-themes list. Full version later: helpdesk sync.",
+  guide:["Ask the support lead for the top 10 recurring themes with rough counts","Paste 10–20 verbatim tickets if you can — the customer's own words matter","Include what happens after: resolved, workaround, or ignored"],
+  template:`SUPPORT THEMES — {company} — last 90 days
+
+Format:
+{theme} | rough count | typical customer wording | current handling
+
+Then paste 10–20 representative raw tickets below:
+---`,
+  readers:["jtbd","vpc","bsc"]},
+
+ {name:"Call transcripts",
+  desc:"Thousands of customer interviews the company ran without noticing. Jobs, pains, and gains in the customer's own words.",
+  from:"Lightweight now: paste transcripts from their call recorder (Fireflies, Gong, Zoom). Full version later: auto-sync.",
+  guide:["Ask if they record sales or CS calls — most do and forget","5–10 transcripts is a real corpus for a first pass","Prioritize: discovery calls, lost-deal debriefs, churned-customer calls","Raw and unedited beats summarized"],
+  template:`CALL TRANSCRIPTS — {company}
+
+For each, a header then the raw transcript:
+=== CALL: {type: discovery/demo/churn/support} | {date} | {who} ===
+{paste transcript}`,
+  readers:["jtbd","vpc"]},
+
+ {name:"Org chart & roles",
+  desc:"Who reports to whom, who owns what, and how decisions actually route. The raw material of accountability — and of delegation once agents start working.",
+  from:"Fill it in directly — this one takes ten minutes with your point of contact.",
+  guide:["Walk the org top-down with your contact","For each person: role, what they actually own (not the title), and reporting line","Note where decisions stall — that's routing data","Flag roles that exist on paper but not in practice"],
+  template:`ORG CHART — {company}
+
+Format, one per line:
+{name} | {title} | reports to | actually owns | notes
+
+Example:
+J. Rivera | Ops Director | CEO | scheduling, vendor mgmt, de-facto IT | decision bottleneck for anything >$5k
+
+Where do decisions stall most often: {notes}`,
+  readers:["bmc","sevens","raci"]},
+
+ {name:"Market & competitor signals",
+  desc:"Funding rounds, job postings, pricing moves, regulation, tech curves — the outside world, streaming in.",
+  from:"Lightweight now: their URL, named competitors, and what they know. Full version later: a research agent takes the URL and builds this feed automatically.",
+  guide:["Start with their website URL and 3–5 competitors they actually lose to","Ask: who do you lose deals to, who do you never see but fear","Note any pricing moves, new entrants, or regulation they've mentioned","This bucket is first in line for automation — minimal manual effort here"],
+  template:`MARKET SNAPSHOT — {company}
+
+Company URL: {url}
+Competitors we lose to: {list}
+Competitors we fear but rarely see: {list}
+Recent market moves worth knowing (funding, pricing, regulation, tech): {notes}
+Where does the client think the market is going in 24 months: {notes}`,
+  readers:["fiveforces","pestle","vrio","blueocean"]}
+];
+
+const STAGES=[
+  {num:"01",key:"state",title:"The Save File",role:"Decompose the business into structured state"},
+  {num:"02",key:"terrain",title:"Terrain",role:"Read the market and the macro environment"},
+  {num:"03",key:"inventory",title:"The Honest Mirror",role:"Score what you actually have"},
+  {num:"04",key:"routing",title:"Routing",role:"Choose the growth line"},
+  {num:"05",key:"customer",title:"The Customer Layer",role:"Find the jobs, gaps, and build order"},
+  {num:"06",key:"wiring",title:"Wiring",role:"Bind strategy to live measures and the org"},
+  {num:"07",key:"conductor",title:"The Conductor",role:"Select the one thing that matters now"},
+  {num:"08",key:"delegate",title:"Delegation",role:"Route work to humans and agents"}
+];
+
+const FW={
+ bmc:{stage:"state",icon:"▦",name:"Business Model Canvas",role:"The Cartographer",out:"9-box shared state",
+  voice:"Before anyone optimizes anything, I draw the map. Nine boxes, one agreed truth. The arguments I start are the valuable part.",
+  tools:["interview_leadership()","parse_contracts()","read_ledger()","reconcile_answers()"],
+  docs:["canvas.state","reconciliation-log","disagreement-register"],
+  reads:[["All intake sources","interviews, ledger, contracts, CRM, org chart"],["Leadership's five conflicting answers","reconciled into one"]],
+  insight:"One agreed, machine-readable model of what the business actually is — plus the leadership disagreements surfaced while reconciling it.",
+  feeds:["fiveforces","pestle","swot","vrio","vpc","sevens","bsc"]},
+
+ fiveforces:{stage:"terrain",icon:"⬠",name:"Porter's Five Forces",role:"The Terrain Scout",out:"5 force scores + dominant pressure",
+  voice:"I don't care how good your product is. I care who has the power in this market, and I check five dials to find out. Continuously.",
+  tools:["scan_market_signals()","compute_concentration()","parse_win_loss()","watch_entrants()"],
+  docs:["force-dials.state","entrant-watchlist","power-map"],
+  reads:[["Customer concentration","ledger, CRM"],["Switching costs & contract terms","contracts"],["Win/loss reasons","CRM"],["Entrant & substitute signals","market intel, funding news"]],
+  insight:"How hard it is to make money here right now, and where the power sits — a live terrain reading, not an annual photograph.",
+  feeds:["swot","ansoff","blueocean"]},
+
+ pestle:{stage:"terrain",icon:"☂",name:"PESTLE",role:"The Weather Station",out:"tagged macro opportunities & threats",
+  voice:"Terrain is one thing. I watch the weather above it — regulation, rates, technology curves. The storms nobody inside the building can see forming.",
+  tools:["monitor_regulation()","track_rates()","scan_tech_curves()","tag_exposure()"],
+  docs:["macro-radar.state","exposure-tags","horizon-alerts"],
+  reads:[["Regulatory & political signals","market intel"],["Economic indicators","rates, spend data"],["Technology & legal shifts","market intel"]],
+  insight:"Which macro systems are moving toward you or away — the forces no internal analysis can see.",
+  feeds:["swot","threehorizons"]},
+
+ swot:{stage:"inventory",icon:"⊞",name:"SWOT → TOWS",role:"The Option Generator",out:"strategy candidates (SO/ST/WO/WT)",
+  voice:"Everyone knows my four quadrants. Almost nobody does the second half — crossing them. That's where the actual strategies fall out.",
+  tools:["gather_quadrants()","cross_matrix()","test_against_terrain()","rank_candidates()"],
+  docs:["quadrants.state","tows-matrix","candidate-slate"],
+  reads:[["Strengths & weaknesses","Canvas resources and activities"],["Opportunities & threats","Five Forces + PESTLE outputs"]],
+  insight:"A generated slate of concrete strategy options — combinations tested against terrain data, not a sticky-note brainstorm.",
+  feeds:["ansoff","toc"]},
+
+ vrio:{stage:"inventory",icon:"◈",name:"VRIO",role:"The Moat Inspector",out:"defensible-advantage shortlist",
+  voice:"I run your proudest capabilities through four gates, and I have no career to protect. The list that survives is short. It's also the truth.",
+  tools:["inventory_capabilities()","scan_competitors()","score_four_gates()","flag_beliefs()"],
+  docs:["gate-scores.state","moat-shortlist","uncomfortable-list"],
+  reads:[["Capability inventory","Canvas key resources & activities"],["Competitor observables","market intel, public data"]],
+  insight:"What's actually defensible versus what merely feels special — the only honest input to a growth strategy.",
+  feeds:["ansoff","blueocean","toc"]},
+
+ ansoff:{stage:"routing",icon:"⊕",name:"Ansoff Matrix",role:"The Route Setter",out:"growth vector + risk profile",
+  voice:"Four ways to grow, four very different odds. I do the expected-value math so you place the bet on purpose instead of by drift.",
+  tools:["load_moat_shortlist()","load_terrain()","compute_quadrant_ev()","state_assumptions()"],
+  docs:["growth-vector.state","risk-profile","assumption-register"],
+  reads:[["Defensible advantages","VRIO shortlist"],["Terrain pressure","Five Forces"],["Strategy candidates","TOWS"]],
+  insight:"Which growth bet the evidence supports — and what would have to be true for a riskier quadrant to make sense.",
+  feeds:["threehorizons","toc"]},
+
+ threehorizons:{stage:"routing",icon:"≋",name:"Three Horizons",role:"The Portfolio Warden",out:"time-phased allocation view",
+  voice:"I count where the money, people, and attention actually go — H1, H2, H3 — and compare it to what the strategy claims. The gap is usually embarrassing.",
+  tools:["read_allocation()","classify_initiatives()","compare_to_strategy()","flag_starvation()"],
+  docs:["allocation.state","horizon-map","starvation-alerts"],
+  reads:[["Chosen growth vector","Ansoff"],["Macro trajectories","PESTLE"],["Actual resource allocation","ledger, org data"]],
+  insight:"Whether you're starving the future to feed the measurable present — the cash cow with no calves, caught early.",
+  feeds:["bsc","toc"]},
+
+ blueocean:{stage:"routing",icon:"≈",name:"Blue Ocean / ERRC",role:"The Map Redrawer",out:"candidate value curves",
+  voice:"Everyone else helps you fight for the market that exists. I search for the version of the market where you don't have to fight at all.",
+  tools:["map_factor_space()","run_errc_search()","draw_value_curves()","test_feasibility()"],
+  docs:["factor-space.state","value-curve-candidates","errc-grid"],
+  reads:[["Competitive factor space","Five Forces, market intel"],["Defensible capabilities","VRIO"]],
+  insight:"Alternative maps — ways to redraw the market's boundaries instead of competing inside them.",
+  feeds:["kano","toc"]},
+
+ jtbd:{stage:"customer",icon:"◎",name:"Jobs To Be Done",role:"The Listener",out:"ranked jobs, pains, gains — with receipts",
+  voice:"Your company already ran thousands of customer interviews. They're in the calls, the tickets, the churn notes. Nobody read them. I read all of them.",
+  tools:["ingest_call_corpus()","mine_tickets()","extract_jobs()","weigh_pain_intensity()"],
+  docs:["jobs-ledger.state","pain-rankings","receipt-index"],
+  reads:[["Every sales call & transcript","recorded corpus"],["Support tickets","full history"],["Churn surveys & lost-deal notes","CRM"]],
+  insight:"What progress customers actually hire you for — from the whole corpus, not the eight interviews that confirmed the roadmap.",
+  feeds:["vpc"]},
+
+ vpc:{stage:"customer",icon:"⇄",name:"Value Proposition Canvas",role:"The Fit Mapper",out:"gap list: unmet jobs vs. current offer",
+  voice:"I hold what customers hire you for in one hand and what you actually ship in the other. The mismatches glow. I hand them over as a list, not an opinion.",
+  tools:["load_jobs_ledger()","load_current_offer()","map_fit()","extract_gaps()"],
+  docs:["fit-map.state","gap-list","orphaned-features"],
+  reads:[["Ranked jobs, pains, gains","JTBD"],["Current offer","Canvas value propositions"]],
+  insight:"The gaps between what customers hire you for and what you ship — pains unrelieved, gain creators nobody asked for.",
+  feeds:["kano"]},
+
+ kano:{stage:"customer",icon:"✦",name:"Kano Model",role:"The Build Sequencer",out:"prioritized build order",
+  voice:"Loud isn't the same as important. I sort must-be from performance from delighter, with evidence attached, so you build what moves the needle.",
+  tools:["load_gap_list()","classify_satisfaction_impact()","weigh_evidence()","emit_build_order()"],
+  docs:["kano-classes.state","build-order","evidence-weights"],
+  reads:[["Gap list","Value Proposition Canvas"],["Evidence weights","JTBD corpus"],["Value-curve candidates","Blue Ocean"]],
+  insight:"The difference between building what's loud and building what matters — a build order with reasons attached.",
+  feeds:["bsc","toc"]},
+
+ sevens:{stage:"wiring",icon:"⬡",name:"McKinsey 7S",role:"The Friction Finder",out:"7 alignment gap scores",
+  voice:"Correct strategies die quietly all the time. I find where the org will silently vote no — the comp plan, the missing skills, the old routing.",
+  tools:["read_org_chart()","parse_comp_plans()","audit_skills()","score_alignment()"],
+  docs:["alignment-gaps.state","silent-no-register","change-load-map"],
+  reads:[["The chosen strategy","routing layer outputs"],["Structure, systems, staff, skills","org chart, comp plans, process docs"]],
+  insight:"Where the organization will resist without ever saying so — seven gap scores that explain why the ship isn't turning.",
+  feeds:["toc","raci"]},
+
+ bsc:{stage:"wiring",icon:"▣",name:"Balanced Scorecard / OKRs",role:"The Memory Keeper",out:"live strategy state — shared memory",
+  voice:"I refuse to be a document. Every measure I hold is wired to its source system. When a key result stops moving, I say so in week three, not week thirteen.",
+  tools:["bind_measures_to_sources()","cascade_okrs()","watch_movement()","flag_stalls()"],
+  docs:["scorecard.state","okr-tree","stall-alerts"],
+  reads:[["Objectives & measures","strategy + Kano build order + Horizons allocation"],["Live numbers","ledger, CRM, ticket queue, pipeline — bound, never hand-carried"]],
+  insight:"Strategy as state the business writes to — the shared memory every other agent reads.",
+  feeds:["toc"]},
+
+ toc:{stage:"conductor",icon:"◉",name:"Theory of Constraints",role:"The Conductor",out:"THE constraint + ranked interventions",
+  voice:"The others hand me a hundred true things. I answer the only question they can't: which one matters right now. Everything else waits. That's not rudeness. That's throughput.",
+  tools:["read_all_findings()","locate_constraint()","rank_by_throughput_effect()","resequence_on_move()"],
+  docs:["constraint.state","intervention-queue","resequence-log"],
+  reads:[["Every finding upstream","all agents via shared state"],["Live throughput data","Balanced Scorecard"]],
+  insight:"Improvement anywhere except the constraint is an illusion. The constraint chooses the roadmap — and when it moves, I re-sequence everything.",
+  feeds:["raci"]},
+
+ raci:{stage:"delegate",icon:"⛬",name:"RACI + Capability Layer",role:"The Dispatcher",out:"routed, governed, attested work",
+  voice:"I hand out the work — agents inside enumerated boundaries, humans holding accountability, gates where judgment is required. And I write everything down as I go. The auditor gets an export, not archaeology.",
+  tools:["route_task()","check_capability_envelope()","open_approval_gate()","write_attestation()"],
+  docs:["task-routes.state","capability-envelopes","attestation-ledger"],
+  reads:[["Ranked interventions","Theory of Constraints"],["Org roles & authority","org chart, 7S"],["Agent capability grants","enumerated scopes"]],
+  insight:"Enumerated powers for agents, human authority above machine authority, published standards instead of discretion — evidence as an export.",
+  feeds:[]}
+};
+
+const ORDER=["bmc","fiveforces","pestle","swot","vrio","ansoff","threehorizons","blueocean","jtbd","vpc","kano","sevens","bsc","toc","raci"];
+const SOURCES={};ORDER.forEach(k=>SOURCES[k]=[]);ORDER.forEach(k=>FW[k].feeds.forEach(f=>SOURCES[f].push(k)));
+
+const pipeline=document.getElementById("pipeline");
+const inspector=document.getElementById("inspector");
+let selected=null;
+
+function buildPipeline(){
+  let html=`
+  <section class="stage" data-num="00">
+    <div class="stage-title">Live Intake</div>
+    <div class="stage-role">The evidence buckets every agent reads from — click one to see what it needs and load it</div>
+    <div class="chips" id="intakeChips">
+      ${INTAKE.map((c,i)=>`<span class="chip" tabindex="0" role="button" data-src="${i}">${c.name} <span class="count" id="bstate${i}">EMPTY</span></span>`).join("")}
+    </div>
+    <div class="intake-note"><b>THE BUCKETS ARE REAL</b> — load what you have, in any order. Agents run on partial evidence and ask for what's missing. The Cartographer starts online; satisfy it and it wakes the rest.</div>
+  </section>`;
+  STAGES.forEach(s=>{
+    const nodes=ORDER.filter(k=>FW[k].stage===s.key);
+    html+=`
+    <section class="stage" data-num="${s.num}">
+      <div class="stage-title">${s.title}</div>
+      <div class="stage-role">${s.role}</div>
+      <div class="nodes">
+        ${nodes.map(k=>`
+        <div class="node" tabindex="0" role="button" aria-pressed="false" data-key="${k}">
+          <div class="n-top"><span class="n-icon">${FW[k].icon}</span><span class="n-name">${FW[k].name}</span></div>
+          <div class="n-out">→ ${FW[k].out}</div>
+          <div class="n-status" data-status>STANDBY</div>
+        </div>`).join("")}
+      </div>
+    </section>`;
+  });
+  html+=`<div class="loopback">↺ FEEDBACK — execution results write back to shared state · constraint moves · the loop runs again</div>`;
+  pipeline.innerHTML=html;
+  pipeline.querySelectorAll(".node").forEach(n=>{
+    n.addEventListener("click",()=>select(n.dataset.key));
+    n.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select(n.dataset.key);}});
+  });
+  pipeline.querySelectorAll(".chip").forEach(c=>{
+    c.addEventListener("click",()=>selectSource(+c.dataset.src));
+    c.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectSource(+c.dataset.src);}});
+  });
+}
+
+/* ---- activation: only the Cartographer starts online ---- */
+const activeSet=new Set(["bmc"]);
+async function initActivation(){
+  try{
+    const r=await window.storage.get("activation");
+    if(r&&r.value)JSON.parse(r.value).forEach(k=>activeSet.add(k));
+  }catch(e){/* fresh start */}
+  applyActivation();
+}
+async function persistActivation(){
+  try{await window.storage.set("activation",JSON.stringify([...activeSet]));}catch(e){}
+}
+function applyActivation(wakeKeys=[]){
+  pipeline.querySelectorAll(".node").forEach(n=>{
+    const k=n.dataset.key;
+    const on=activeSet.has(k);
+    n.classList.toggle("online",on);
+    n.classList.toggle("standby",!on);
+    const st=n.querySelector("[data-status]");
+    if(st)st.textContent=on?"ONLINE":"STANDBY";
+    if(wakeKeys.includes(k)){
+      n.classList.remove("standby");n.classList.add("waking");
+      setTimeout(()=>n.classList.remove("waking"),1000);
+    }
+  });
+}
+function activateFeeds(key){
+  const newly=FW[key].feeds.filter(f=>!activeSet.has(f));
+  newly.forEach(f=>activeSet.add(f));
+  if(newly.length){persistActivation();applyActivation(newly);}
+  return newly;
+}
+
+/* ---- buckets: persistent evidence storage ---- */
+const bucketCache={};
+async function loadBucket(i){
+  if(bucketCache[i]!==undefined)return bucketCache[i];
+  try{const r=await window.storage.get("bucket:"+i);bucketCache[i]=r?r.value:"";}
+  catch(e){bucketCache[i]=bucketCache[i]||"";}
+  return bucketCache[i];
+}
+async function saveBucket(i,text){
+  bucketCache[i]=text;
+  try{await window.storage.set("bucket:"+i,text);}catch(e){/* in-memory fallback */}
+  refreshChipState(i);
+}
+function refreshChipState(i){
+  const el=document.getElementById("bstate"+i);
+  if(!el)return;
+  const v=bucketCache[i];
+  const loaded=v&&v.trim().length>0;
+  el.textContent=loaded?"● LOADED":"EMPTY";
+  el.classList.toggle("loaded",loaded);
+}
+async function initBuckets(){
+  for(let i=0;i<INTAKE.length;i++){await loadBucket(i);refreshChipState(i);}
+}
+
+/* ---- intake source cards ---- */
+let selectedSource=null;
+async function selectSource(i){
+  selectedSource=(selectedSource===i)?null:i;
+  selected=null;paint();
+  document.querySelectorAll(".chip").forEach((c,ci)=>c.classList.toggle("chip-sel",ci===selectedSource));
+  if(selectedSource===null){renderInspector();return;}
+  const s=INTAKE[selectedSource];
+  const existing=await loadBucket(selectedSource);
+  inspector.classList.remove("chatting");
+  inspector.innerHTML=`
+    <div class="agent-head">
+      <div class="agent-icon">▤</div>
+      <div>
+        <div class="i-stage">Stage 00 · Live Intake</div>
+        <div class="i-name">${s.name}</div>
+        <div class="i-role">Evidence bucket</div>
+      </div>
+    </div>
+    <div class="i-pad">
+      <div class="i-sec" style="border-top:none;padding-top:0;margin-top:0">
+        <div class="i-label">What it carries</div>
+        <p style="font-size:12.5px">${s.desc}</p>
+        <p style="font-size:11.5px;color:var(--dim);margin-top:6px">${s.from}</p>
+      </div>
+      <div class="i-sec">
+        <div class="i-label">How to get it — client interview guide</div>
+        <ul class="guide">${s.guide.map(g=>`<li>${g}</li>`).join("")}</ul>
+      </div>
+      <div class="i-sec">
+        <div class="i-label">Template</div>
+        <div class="tmpl">${s.template.replace(/</g,"&lt;")}</div>
+        <div class="bucket-btns"><button id="copyTmpl">⧉ COPY TEMPLATE</button></div>
+      </div>
+      <div class="i-sec">
+        <div class="i-label">Bucket contents ${existing.trim()?'<span style="color:var(--ok)">· loaded</span>':'<span style="color:var(--dim)">· empty</span>'}</div>
+        <textarea class="bucket-area" id="bucketArea" placeholder="Paste the filled template, transcripts, or raw evidence here…">${existing.replace(/</g,"&lt;")}</textarea>
+        <div class="bucket-btns">
+          <button class="primary" id="bucketSave">▸ SAVE TO BUCKET</button>
+          <label for="bucketFile">▤ UPLOAD .TXT / .MD<input type="file" id="bucketFile" accept=".txt,.md,.csv,.json" multiple></label>
+          <button id="bucketClear">✕ CLEAR</button>
+        </div>
+        <div class="bucket-status" id="bucketStatus">Saved evidence persists — the agents below read it when you chat.</div>
+      </div>
+      <div class="i-sec">
+        <div class="i-label">Read by these agents</div>
+        <div class="i-feeds">${s.readers.map(r=>`<button data-goto="${r}">${FW[r].icon} ${FW[r].name}</button>`).join("")}</div>
+      </div>
+      <button class="i-close">clear selection</button>
+    </div>`;
+  const area=document.getElementById("bucketArea");
+  const status=document.getElementById("bucketStatus");
+  document.getElementById("copyTmpl").addEventListener("click",()=>{
+    navigator.clipboard.writeText(s.template).then(()=>{status.textContent="Template copied — fill it in (or hand it to an AI that knows the business) and paste it back.";status.className="bucket-status ok";});
+  });
+  document.getElementById("bucketSave").addEventListener("click",async()=>{
+    await saveBucket(selectedSource,area.value);
+    status.textContent="Saved. "+s.readers.map(r=>FW[r].role).join(", ")+" will read this when you talk to them.";
+    status.className="bucket-status ok";
+  });
+  document.getElementById("bucketClear").addEventListener("click",async()=>{
+    area.value="";await saveBucket(selectedSource,"");
+    status.textContent="Bucket cleared.";status.className="bucket-status";
+  });
+  document.getElementById("bucketFile").addEventListener("change",async e=>{
+    const files=[...e.target.files];
+    for(const file of files){
+      const text=await file.text();
+      area.value+=(area.value.trim()?"\n\n":"")+`=== FILE: ${file.name} ===\n`+text;
+    }
+    await saveBucket(selectedSource,area.value);
+    status.textContent=files.length+" file(s) loaded and saved to the bucket.";
+    status.className="bucket-status ok";
+  });
+  inspector.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>{selectSource(selectedSource);select(b.dataset.goto);}));
+  inspector.querySelector(".i-close").addEventListener("click",()=>selectSource(selectedSource));
+  if(window.innerWidth<=920)inspector.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+/* ---- selection ---- */
+function select(key){
+  if(selectedSource!==null){selectedSource=null;document.querySelectorAll(".chip").forEach(c=>c.classList.remove("chip-sel"));}
+  selected=(selected===key)?null:key;
+  paint();renderInspector();
+  if(selected&&window.innerWidth<=920){inspector.scrollIntoView({behavior:"smooth",block:"start"});}
+}
+function paint(){
+  pipeline.querySelectorAll(".node").forEach(n=>{
+    const k=n.dataset.key;
+    n.classList.remove("selected","is-source","is-dest","dimmed");
+    n.setAttribute("aria-pressed","false");
+    if(!selected)return;
+    if(k===selected){n.classList.add("selected");n.setAttribute("aria-pressed","true");}
+    else if(SOURCES[selected].includes(k))n.classList.add("is-source");
+    else if(FW[selected].feeds.includes(k))n.classList.add("is-dest");
+    else n.classList.add("dimmed");
+  });
+}
+function renderInspector(){
+  inspector.classList.remove("chatting");
+  if(!selected){
+    inspector.innerHTML=`<div class="i-pad i-empty">
+      <div class="i-label">Agent Card</div>
+      <p style="margin-top:8px">No agent selected.</p>
+      <p style="margin-top:8px">Click any framework to meet the agent behind it — its expertise, the tools it calls, the documents it keeps, and the agents it wakes downstream.</p>
+      <p style="margin-top:8px;color:var(--amber)">The Cartographer starts online — satisfy it in chat and it wakes the bench.</p>
+    </div>`;
+    return;
+  }
+  const f=FW[selected];
+  const stage=STAGES.find(s=>s.key===f.stage);
+  const srcs=SOURCES[selected];
+  inspector.innerHTML=`
+    <div class="agent-head">
+      <div class="agent-icon">${f.icon}</div>
+      <div>
+        <div class="i-stage">Stage ${stage.num} · ${stage.title}</div>
+        <div class="i-name">${f.name}</div>
+        <div class="i-role">${f.role}</div>
+      </div>
+      <span class="agent-badge"${activeSet.has(selected)?"":' style="color:var(--dim);border-color:var(--faint)"'}>AGENT · ${activeSet.has(selected)?"ONLINE":"STANDBY"}</span>
+    </div>
+    <div class="i-pad">
+      <div class="voice">${f.voice}</div>
+
+      <div class="i-sec">
+        <div class="i-label">Reads (inputs)</div>
+        <ul>${f.reads.map(r=>`<li>${r[0]} <span class="src">· ${r[1]}</span></li>`).join("")}</ul>
+        ${srcs.length?`<div class="i-feeds" style="margin-top:8px">${srcs.map(s=>`<button data-goto="${s}">${FW[s].icon} ${FW[s].name}</button>`).join("")}</div>`:""}
+      </div>
+
+      <div class="i-sec">
+        <div class="i-label">Tool Calls</div>
+        <div class="toolchips">${f.tools.map(t=>`<span>${t}</span>`).join("")}</div>
+      </div>
+
+      <div class="i-sec">
+        <div class="i-label">Working Documents</div>
+        <div class="docchips">${f.docs.map(d=>`<span>${d}</span>`).join("")}</div>
+      </div>
+
+      <div class="i-sec">
+        <div class="i-label">Insight Produced</div>
+        <div class="i-insight">${f.insight}</div>
+      </div>
+
+      <div class="i-sec">
+        <div class="i-label">Wakes These Agents</div>
+        ${f.feeds.length
+          ?`<div class="i-feeds">${f.feeds.map(d=>`<button data-goto="${d}">${FW[d].icon} ${FW[d].name}</button>`).join("")}</div>`
+          :`<div class="i-feeds"><span class="terminal">END OF PIPELINE → agent-shaped interventions go to the <b>Agent Builder</b> · the notary signs what runs · results write back — the loop runs again</span></div>`}
+      </div>
+
+      <button class="chatToggle" id="chatToggle">▸ TALK TO ${f.role.toUpperCase()}</button>
+      <div class="chat" id="chatPanel" style="display:none">
+        <div class="chat-msgs" id="chatMsgs"></div>
+        <div class="chat-input">
+          <input id="chatInput" type="text" placeholder="Ask ${f.name}…" autocomplete="off">
+          <button id="chatSend">SEND ▸</button>
+        </div>
+      </div>
+
+      <button class="i-close">clear selection</button>
+    </div>`;
+  inspector.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>select(b.dataset.goto)));
+  inspector.querySelector(".i-close").addEventListener("click",()=>select(selected));
+  wireChat(selected);
+}
+
+/* ---- talk to the agent ---- */
+const chatLogs={}; // per-agent history: [{role,content}]
+function agentSources(key){
+  return INTAKE.map((s,i)=>({s,i})).filter(x=>x.s.readers.includes(key));
+}
+function agentGreeting(f,key){
+  const mine=agentSources(key);
+  const loaded=mine.filter(x=>(bucketCache[x.i]||"").trim());
+  const empty=mine.filter(x=>!(bucketCache[x.i]||"").trim());
+  let line;
+  if(loaded.length&&empty.length){
+    line=`I can see evidence in: ${loaded.map(x=>x.s.name.toLowerCase()).join(", ")}. Still missing: ${empty.map(x=>x.s.name.toLowerCase()).join(", ")} — load those buckets and my read gets sharper. Ask me what I see so far.`;
+  }else if(loaded.length){
+    line=`All my evidence buckets are loaded: ${loaded.map(x=>x.s.name.toLowerCase()).join(", ")}. Ask me what I see.`;
+  }else{
+    line=`My buckets are empty right now. To do my best work I need: ${mine.map(x=>x.s.name.toLowerCase()).join(", ")}. Click those intake chips up top, use the templates, and load what you have. Meanwhile, ask me anything about what I do or what I'd look for.`;
+  }
+  return `${f.voice}\n\n${line}`;
+}
+function evidenceBlock(key){
+  const loaded=agentSources(key).filter(x=>(bucketCache[x.i]||"").trim());
+  if(!loaded.length)return "No evidence buckets are loaded yet.";
+  return loaded.map(x=>{
+    let v=bucketCache[x.i].trim();
+    if(v.length>6000)v=v.slice(0,6000)+"\n[...truncated]";
+    return `--- BUCKET: ${x.s.name} ---\n${v}`;
+  }).join("\n\n");
+}
+function wireChat(key){
+  const f=FW[key];
+  const toggle=document.getElementById("chatToggle");
+  const panel=document.getElementById("chatPanel");
+  const msgs=document.getElementById("chatMsgs");
+  const input=document.getElementById("chatInput");
+  const send=document.getElementById("chatSend");
+  if(!toggle)return;
+
+  if(!activeSet.has(key)){
+    const sup=SOURCES[key].map(s=>FW[s].role).join(" · ");
+    toggle.disabled=true;
+    toggle.textContent="○ STANDBY — WAKES WHEN COMPLETE: "+sup.toUpperCase();
+    return;
+  }
+
+  function renderMsgs(){
+    const log=chatLogs[key]||[];
+    msgs.innerHTML=log.map(m=>
+      m.sys
+        ?`<div class="msg sys">${m.content}</div>`
+        :m.role==="assistant"
+          ?`<div class="msg agent"><span class="who">${f.role.toUpperCase()}</span>${m.content}</div>`
+          :`<div class="msg user"><span class="who">YOU</span>${m.content}</div>`
+    ).join("");
+    msgs.scrollTop=msgs.scrollHeight;
+  }
+
+  toggle.addEventListener("click",()=>{
+    const open=panel.style.display!=="none";
+    panel.style.display=open?"none":"flex";
+    panel.style.flexDirection="column";
+    toggle.textContent=(open?"▸ TALK TO ":"▾ CLOSE CHAT WITH ")+f.role.toUpperCase();
+    inspector.classList.toggle("chatting",!open);
+    // give the conversation the room: collapse the reference sections while chatting
+    inspector.querySelectorAll(".i-sec").forEach(s=>s.style.display=open?"":"none");
+    const closeBtn=inspector.querySelector(".i-close");
+    if(closeBtn)closeBtn.style.display=open?"":"none";
+    if(!open){
+      if(!chatLogs[key]){chatLogs[key]=[{role:"assistant",content:agentGreeting(f,key)}];}
+      renderMsgs();input.focus();
+    }
+  });
+
+  async function sendMsg(){
+    const text=input.value.trim();
+    if(!text)return;
+    input.value="";
+    chatLogs[key].push({role:"user",content:text});
+    renderMsgs();
+    msgs.innerHTML+=`<div class="msg thinking">${f.role} is thinking…</div>`;
+    msgs.scrollTop=msgs.scrollHeight;
+    try{
+      const persona=`You are "${f.name}", a framework agent inside Instinct, a system that runs classic business frameworks as connected programs against a company's shared state. Your role name is "${f.role}". Stay in character at all times — speak in first person as this framework.
+
+Your personality/voice: ${f.voice}
+Your expertise: ${f.insight}
+Your inputs: ${f.reads.map(r=>r[0]+" (from "+r[1]+")").join("; ")}
+Your tools: ${f.tools.join(", ")}
+Your working documents: ${f.docs.join(", ")}
+You supply your output to: ${f.feeds.length?f.feeds.map(d=>FW[d].name).join(", "):"the Agent Builder — agent-shaped interventions leave you as plain-language requests, the notary signs what runs"}
+
+Rules: Be sharp, direct, and useful — the voice of a seasoned specialist, slightly opinionated, never corporate. Keep answers under 150 words unless the user asks for a full analysis. Plain text only, no markdown formatting. If asked about things outside your framework's domain, briefly point to which other framework agent handles it. When evidence buckets are loaded below, GROUND every claim in that evidence — quote or reference specifics from it, name gaps in it, and say what additional evidence would sharpen your read. When no evidence is loaded, be clear you're speaking generally and tell the user which intake buckets to load.
+
+INTAKE PROTOCOL: You are also running intake. Work with whatever evidence exists — partial is fine. If what you have is not enough for a credible first pass of your output, ask the user for the SPECIFIC missing pieces (they can also answer your questions right here in chat — treat their answers as evidence). Once you have enough for a solid first-pass output, deliver a concise version of that output in the chat, then end your reply with this exact token on its own final line: [SATISFIED]
+Never output [SATISFIED] before you have genuinely delivered a first-pass output. When you emit it, the system will wake the downstream agents that depend on you.
+
+LIVE EVIDENCE (the intake buckets you read, as currently loaded by the user):
+${evidenceBlock(key)}`;
+      const history=chatLogs[key].filter(m=>!m.sys).map(m=>({role:m.role,content:m.content}));
+      const res=await fetch("https://api.anthropic.com/v1/messages",{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({model:"claude-sonnet-5",max_tokens:1000,system:persona,messages:history})
+      });
+      const data=await res.json();
+      let reply=(data.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("\n").trim()
+        ||"(no response — try again)";
+      const satisfied=reply.includes("[SATISFIED]");
+      reply=reply.replace(/\[SATISFIED\]/g,"").trim();
+      chatLogs[key].push({role:"assistant",content:reply});
+      if(satisfied){
+        const newly=activateFeeds(key);
+        if(newly.length){
+          chatLogs[key].push({sys:true,content:"⚡ "+f.role.toUpperCase()+" IS SATISFIED — WAKING: "+newly.map(n=>FW[n].name).join(" · ")+". They're online in the pipeline now. Go talk to them."});
+        }else{
+          chatLogs[key].push({sys:true,content:"⚡ "+f.role.toUpperCase()+" IS SATISFIED — first-pass output locked in."});
+        }
+      }
+    }catch(err){
+      chatLogs[key].push({role:"assistant",content:"(No model connection in this runtime — the roster, buckets and templates all work here, but live agent chat needs the AI-connected artifact runtime.)"});
+    }
+    renderMsgs();
+  }
+  send.addEventListener("click",sendMsg);
+  input.addEventListener("keydown",e=>{if(e.key==="Enter")sendMsg();});
+}
+
+buildPipeline();
+initBuckets();
+initActivation();
+</script>
+</body>
+</html>

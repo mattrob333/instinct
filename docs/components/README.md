@@ -18,7 +18,7 @@ Three levels, and keeping them apart is most of the clarity:
 | **Research** | Public research before a session: sources, competitors, market signals, confidence-scored claims | inside **Diagnostic** | Tier4flywheel | Built — full code audit, 40 passing tests |
 | **Session** | The live guided call: best-in-class overlay, live capture, confirm/reject, delta scoring | **Diagnostic** | Call Module (spec only) + Meridian fork | Spec'd, not built — [02-call-module-spec](../specs/diagnostic.md) |
 | **Model** | Canonical company entities, facts, relationships, decisions — the center of gravity | **Company Model** | Super BMC app | Partly built |
-| **Framework** | Framework contracts, workflows, typed variables, artifacts | **Frameworks** (inside Company Model) | Super BMC / Atlas, ai-skill-index | Partly built — Hormozi Brain OS, Positioning Sprint |
+| **Framework** | Framework contracts, workflows, typed variables, artifacts | **Frameworks** (inside Company Model) | Super BMC / Atlas, ai-skill-index | Partly built — Hormozi Brain OS, Positioning Sprint; conversational prototype: the [Framework Bench](../explainers/framework-bench.html) explainer ([ADR-0017](../adr/0017-framework-bench-agents-are-analyst-class.md)) |
 | **Gap** | Turns the model into a ranked constraint and prescribed interventions | **Priorities** | — | **Not started — no owner** |
 | **Organization** | People, roles, responsibilities, tasks, ownership, decision rights | **People** | MiniPedigree | Schemas spec'd — Authority Baseline v0.1 |
 | **Capability** | Applications, integrations, APIs, MCP servers, access scopes, system owners | **Systems** | MiniPedigree | Schemas spec'd — System Catalog v0.1 |
