@@ -15,6 +15,13 @@ lineage and pulse views (see the design discussion in the tracker / session note
 
 ## Known deltas from the design system (fix before folding into demo or site)
 
+- **Shown vs. run** ([ADR-0016](../adr/0016-frameworks-shown-vs-run.md)). Fig. 01 draws all
+  fifteen frameworks *executing* — reading state, producing outputs. That is the target
+  system, not the running one: today seven of those nodes (BMC, Five Forces, SWOT→TOWS,
+  JTBD, Balanced Scorecard, Theory of Constraints, RACI — plus the value chain, which the
+  figure doesn't draw) are live only as the Pulse's eight-id **classification vocabulary**;
+  no framework output is computed or stored. Execution is roadmap Phase 4. The figure's
+  footer now says so; any embed must keep that disclosure — canonical wording in the ADR.
 - **Amber usage predates the amber law.** Both figures use amber as a general accent
   (eyebrows, selection states, agent chips, stage numbers). In the Instinct design
   system amber is reserved for the binding constraint only — Fig. 02's constraint

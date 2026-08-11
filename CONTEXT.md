@@ -42,7 +42,7 @@ the [Component Register](docs/components/README.md) maps each one to its replace
 | **Fact Record** | The atomic unit of the model: claim + source + confidence + lifecycle (`unverified → current / rejected`) + sensitivity. Append-only; rejected claims are kept — a rejected public claim is itself intelligence. |
 | **Authority Baseline** | Who may approve what: principals, responsibilities → tasks → scopes, approval rights, with per-assertion provenance. |
 | **System Catalog** | The machine-side inventory: applications, integrations, APIs, MCP servers, access scopes, and the human owner of each. |
-| **Framework** | A codified analytical workflow (e.g. offer design, positioning) that reads model variables and writes back typed variables plus a human artifact. |
+| **Framework** | A codified analytical workflow (e.g. offer design, positioning) that reads model variables and writes back typed variables plus a human artifact. Two senses, kept deliberately distinct: today frameworks are the Pulse's *classification vocabulary* — every event is tagged with the framework it speaks — while framework *execution* (computing and maintaining those outputs) arrives with the Phase 4 intervention engine ([ADR-0016](docs/adr/0016-frameworks-shown-vs-run.md)). |
 | **Strategist** | *(provisional name — internally Atlas)* The resident AI that lives in the workspace after setup: answers questions, ingests review transcripts, proactively runs frameworks against current initiatives, and produces on-demand strategy reports that filter down the org chart as tasks. |
 
 ## Agents & governance

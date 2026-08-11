@@ -158,7 +158,9 @@ Prove that the diagnostic can expand into a maintained company model.
 
 ### Goal
 
-Connect the model to repeatable improvement work.
+Connect the model to repeatable improvement work. This is where frameworks graduate from
+classification vocabulary to executed programs — BMC first
+([ADR-0016](adr/0016-frameworks-shown-vs-run.md)).
 
 ### Build
 

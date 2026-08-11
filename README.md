@@ -40,7 +40,7 @@ the [build method](docs/agents/build-method.md). This repo decides; that repo ex
 Selling it → 1, 4, 5. Seeing it → open [docs/demo/instinct-demo.html](docs/demo/instinct-demo.html)
 in a browser (fully offline, seed data for the fictional Driftline Coffee Roasters).
 
-## State of the build — 2026-08-10
+## State of the build — 2026-08-11
 
 Where everything stands, for anyone (human or agent) picking this up cold:
 
@@ -49,21 +49,27 @@ Where everything stands, for anyone (human or agent) picking this up cold:
   (per-prospect funnel, ends at the paid diagnostic) creates the **Workspace** (per-client
   place, what the retainer buys), whose front door is the **Pulse**. Agent Builder is the
   advisor's bench, with a client requester-lens + in-house notary as the install-tier upsell
-  (the graduation path). ADRs run 0001–0015; CONTEXT.md carries the vocabulary.
+  (the graduation path). ADRs run 0001–0016; CONTEXT.md carries the vocabulary.
 - **Clickable demo:** [v5.8](docs/demo/README.md) — 12 stops in three rail groups, including
   the Pulse (stop 06) with its deterministic constraint-move reel. The demo is the acceptance
   spec for every product surface. Live artifact links in the demo README.
 - **Product code ([`advisor-os`](https://github.com/mattrob333/advisor-os), branch `dev`):**
-  backend through slice 3 — contracts frozen (v1.1.0), 9 SQL migrations on a live Supabase
-  project, hash-chained evidence ledger + outbox, compiler with re-derivation, notary service
-  with the Notary Desk UI (Gates 1–2 approved), Hono API, console app. ~500 tests green.
-  Next in sequence: real inbound auth, then **M4 runtime v0** — which is where the Pulse
-  first lights up for real ([07-backend §5](docs/07-backend.md)).
+  backend through **M4 runtime v0** (slices 4a–4c complete) — contracts frozen (v1.4.0),
+  migrations 0001–0013 on a live Supabase project, hash-chained evidence ledger + outbox,
+  compiler with re-derivation, notary service with the Notary Desk UI, Hono API, console app,
+  and the runtime's event loop: intake → classify → constraint check → governed tickets.
+  A third-party review's two CRITICAL findings (approval-gate bypasses) are fixed in
+  migration 0013. ~1073 tests green. The runtime **classifies** events against an
+  eight-framework vocabulary; no framework *executes* yet
+  ([ADR-0016](docs/adr/0016-frameworks-shown-vs-run.md)). Next in sequence: **M5 —
+  consequential actions through the gateway** ([07-backend §5](docs/07-backend.md)).
 - **Marketing site ([`Business-Workflows-Website`](https://github.com/mattrob333/Business-Workflows-Website),
   branch `dev`):** *The Strategy Stack* v1 built — 27 static routes: five-act scrollytelling
   homepage, the 17-framework interactive graph, six full framework pages, the twelve-step
   flagship run, chapters/examples/waitlist. Governed by its own in-repo LAW; awaiting a
-  hosting decision + waitlist endpoint to ship.
+  hosting decision + waitlist endpoint to ship. Wherever the framework graph appears, the
+  site carries the shown-vs-run disclosure — canonical wording in
+  [ADR-0016](docs/adr/0016-frameworks-shown-vs-run.md).
 - **Tracker:** GitHub Issues here; current wayfinder map is
   [Phase 2 — Backend v0 (#23)](https://github.com/mattrob333/instinct/issues/23).
 
