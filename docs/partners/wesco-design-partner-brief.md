@@ -5,6 +5,10 @@ Lougheed (IAM lead) + Wesco's SOC 2/controls team, then stress-tested in an adve
 session (Fable × Opus 5). **Wesco is a real company** — nothing here is invented beyond
 Matt's own call notes, and Wesco never appears in demo material (fictional-company rule).
 
+> **Update 2026-08-11:** the boss-demo build plan from the latest Ryan call lives in
+> [wesco-demo-build-plan.md](wesco-demo-build-plan.md) — it supersedes §3's ranked order
+> where they conflict.
+
 **The standing test question to design against:** *"If your auditor asked tomorrow for
 evidence that an AI agent acted within its approved scope, could you produce it within
 48 hours?"*

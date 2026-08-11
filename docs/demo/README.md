@@ -150,10 +150,12 @@ the Audit Register — expect critique rounds; his bar is Apple-grade.
 that repo needs to be attached to a session before implementation starts. The demo remains the
 reference rendering for every backend surface.
 
-**Wesco design-partner track:** the ranked build list for the enterprise demo lives in
-[`docs/partners/wesco-design-partner-brief.md`](../partners/wesco-design-partner-brief.md) —
-first items: the enterprise AP/SOX Signet seed (the *original* Signet cast, re-warmed),
-the privileged-creator demo, and the runtime-SoD rule.
+**Wesco design-partner track:** the boss-demo build plan (2026-08-11 call — Saviynt SoD
+evaluation, human-vs-bot conflict screen, mitigating controls, violation chat beat,
+proposed separate `wesco-demo.html` target) is
+[`docs/partners/wesco-demo-build-plan.md`](../partners/wesco-demo-build-plan.md); strategy
+and talk track remain in
+[`docs/partners/wesco-design-partner-brief.md`](../partners/wesco-design-partner-brief.md).
 
 Also queued (documented, not started):
 
