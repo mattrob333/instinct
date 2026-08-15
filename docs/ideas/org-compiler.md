@@ -130,12 +130,17 @@ nerves.
 
 ## The team export — what a client installation ships
 
-Four artifacts per team, no exceptions:
+Five artifacts per team, no exceptions:
 
 1. **The role charters** (six fields each, one file per role or one team file)
 2. **The orchestrator's charter** (same format + the two structural laws)
 3. **The pre-filled routine** (roster inline, work-order source named, cadence set)
 4. **The Trigger Map** (event nerves per the rules above; schedule as fallback heartbeat)
+5. **The Operator's Manual, filled in** — the humans' half: Owner ritual, a named
+   Section Steward per team with their 10-minute daily check-in, red flags,
+   troubleshooting, and the no-signature-no-new-agent rule
+   ([operators-manual.md](operators-manual.md)). An install without named stewards and a
+   filled manual is half an install.
 
 Plus the naming convention applied, and an approval-queue-first posture for anything
 outward-facing until the client's owner graduates it.

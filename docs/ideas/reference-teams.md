@@ -55,6 +55,20 @@ use the standard routine template with this roster inline.
 **The learning loop:** Metricool numbers → vault → Editor's selection criteria → the
 Standards Desk's rising novelty bar. Open-loop content pipelines decay; this one closes.
 
+## Trigger Maps for the current teams (designed, not yet configured)
+
+Per the trigger rules in [org-compiler.md](org-compiler.md):
+
+| Event | Condition | Wakes | Action | Loop closes |
+|---|---|---|---|---|
+| Git push to `dev/first-run` | Author is not a team agent | **DEV ★ Floor Lead** | Pull, read commits, one supervision pass; if PRODUCT.md's slice changed, re-read and re-assign | Run log |
+| Slack `#content-ideas` | Human messages only | **MKT ★ Managing Editor** | Signal Desk vaults with `founder-flagged` tag (top selection priority next cycle) | One-line reply in-thread: vaulted + when it runs |
+| Slack brain-dump channel | Messages from Matt | **EXE ★ Chief of Staff** (when built) | Classify each item → route to the right team's ★ as a scoped work order | Routing receipt per item ("→ DEV, next slice" / "→ MKT, vaulted" / "held for your call") |
+
+Editing PRODUCT.md thereby *is* commanding the dev org: write the order, the push wakes
+the Floor Lead, the cascade runs through assignments. Hourly/daily crons remain the
+fallback heartbeat on all three.
+
 ## Marketing doctrine worth keeping (from the same session)
 
 - **Watched accounts are signal, not source.** Other people's posts tell you what's
