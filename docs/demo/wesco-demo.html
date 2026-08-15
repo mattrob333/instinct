@@ -371,6 +371,23 @@ var META = {
 };
 
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function blobSave(filename, text, mime){
+  var blob = new Blob([text], {type:mime||"text/plain"});
+  var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+}
+function saveFile(filename, text, mime){
+  var c = window.claude;
+  if(c && typeof c.use === "function"){
+    c.use("downloads").then(function(dl){
+      if(!dl){ blobSave(filename, text, mime); return; }
+      dl.save({filename:filename, data:text}).catch(function(err){
+        if(err && (err.code==="declined" || err.code==="rate_limited")) return;
+        blobSave(filename, text, mime);
+      });
+    });
+  } else blobSave(filename, text, mime);
+}
 function pill(cls,txt){return '<span class="pill '+cls+'">'+esc(txt)+'</span>';}
 function initials(n){return n.split(/\s+/).map(function(w){return w[0];}).join("").slice(0,2).toUpperCase();}
 function fakeHash(s){var h=5381,i;for(i=0;i<s.length;i++){h=((h<<5)+h+s.charCodeAt(i))>>>0;}var x=(h.toString(16)+((h*2654435761)>>>0).toString(16)+((h^0x9e3779b9)>>>0).toString(16)).slice(0,40);return "sha256:"+x+"…";}
@@ -732,9 +749,7 @@ function wire(root){
       record_AG0007:{chain:["REQ","COMPILE v7.3","FLAG SOD-114 → narrowed","TRIM ENT-1","FLAG SOD-131 → MC-118","DENY PRT-9","MGR ✓","SIGN","ISSUE #a-0007"], manifest_hash:fakeHash("manifest-ag0007-final"), mitigating_controls:["MC-118"]},
       note:"Demonstration data · Meridian Supply Co. is fictional."
     };
-    var blob = new Blob([JSON.stringify(packet,null,2)], {type:"application/json"});
-    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "meridian-evidence-packet.json"; a.click();
-    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+    saveFile("meridian-evidence-packet.json", JSON.stringify(packet,null,2), "application/json");
   });
 }
 
@@ -776,9 +791,7 @@ document.getElementById("fadd").addEventListener("click", function(){
   ta.value = ""; fbSave(l);
 });
 document.getElementById("fexport").addEventListener("click", function(){
-  var blob = new Blob([fbExportText()], {type:"text/markdown"});
-  var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "signet-demo-feedback.md"; a.click();
-  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  saveFile("signet-demo-feedback.md", fbExportText(), "text/markdown");
 });
 document.getElementById("fcopy").addEventListener("click", function(){
   var self = this;
