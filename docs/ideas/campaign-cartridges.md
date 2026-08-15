@@ -47,6 +47,7 @@ and it's wrong** (shared premise #1, [ideas/README](README.md)).
 | **Fundraise Prep** | Founders raising | BSC variables + moat story (VRIO) + Deal Room export | Round closed on the company's own evidence | Deal Room lens |
 | **Exit Prep** | Owners 12–24 months out | Time-lapse + audit register + data room | Legibility priced into the multiple | Deal Room + Time-lapse lenses |
 | **CEO's Daily Brief / Battle Plans** | Every workspace, as subscription | The Pulse, editorialized | The one thing to do today, every day | Easiest lift — a rendering, not an engine |
+| **Team Install** (the org compiler) | Any diagnosed company; the natural Stage 6–7 productization | Org audit + System Catalog → chartered agent teams + routines deployed to the client's runtime, humans trained to run them | The department runs itself under human authority | **Executed once on ourselves 2026-08-15** — [org-compiler.md](org-compiler.md) |
 
 ## Qualification selects the cartridge
 
