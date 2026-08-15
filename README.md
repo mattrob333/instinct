@@ -35,6 +35,7 @@ the [build method](docs/agents/build-method.md). This repo decides; that repo ex
 | — | [Explainers](docs/explainers/README.md) | Interactive companion figures to the essays: Fig. 01 framework dataflow, Fig. 02 the living system (the Pulse's ancestor) |
 | — | [Specs](docs/specs/) | Engineering depth: [diagnostic](docs/specs/diagnostic.md), [company model](docs/specs/company-model.md), [prototype plan](docs/specs/prototype-plan.md), backend ([data model](docs/specs/backend-data-model.md) · [agent runtime](docs/specs/backend-agent-runtime.md) · [pipelines](docs/specs/backend-pipelines.md)), [managed delivery](docs/specs/managed-delivery.md) |
 | — | [ADRs](docs/adr/) | Every decision that shapes the system, with its reasoning, one file each |
+| — | [Ideas](docs/ideas/) | Pre-decision brainstorms, written to build from but binding nothing: [acquirer mode](docs/ideas/acquirer-mode.md), [campaign cartridges](docs/ideas/campaign-cartridges.md), [lenses over the pool](docs/ideas/lenses-over-the-pool.md). An idea graduates by ADR |
 
 **Fast paths.** New to the project → CONTEXT, 1, 2. Building it → 2, 3, 7, Specs, Source Repos.
 Selling it → 1, 4, 5. Seeing it → open [docs/demo/instinct-demo.html](docs/demo/instinct-demo.html)
