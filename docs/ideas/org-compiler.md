@@ -94,13 +94,48 @@ right team's ★ orchestrator as a scoped work order. It is the Pulse for a *per
 intake → classify → route → governed work. Only ★ agents and the operator talk to it.
 This is what makes a nine-agent apparatus feel like one employee.
 
+## Triggers — wiring the org to where humans work (the Pulse, on today's runtimes)
+
+Deployment runtimes support event triggers alongside schedules (observed in Grok bot:
+Slack message, Teams message, Git event, Linear issue, Sentry alert, PagerDuty incident).
+An event trigger is a nerve: humans doing work — posting in a channel, pushing code,
+filing an issue, tripping an alert — wakes the right agent team. This is the Pulse's
+intake → classify → route loop running on a commodity runtime, today.
+
+Rules, learned before the failure modes teach them:
+
+1. **Triggers fire orchestrators (★ or EXE), never worker agents.** One event → one ★
+   run → explicit assignments. Multiple workers triggered on the same event is
+   uncoordinated reaction, not an org.
+2. **Cascade by assignment, not by chained triggers.** Downstream agents run because the
+   ★ assigns them; never wire trigger→trigger. Assignment cascades are debuggable and
+   stoppable; trigger chains are storms.
+3. **Loop safety:** an agent that writes to a channel must never be woken by that
+   channel. Exclude agent-authored messages from conditions, or split surfaces — humans
+   write in the work channel, agents report in a `-log` channel.
+4. **Filter at the trigger, judge at the orchestrator.** Narrow conditions (channel,
+   keyword, label, path); then the ★'s first step is the Pulse question — act, or just
+   note? Most events update state and end silently. Idempotency: the same event seen
+   twice produces no duplicate work.
+5. **Schedule stays as the fallback heartbeat.** Events are the fast path; the periodic
+   tick catches what events missed. Both read the same work-order source.
+6. **Close the loop where the human works.** Human-triggered runs post their outcome
+   (done / queued / "need X from you") back into the originating thread.
+
+The export therefore includes a **Trigger Map** per team: event source → condition →
+which ★ wakes → what it does → what cascades → where the loop closes. The org audit
+supplies the human rituals and the System Catalog supplies the event sources; a team
+whose humans live in Slack gets Slack nerves, a team whose work is a repo gets Git
+nerves.
+
 ## The team export — what a client installation ships
 
-Three artifacts per team, no exceptions:
+Four artifacts per team, no exceptions:
 
 1. **The role charters** (six fields each, one file per role or one team file)
 2. **The orchestrator's charter** (same format + the two structural laws)
 3. **The pre-filled routine** (roster inline, work-order source named, cadence set)
+4. **The Trigger Map** (event nerves per the rules above; schedule as fallback heartbeat)
 
 Plus the naming convention applied, and an approval-queue-first posture for anything
 outward-facing until the client's owner graduates it.
