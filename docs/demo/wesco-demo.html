@@ -153,7 +153,15 @@
   /* feedback widget */
   .fbtn{position:fixed; right:22px; bottom:64px; z-index:60; display:flex; align-items:center; gap:8px; background:var(--ink); color:var(--paper); border-radius:99px; padding:10px 18px; font-size:12.5px; font-weight:700; box-shadow:var(--shadow)}
   .fbtn .cnt{background:var(--accent); color:#fff; border-radius:99px; font-size:10.5px; padding:1px 7px}
-  .fpanel{position:fixed; right:22px; bottom:112px; z-index:61; width:min(400px, calc(100vw - 44px)); max-height:min(560px, calc(100vh - 160px)); display:flex; flex-direction:column; background:var(--surface); border:1px solid var(--line-strong); border-radius:14px; box-shadow:var(--shadow); overflow:hidden}
+  .fpanel{position:fixed; right:14px; top:58px; bottom:58px; z-index:61; width:min(380px, calc(100vw - 28px)); display:flex; flex-direction:column; background:var(--surface); border:1px solid var(--line-strong); border-radius:14px; box-shadow:var(--shadow); overflow:hidden}
+  .fpanel[hidden]{display:none}
+  @media (min-width:1180px){
+    body.fbopen .stage-area{padding-right:408px}
+    body.fbopen .topbar{padding-right:430px}
+  }
+  body.fbopen .fbtn{display:none}
+  .fclose{margin-left:10px; color:var(--faint); font-size:15px; line-height:1; padding:2px 6px; border-radius:6px}
+  .fclose:hover{background:var(--raised); color:var(--ink)}
   .fhead{display:flex; align-items:center; gap:8px; padding:12px 16px; border-bottom:1px solid var(--line)}
   .fhead b{font-size:13px}
   .fhead .microlab{margin-left:auto}
@@ -275,12 +283,12 @@
 
 <button class="fbtn" id="fbtoggle" type="button" aria-expanded="false">✎ Feedback<span class="cnt" id="fbcount">0</span></button>
 <div class="fpanel" id="fpanel" hidden>
-  <div class="fhead"><b>Review notes</b><span class="microlab">saved in this browser</span></div>
+  <div class="fhead"><b>Review notes</b><span class="microlab">saved in this browser</span><button class="fclose" id="fclose" type="button" aria-label="Close notes panel">✕</button></div>
   <div class="flist" id="flist"></div>
   <div class="fcompose">
-    <textarea id="ftext" placeholder="What should change on this screen? Type, or press the mic and just talk — it transcribes as you go." aria-label="Feedback note"></textarea>
+    <textarea id="ftext" placeholder="What should change on this screen? Type here — or just talk: hold Ctrl+Alt (or click Dictate). Desktop dictation tools like Wispr Flow work in this box too." aria-label="Feedback note"></textarea>
     <div class="frow">
-      <button class="micbtn" id="fmic" type="button" hidden><span class="micdot">●</span> Dictate</button>
+      <button class="micbtn" id="fmic" type="button" hidden><span class="micdot">●</span> Dictate <span class="mono" style="font-size:10px;color:var(--faint)">hold Ctrl+Alt</span></button>
       <button class="btn primary sm" id="fadd" type="button" style="margin-left:auto">Pin note to this screen</button>
     </div>
   </div>
@@ -777,11 +785,14 @@ function fbExportText(){
   md += "---\n\n```json\n"+JSON.stringify(list,null,2)+"\n```\n";
   return md;
 }
-document.getElementById("fbtoggle").addEventListener("click", function(){
-  FB.open = !FB.open;
-  document.getElementById("fpanel").hidden = !FB.open;
-  this.setAttribute("aria-expanded", String(FB.open));
-});
+function setPanel(open){
+  FB.open = open;
+  document.getElementById("fpanel").hidden = !open;
+  document.body.classList.toggle("fbopen", open);
+  document.getElementById("fbtoggle").setAttribute("aria-expanded", String(open));
+}
+document.getElementById("fbtoggle").addEventListener("click", function(){ setPanel(!FB.open); });
+document.getElementById("fclose").addEventListener("click", function(){ setPanel(false); });
 document.getElementById("fadd").addEventListener("click", function(){
   var ta = document.getElementById("ftext");
   var txt = ta.value.trim();
@@ -817,8 +828,9 @@ document.getElementById("fimport").addEventListener("change", function(e){
   var mic = document.getElementById("fmic");
   if(!SR) return;
   mic.hidden = false;
-  mic.addEventListener("click", function(){
-    if(FB.recOn){ try{ FB.rec.stop(); }catch(e){} return; }
+  var IDLE = '<span class="micdot">●</span> Dictate <span class="mono" style="font-size:10px;color:var(--faint)">hold Ctrl+Alt</span>';
+  function startRec(){
+    if(FB.recOn) return;
     var rec = new SR(); FB.rec = rec;
     rec.continuous = true; rec.interimResults = false; rec.lang = "en-US";
     rec.onresult = function(ev){
@@ -827,11 +839,29 @@ document.getElementById("fimport").addEventListener("change", function(e){
         if(ev.results[i].isFinal) ta.value = (ta.value ? ta.value.replace(/\s*$/," ") : "") + ev.results[i][0].transcript.trim();
       }
     };
-    rec.onstart = function(){ FB.recOn = true; mic.classList.add("rec"); mic.innerHTML = '<span class="micdot">●</span> Listening — click to stop'; };
-    rec.onend = function(){ FB.recOn = false; mic.classList.remove("rec"); mic.innerHTML = '<span class="micdot">●</span> Dictate'; };
-    rec.onerror = function(ev){ FB.recOn = false; mic.classList.remove("rec"); mic.innerHTML = '<span class="micdot">●</span> Dictate'; if(ev.error==="not-allowed") alert("Microphone permission was denied — allow it in the browser, or just type."); };
+    rec.onstart = function(){ FB.recOn = true; mic.classList.add("rec"); mic.innerHTML = '<span class="micdot">●</span> Listening — release keys or click to stop'; };
+    rec.onend = function(){ FB.recOn = false; mic.classList.remove("rec"); mic.innerHTML = IDLE; };
+    rec.onerror = function(ev){ FB.recOn = false; mic.classList.remove("rec"); mic.innerHTML = IDLE; if(ev.error==="not-allowed") alert("Microphone permission was denied — allow it in the browser, or just type."); };
     try{ rec.start(); }catch(e){}
+  }
+  function stopRec(){ if(FB.recOn){ try{ FB.rec.stop(); }catch(e){} } }
+  mic.addEventListener("click", function(){ if(FB.recOn) stopRec(); else startRec(); });
+  /* Push-to-talk: hold Ctrl+Alt anywhere on the page. Only the bare modifier
+     keys trigger it, so AltGr character input never starts the mic. */
+  var ptt = false;
+  document.addEventListener("keydown", function(e){
+    if(e.repeat) return;
+    if((e.key==="Control"||e.key==="Alt") && e.ctrlKey && e.altKey && !FB.recOn){
+      ptt = true;
+      if(!FB.open) setPanel(true);
+      document.getElementById("ftext").focus();
+      startRec();
+    }
   });
+  document.addEventListener("keyup", function(e){
+    if(ptt && (e.key==="Control"||e.key==="Alt")){ ptt = false; stopRec(); }
+  });
+  window.addEventListener("blur", function(){ if(ptt){ ptt = false; stopRec(); } });
 })();
 renderFB();
 
