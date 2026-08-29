@@ -1,0 +1,111 @@
+# The Duty Graph Thesis
+
+**Status:** Proposed strategy, not a decision (no ADR). Captured 2026-08-29 from a working session.
+**Relates to:** Authority Baseline schema v0.1, ADR-0013 (enterprise-first pilot posture),
+`docs/partners/wesco-design-partner-brief.md`, the delegated-authority-layer proposal
+(handoff brief §14, also proposed-not-decided).
+**Audience rule:** second-act strategy. One forward-looking slide at most in a buyer
+presentation; never part of the compliance-track material sent to an IAM champion.
+
+---
+
+## Claim
+
+Compiling authorization from **duties** (what a person is accountable for) instead of
+**entitlements** (what their accumulated grants let them touch) produces a different — and
+truer — authorization set. Collected at scale, those compilations form a **duty graph**: the
+first truthful, attested map of who is accountable for what across an organization. The duty
+graph, not any dashboard built on it, is the durable asset and the moat.
+
+## The two graphs diverge in both directions
+
+**Duties &lt; entitlements — the common case.** Decades of role grants, birthright access,
+tickets, and mover drift make nearly every entitlement set a superset of actual duties. Duty
+compilation therefore yields a least-privilege map derived from *responsibilities* rather
+than from access-log mining. Role-mining tools (SailPoint, Saviynt role engineering) have
+attacked this for years from the wrong data source: they mine what people **touched**, which
+ratifies drift. Duty compilation records what people are **accountable for**, which is what
+the access should have been. This is the compiled-scope-under-the-ceiling story generalized
+from one agent to the whole org.
+
+**Duties &gt; entitlements — the revealing case.** Sometimes a duty legitimately implies reach
+a person does not hold (e.g. "resolve supplier disputes" implies read access into another
+department's CRM), today satisfied by shadow process — a colleague's export, an email chain.
+Duty compilation surfaces these as explicit, governable cross-boundary grants, each carrying
+its justifying duty, an owner on each side of the boundary, and a recertification cadence.
+This is not a violation queue; it is the first visible map of the org's real workflow
+topology. Politically double-edged: an audit finding someone must own — powerful with a
+champion, radioactive without one.
+
+## Why this redraws role frameworks
+
+RBAC roles are department-shaped because org charts are; every large enterprise has hit role
+explosion trying to force workflow reality into them. Duties natively cross departments
+("onboard a new supplier" touches procurement, finance, and legal systems). Roles compiled
+from duties are therefore **workflow-shaped and cross-boundary by construction**, with the
+crossing documented and attested rather than smuggled.
+
+Framed against prior art: this is PBAC/ABAC's promise supplied with the attribute those
+frameworks never had. Policy engines could always evaluate "what is this person responsible
+for" — no system of record ever held a truthful value for it. The responsibility audit
+manufactures that attribute, with provenance per assertion.
+
+Bonus, audit-native: separation-of-duties conflicts become detectable **at the duty level**
+("initiates payments" + "approves payments") before they ever manifest as entitlements —
+prevention one layer earlier than creation-time checking.
+
+## Why agents force the question
+
+Humans bridge role-framework gaps with judgment and hallway workarounds; agents cannot. An
+agent handed a department-shaped role either fails at the cross-department step or gets
+over-granted to survive it. Duty-shaped scopes are plausibly the only authorization model
+that works for agents at all. The agent wave therefore forces the role-framework question on
+every enterprise — and whoever holds the duty graph is positioned to define the roles that
+replace the old ones.
+
+This composes with the layered-stack read of the market (systems of record → workflow →
+agent layer → AI interface): if agents become the front end and orchestration lives outside
+any single platform, the duty graph is the cross-platform attribute source the authorization
+layer runs on.
+
+## The two-act structure
+
+**Act one — the pilot (decided posture, ADR-0013).** Govern agents. Duties are the
+compilation source for agent scopes only. The incumbent rules engine keeps the rules; scope
+stays narrow (SOX applications, agents, nothing else). Nothing in act one asks the customer
+to change a role, a rule, or a process.
+
+**Act two — the asset (this thesis).** Every governed agent quietly accretes attested duty
+records. Months in, the enterprise holds a duty graph no incumbent ever collected — and the
+graph, not the screens, is what redefines their role framework when they are ready.
+Incumbents can copy dashboards; they cannot retroactively collect a duty graph. This is also
+what gives the build-to-buy endgame (handoff §14, proposed) its value: an acquirer buys the
+graph and the method that produced it.
+
+## Discipline rails (why act two stays out of the sales motion)
+
+1. **Never sell role re-engineering into a pilot.** "We will redefine your role framework"
+   is a multi-year IGA consulting project and the exact scope creep that kills a
+   design-partner engagement. Every failed RBAC cleanup the buyer has survived sounds like
+   this sentence.
+2. **The graph is only as good as its provenance.** Self-reported responsibilities are
+   aspirational; entitlements are at least factual. Provenance-per-assertion, IdP
+   reconciliation, and quarterly recertification (Authority Baseline v0.1) are what keep the
+   duty graph from being a prettier fiction — they are load-bearing, not features.
+3. **Duties &gt; entitlements findings need an owner before they need a viewer.** Surface
+   cross-boundary reach only where a stakeholder is ready to own the finding.
+
+## Falsifiers — what would weaken this thesis
+
+- Interview-derived duty data proves too noisy to compile from, even with provenance and
+  recertification (the graph never becomes trustworthy enough to authorize against).
+- Agent frameworks standardize on entitlement-inheritance (agent = subset of owner's grants,
+  full stop) and auditors accept it, removing the pressure for duty-shaped scopes.
+- An incumbent ships credible responsibility capture at IGA scale before the pilot motion
+  accretes a meaningful graph.
+
+## If this graduates from idea to decision
+
+It becomes an ADR (the duty graph as a first-class product asset with its own lifecycle),
+plus a schema evolution: duty records gain cross-boundary edges (justifying duty, owning
+principal on each side, recertification cadence) in the Authority Baseline.
