@@ -21,12 +21,17 @@ All four must read as one campaign.
 **Type:** Spectral (display serif — light 300 for big statements, medium 500–600 for section
 heads), Public Sans (body/UI), IBM Plex Mono (data, labels, provenance stamps, stat callouts).
 
-**The visual signature — non-negotiable, on every asset:** the **two-graphs mark**. Two
-rounded rectangles side by side for the same person: left outlined in drift-red containing a
-small verdigris core ("used") and a large dashed red region ("surplus"); right outlined in
-verdigris containing the solid core plus a small dashed verdigris region ("shadow reach").
-This mark IS the brand. It must be recognizable at LinkedIn-thumbnail size, so design it to
-survive at ~120px wide. Same proportions everywhere.
+**The visual signature — non-negotiable, on every asset:** the **two-graphs mark**.
+Containment, not counting — it is a mark, never a unit chart or waffle grid of squares.
+LEFT (the old way): one large rounded rectangle, drift-red outline, interior mostly EMPTY,
+with a single small solid verdigris block sitting low inside it; the hollow red interior is
+the unjustified surplus. RIGHT (the duty graph): a small verdigris-outlined rectangle
+fitting snugly around that same solid block, with one small dashed verdigris tab extending
+past where the red boundary would sit (shadow reach). The claim must live in the
+silhouettes — big hollow red vs. small snug green — and remain legible at 120px wide with
+all text removed. Labels at most three mono numbers: "23 held · 6 justified · +2 unmet."
+A waffle/unit-grid rendering of the same data is permitted ONLY as an interior report chart
+(where counting is the point); it is never the mark on covers, cards, or footers.
 
 **Voice:** compliance-literate, plain, confident, zero hype. Words we use: duty, answer for,
 attested, provenance, recertification, evidence. Words we never use: revolutionary, cracked
