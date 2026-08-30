@@ -170,27 +170,37 @@ report, and the recurring mark.
 
 ---
 
-## 5. The Angiogram — signature scene (org chart → duty graph)
+## 5. The Tangle and the Ledger — signature scene (org chart → duty graph)
 
-**Status: designed and prototyped** (concept chosen by a 6-concept, 3-judge panel; unanimous).
-The hero visualization for the landing page, keynotes, and video. Concept: the enterprise on
-an angiogram. The org chart NEVER moves — a single 1px verdigris scanline (tagged
-"RECERT SCAN — Q3" in mono) sweeps down; above it the chart stays crisp ink; below it the
-chart ghosts to a skeleton (~30% opacity, departments gain faint containment outlines) and
-the circulation layer is revealed: duties as solid verdigris capsules (hero:
-SUPPLIER.ONBOARD with task-notch ticks and a docked AGENT diamond), fed by curved 2px
-vessels from people, piercing department outlines through vesica "ports" ringed by dashed
-recert circles, compiling down via 1px capillaries into system nodes (ERP / BANK / CLM).
-Drift-red appears only as diagnostics (&lt;5% of colored ink): dashed dead vessels with
-open-circle ends — a "RAW GRANT — NO DUTY" bypass line and surplus stubs. Red never pulses;
-verdigris circulation does. Visual grammar (also the campaign legend): angular ink =
-hierarchy · curved verdigris = attested circulation · dashed red = dead vessel.
-Twin captions: "Who reports to whom." (ink, above) / "Who answers for what." (verdigris,
-below). Hard rules: max 3 duties static / 5 animated; vessels never cross; every box keeps
-its position for the entire animation (answers the buyer's reorg fear structurally).
-**The static export is the scanline frozen at ~38% height** — before AND after in one
-image, the strongest LinkedIn crop. Interactive prototype (drag the scanline to wipe
-between paradigms) exists as a published artifact; use it as the geometry reference.
+**Status: designed and prototyped** (v2 — replaced the Angiogram concept after review: curved
+converging vessels read as spaghetti; the winning forms are rectilinear). The scene is a
+BEFORE/AFTER pair; the argument is the gap between the two panels.
+
+**BEFORE — "The Tangle."** The conventional org chart, crisp and instantly recognizable,
+with the real cross-department work drawn OVER it as a deliberate mess of thin crossing
+curves (muted verdigris ~50% opacity; three dashed drift-red lines = access with no duty
+behind it). The mess is the point: caption "Every line is real work or real access. None of
+it is on the chart." This is the problem statement, so it is ALLOWED to be tangled — it is
+the only place in the brand where tangle is permitted.
+
+**AFTER — "The Duty Ledger."** The same duties re-drawn as ROWS. Departments become columns
+(mono headers with the people listed beneath); each duty is one clean horizontal rounded
+bar spanning exactly the columns it touches, carrying: an owner chip (left), the duty name
+in mono, a solid dot at each column it touches with the system scope labeled beneath
+(erp.vendor.create, bank.acct.read...), an attestation stamp right-aligned ("✓ attested ·
+recert 12-01"), and — on the hero row only — a docked AGENT diamond. Below a divider, the
+FINDINGS band: dashed hollow drift-red bars for access with no duty behind it, each with a
+disposition ("raw grant · revoke by 09-15"). Everything rectilinear, tabular, scannable —
+and deliberately product-shaped: the ledger is what a Pedigree screen looks like.
+
+**Bridge line between panels:** "same duties, re-drawn." **Headline:** "The work didn't
+change. The map did." **Closing statement (canonical plain-language phrasing — never use
+the "duties < entitlements" math notation in any asset):** "Access with no duty behind it:
+revoke it. Duties with no access behind them: govern them."
+
+Prototype exists as a published artifact; use it as the geometry reference. The BEFORE
+panel alone is a usable LinkedIn card ("none of it is on the chart"); the AFTER panel alone
+doubles as the product-teaser card; the stacked pair is the landing-page hero.
 
 ## Build order & reuse
 
