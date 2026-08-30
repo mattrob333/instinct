@@ -170,6 +170,28 @@ report, and the recurring mark.
 
 ---
 
+## 5. The Angiogram — signature scene (org chart → duty graph)
+
+**Status: designed and prototyped** (concept chosen by a 6-concept, 3-judge panel; unanimous).
+The hero visualization for the landing page, keynotes, and video. Concept: the enterprise on
+an angiogram. The org chart NEVER moves — a single 1px verdigris scanline (tagged
+"RECERT SCAN — Q3" in mono) sweeps down; above it the chart stays crisp ink; below it the
+chart ghosts to a skeleton (~30% opacity, departments gain faint containment outlines) and
+the circulation layer is revealed: duties as solid verdigris capsules (hero:
+SUPPLIER.ONBOARD with task-notch ticks and a docked AGENT diamond), fed by curved 2px
+vessels from people, piercing department outlines through vesica "ports" ringed by dashed
+recert circles, compiling down via 1px capillaries into system nodes (ERP / BANK / CLM).
+Drift-red appears only as diagnostics (&lt;5% of colored ink): dashed dead vessels with
+open-circle ends — a "RAW GRANT — NO DUTY" bypass line and surplus stubs. Red never pulses;
+verdigris circulation does. Visual grammar (also the campaign legend): angular ink =
+hierarchy · curved verdigris = attested circulation · dashed red = dead vessel.
+Twin captions: "Who reports to whom." (ink, above) / "Who answers for what." (verdigris,
+below). Hard rules: max 3 duties static / 5 animated; vessels never cross; every box keeps
+its position for the entire animation (answers the buyer's reorg fear structurally).
+**The static export is the scanline frozen at ~38% height** — before AND after in one
+image, the strongest LinkedIn crop. Interactive prototype (drag the scanline to wipe
+between paradigms) exists as a published artifact; use it as the geometry reference.
+
 ## Build order & reuse
 
 1. Card 1 and the one-pager first (they share the mark — settle its exact geometry there).
