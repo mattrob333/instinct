@@ -180,3 +180,47 @@ Consequences now canonical:
 
 This does not change the pilot posture (ADR-0013) and aligns with Ryan's ask — the §8 demo
 is precisely task/scope-level: show the bot's rules, catch the SoD conflict at creation.
+
+## Refinement 2 (2026-08-30): the performer, and mapping vs enforcement
+
+Second external critique pass (of the rebuilt site). Two corrections now canonical:
+
+**Authority does not literally attach to the task — the task *defines* it; the performer
+*receives* it.** A CISO can correctly object that permissions belong to identities,
+workloads, sessions and service principals, never to tasks. The precise statement: *the
+task defines the authority required; that authority is granted only to the approved human
+or agent performing it.* This inserts a first-class **Performer** object between Task and
+Scope, and it resolves the cross-department question cleanly: duty ownership never implies
+task authority. Procurement can own "Onboard supplier" while the bank-verification task is
+performed by a Finance analyst (hand-off pattern) or by an approved agent under a
+temporary task scope (cross-boundary pattern) — in neither case does the Procurement owner
+receive bank access. Bridge sentence adopted for outward material: *"Departments own
+systems. Duties cross departments. Tasks are the bridge."*
+
+**The Duty Graph maps and justifies authority; IAM/PAM/IGA systems enforce it.** Never
+imply the product provisions or revokes. "Task completes → authority ends" becomes "task
+completes → the *justification* for that authority ends"; identity systems use the map to
+provision, review and retire. This is the wedge stated safely: we are not replacing
+Okta/SailPoint/Saviynt — we supply the attribute they never had (*why should this
+authority exist?*). Corollaries, all applied to the site:
+- Identity is complementary, not replaced: IDENTITY (who) + DUTY (why responsible) +
+  TASK (what now) = JUSTIFIED AUTHORITY.
+- AI is a **performer**, not a fourth layer — a human and an agent are both possible
+  performers of the same task, under the same limit.
+- Duties attach to **positions/roles**, held by the people currently responsible (the
+  graph survives turnover).
+- Audit inputs stated honestly: roster + system inventory + **read-only access exports**
+  (the no-task-behind-it finding requires entitlement data; still nothing installs).
+- "Exact authority" → "minimum authority, **validated** by work and system owners" —
+  AI proposes, humans attest (Pedigree-native).
+- Provenance shown on scope cards: duty owner ✓ task performer ✓ system owner ✓.
+- Business language leads, machine-readable underneath ("Onboard Supplier" over
+  SUPPLIER.ONBOARD).
+
+**Locked object model** (definitions to hold across site, decks, schema work):
+Position (a seat) · Person (the human currently in it) · Duty (outcome accountable for) ·
+Task (unit of work fulfilling it) · Performer (approved human or agent executing it) ·
+System (where) · Scope (minimum capability there) · Approval (required human decision) ·
+Evidence (proof it happened) · Lifecycle (begins / recertifies / ends).
+Governing principle: *one accountable duty owner; many tasks; each task has an approved
+performer and only the authority required to perform it.*
