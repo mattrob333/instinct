@@ -33,6 +33,15 @@ all text removed. Labels at most three mono numbers: "23 held · 6 justified · 
 A waffle/unit-grid rendering of the same data is permitted ONLY as an interior report chart
 (where counting is the point); it is never the mark on covers, cards, or footers.
 
+**The naming trio (canonical — use these names consistently, all under dutygraph.com):**
+- **The Duty Graph** — the concept and the data asset (the brand; the domain)
+- **The Duty Audit** — the service that builds one (the engagement)
+- **The Duty Ledger** — the artifact delivered and the screen the product renders (the
+  thing people see; lives at dutygraph.com/ledger — no separate domain)
+Concept → method → deliverable; each name explains the others. "Ledger" is deliberately an
+accounting word: rows, entries, nothing hidden — pre-loaded with the right connotations for
+a SOX/controls audience.
+
 **Voice:** compliance-literate, plain, confident, zero hype. Words we use: duty, answer for,
 attested, provenance, recertification, evidence. Words we never use: revolutionary, cracked
 the code, AI-powered, guardrails, disrupt. The claim is always "everyone is governing agent
@@ -201,6 +210,46 @@ revoke it. Duties with no access behind them: govern them."
 Prototype exists as a published artifact; use it as the geometry reference. The BEFORE
 panel alone is a usable LinkedIn card ("none of it is on the chart"); the AFTER panel alone
 doubles as the product-teaser card; the stacked pair is the landing-page hero.
+
+## 6. The Duty Ledger — canonical deliverable & dashboard surface
+
+**Status: designed and prototyped** (interactive artifact exists; use it as the reference
+for both the campaign "after" panel and the product dashboard). This is the settled visual
+form of the duty graph — the same artifact at three refresh rates is the entire offer
+ladder made visible.
+
+**Form:** people down the left rail (name, title, home-department tag); departments as
+columns with their people listed under each header; every duty one horizontal bar in its
+owner's band spanning exactly the columns it touches. Solid border = standing duty (recert
+chip); dashed border = ephemeral duty (◔ expiry chip). **Scope touchpoints are ringed
+target dots on the bar's bottom edge** — access is drawn only at the dots, never along the
+whole bar (a bar may cross a department without touching it: CONTRACT.RENEW crosses
+Finance, dots only at Procurement and Legal). ◈ AGENT chip when an agent is docked. Click
+a bar → detail: tasks classified delegatable / approval-required / not-delegatable,
+compiled scopes per department, provenance (attester, notary) and lifecycle consequence.
+Findings band below a divider: dashed drift-red bars, each with a disposition. The legend
+line to preserve verbatim: "scope touchpoint — the duty draws access only at the dots,
+not along the whole bar."
+
+**The join architecture (the honest one-liner for any technical room):** the Ledger is a
+JOIN. The access half (people, entitlements, findings candidates) comes from the
+customer's systems — IdP/Entra, IGA/Saviynt exports or APIs, ITSM, HR roster. The duty
+half CANNOT come from any system — no system of record holds duties; that is the thesis —
+it comes from the mapping sessions (the Duty Audit). **The findings band is the anti-join:
+every grant with no matching duty falls out automatically.** Drift is the remainder, not
+a hunt.
+
+**Three-phase delivery (the offer ladder as refresh rate):**
+1. **Static (the Duty Audit):** access side arrives as routine exports (IGA entitlement
+   report, directory dump, HR CSV — the same files auditors already receive; no
+   integration, no vendor review); duty side from mapping sessions. Output: a static
+   Duty Ledger. Deliverable with what exists today.
+2. **Refreshing (pilot entry):** one read-only IdP Graph pull; the access half updates
+   itself; the ledger becomes a regenerating report.
+3. **Live (the product):** IGA API import in pilot scope; creation-time SoD reads the
+   customer's real rule sets; the Ledger is the tenant-resident dashboard.
+The customer never buys a leap of faith — they buy a static document and watch it start
+breathing.
 
 ## Build order & reuse
 

@@ -84,6 +84,26 @@ agent layer → AI interface): if agents become the front end and orchestration 
 any single platform, the duty graph is the cross-platform attribute source the authorization
 layer runs on.
 
+## The Duty Ledger — the graph's visible form, and the join that produces it
+
+The duty graph's canonical rendering is **the Duty Ledger**: people down the left,
+departments as columns, each duty one bar in its owner's band spanning exactly the
+departments it touches, scope touchpoints as dots (a duty can cross a department without
+touching it), lifecycle chips (standing/recert vs ephemeral/expiry), findings as dashed
+red rows. Naming trio: Duty Graph (concept/asset) → Duty Audit (method/service) → Duty
+Ledger (deliverable/screen).
+
+Architecturally the Ledger is a **join of two halves from two different worlds**. The
+access half is pullable from customer systems (IdP, IGA, ITSM, HR). The duty half is
+pullable from nowhere — no system of record holds duties; that is the thesis — it is
+produced only by the responsibility mapping. **The findings band is the anti-join**: every
+grant with no matching duty falls out automatically; drift is the remainder, not a hunt.
+
+This resolves the deliverable-vs-product question: the audit's static Ledger (built from
+routine exports + mapping sessions, no integration), the pilot's regenerating Ledger (one
+read-only IdP pull), and the product's live Ledger (IGA API, tenant-resident) are the same
+artifact at three refresh rates. The offer ladder is a refresh rate.
+
 ## The two-act structure
 
 **Act one — the pilot (decided posture, ADR-0013).** Govern agents. Duties are the
