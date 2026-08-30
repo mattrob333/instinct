@@ -54,6 +54,22 @@ Bonus, audit-native: separation-of-duties conflicts become detectable **at the d
 ("initiates payments" + "approves payments") before they ever manifest as entitlements —
 prevention one layer earlier than creation-time checking.
 
+## Duties are dynamic — the graph is a living record
+
+Roles fossilize; duties have lifecycles. **Standing duties** persist as long as the job
+exists and carry a recertification cadence, not an end date ("close the books").
+**Ephemeral duties** are born and retired as the company changes ("migrate vendors to the
+new ERP", "stand up the new warehouse") and carry an expected end at creation: when the
+work completes, the duty retires, its compiled scopes retire with it, and agents built on
+it wind down by teardown policy instead of lingering. This is the piece the old model has
+no slot for — temporary project need becoming permanent grant is precisely where drift
+comes from, because revocation is manual and nobody's job. Recording temporariness at
+creation makes cleanup automatic and auditable. Reorgs, new lines of business, and owner
+changes re-attach or retire duties visibly, each transition landing on the ledger;
+staleness is a first-class state with an owner and a due date, not an embarrassment found
+at the next audit. The duty graph is therefore not a snapshot but a record that changes at
+the speed the company does — which is also why it stays truthful where role frameworks rot.
+
 ## Why agents force the question
 
 Humans bridge role-framework gaps with judgment and hallway workarounds; agents cannot. An
