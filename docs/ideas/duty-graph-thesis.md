@@ -145,3 +145,38 @@ graph and the method that produced it.
 It becomes an ADR (the duty graph as a first-class product asset with its own lifecycle),
 plus a schema evolution: duty records gain cross-boundary edges (justifying duty, owning
 principal on each side, recertification cadence) in the Authority Baseline.
+
+## Refinement (2026-08-30): authority attaches to the TASK, not the duty
+
+External critique of the first public framing surfaced a missing layer. The chain is:
+
+Person → Role → **Duty** (the outcome someone is accountable for) → **Task** (the unit of
+work that fulfills it) → Systems → Scopes → Execution (human or agent).
+
+The duty carries accountability; the **task carries authority**. Permissions attach to the
+task because the task determines what access is actually necessary: "Verify supplier bank
+information" needs bank.account.read and nothing else — not bank write, not payment
+release. This is the conceptual inversion stated cleanly:
+
+- Traditional IAM asks: WHO are you → what role → what access does the role get?
+- The duty graph asks: WHAT work is being performed → what task → what systems →
+  what minimum authority does that task require?
+
+Consequences now canonical:
+1. **One accountable owner, many contributors.** A duty crossing departments has exactly
+   one accountable owner; tasks within it are performed by people in other departments or
+   by agents. Duty owner ≠ task performer, and the graph must render them distinctly or it
+   accidentally implies shared accountability.
+2. **Task-level delegation is the agent rule.** An agent never receives a person's
+   identity or role bundle; it performs an approved task with that task's scopes, for the
+   task's duration, with human approval where the task classification requires it.
+3. **Temporary scope extends to tasks.** Authority can exist only because a task is
+   underway (migration validation, audit prep); when the task ends, the authority ends.
+4. **Teaching order** (site, decks, first Wesco minutes): map before governance —
+   org chart maps reporting; duty graph maps how work and responsibility actually move;
+   authority follows the task; agents are the why-now, introduced last.
+5. **Naming**: Duty Graph is the product and the visual operating model; the Duty Ledger
+   is subordinated to "the structured record underneath it" in outward-facing material.
+
+This does not change the pilot posture (ADR-0013) and aligns with Ryan's ask — the §8 demo
+is precisely task/scope-level: show the bot's rules, catch the SoD conflict at creation.
